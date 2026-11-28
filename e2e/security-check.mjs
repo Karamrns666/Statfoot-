@@ -67,4 +67,17 @@ const csp = h.get('content-security-policy') ?? h.get('content-security-policy-r
 ;(h.get('access-control-allow-origin') === '*' ? bad : ok)(`Access-Control-Allow-Origin sur la page : ${h.get('access-control-allow-origin') ?? 'absent'}`)
 // 4. Fichiers inconnus : vrai 404
 for (const p of ['/fichier-inconnu.json', '/inconnu.txt', '/x/y.xml']) { const r = await fetch(BASE + p); (r.status === 404 ? ok : bad)(`${p} → HTTP ${r.status}`) }
+// 5. Violations de la CSP (mode rapport ou appliquée) en parcourant les pages publiques dans Chromium
+try {
+  const { chromium } = await import('@playwright/test')
+  const b = await chromium.launch(); const pg = await b.newPage()
+  const v = new Map()
+  await pg.exposeFunction('__cspv', (d) => v.set(d, (v.get(d) ?? 0) + 1))
+  await pg.addInitScript(() => document.addEventListener('securitypolicyviolation', (e) => window.__cspv(`${e.effectiveDirective} ← ${(e.blockedURI || 'inline').replace(/\?.*/, '').slice(0, 80)}${e.disposition === 'report' ? ' (rapport)' : ''}`)))
+  pg.on('console', (m) => { if (/Content Security Policy/i.test(m.text())) v.set('console : ' + m.text().slice(0, 140), 1) })
+  for (const p of ['/', '/classement', '/joueurs', '/equipes', '/matchs', '/trophees', '/statistiques', '/reglement', '/badges', '/glossaire', '/confidentialite', '/admin/login']) { await pg.goto(BASE + p, { waitUntil: 'networkidle', timeout: 45_000 }).catch(() => null); await pg.waitForTimeout(1500) }
+  await b.close()
+  if (v.size) bad(`CSP : ${v.size} type(s) de violation → ${[...v].map(([k, n]) => `${k} ×${n}`).join(' ; ')}`)
+  else ok('CSP : aucune violation sur 12 pages publiques')
+} catch (e) { bad('CSP : contrôle navigateur impossible (' + e.message.slice(0, 80) + ')') }
 fs.writeFileSync(`${OUT}/rapport.txt`, out.join('\n') + `\n\n${fail ? `${fail} PROBLÈME(S)` : 'AUCUN PROBLÈME'}\n`)

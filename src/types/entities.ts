@@ -534,6 +534,13 @@ export interface CaptainMatch extends BaseEntity {
 }
 
 export interface Settings extends BaseEntity {
+  /** carte flottante « annonce » (ONE 2027) : textes, lien, date de fin (incluse), masquage */
+  announce_hidden?: boolean
+  announce_title?: string
+  announce_text?: string
+  announce_cta?: string
+  announce_url?: string
+  announce_end?: string
   league_name?: string
   short_name?: string
   tagline?: string

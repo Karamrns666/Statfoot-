@@ -44,6 +44,7 @@ const A = {
   ChangePassword: lazy(() => import('@/pages/admin/AccountPages').then((m) => ({ default: m.ChangePassword }))),
   ForgotPassword: lazy(() => import('@/pages/admin/AccountPages').then((m) => ({ default: m.ForgotPassword }))),
   ResetPassword: lazy(() => import('@/pages/admin/AccountPages').then((m) => ({ default: m.ResetPassword }))),
+  Announcements: lazy(() => import('@/pages/admin/Announcements')),
   TwoFactor: lazy(() => import('@/pages/admin/AccountPages').then((m) => ({ default: m.TwoFactor }))),
   Dashboard: lazy(() => import('@/pages/admin/Dashboard')),
   Seasons: named(sport, 'Seasons'), Competitions: named(sport, 'Competitions'), Divisions: named(sport, 'Divisions'), Teams: named(sport, 'Teams'),
@@ -118,6 +119,7 @@ export default function App() {
           <Route path="journal" element={guard('audit', <A.Audit />)} />
           <Route path="administrateurs" element={guard('admins', <A.Admins />)} />
           <Route path="parametres" element={guard('settings', <A.Settings />)} />
+          <Route path="annonces" element={guard('settings', <A.Announcements />)} />
         </Route>
         <Route element={<PublicLayout />}>
           <Route index element={<P.Home />} />

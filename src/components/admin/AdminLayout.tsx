@@ -59,6 +59,7 @@ export const ADMIN_NAV: { group: string; items: { to: string; label: string; ico
     { to: '/admin/journal', label: "Journal d'activité", icon: ScrollText, area: 'audit' },
     { to: '/admin/administrateurs', label: 'Administrateurs', icon: UserCog, area: 'admins' },
     { to: '/admin/parametres', label: 'Paramètres', icon: Settings, area: 'settings' },
+    { to: '/admin/annonces', label: 'Annonces', icon: Whistle, area: 'settings' },
     { to: '/admin/simulation', label: 'Simulation', icon: FlaskConical, area: 'dashboard' },
   ] },
 ]

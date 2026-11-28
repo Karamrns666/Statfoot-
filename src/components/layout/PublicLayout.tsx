@@ -10,6 +10,7 @@ import { SeasonSelector } from './SeasonSelector'
 import { ScoreTicker } from '@/components/match/ScoreTicker'
 import { cn } from '@/lib/utils'
 import { SimBanner } from '@/components/sim/SimBanner'
+import { OneAnnouncement } from './OneAnnouncement'
 import { useEffect } from 'react'
 import { routeMeta } from '@/lib/pageMeta'
 
@@ -76,6 +77,7 @@ export function PublicLayout() {
       </header>
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:py-8"><Outlet /></main>
       <Footer />
+      <OneAnnouncement />
     </div>
   )
 }

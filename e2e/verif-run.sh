@@ -1,3 +1,4 @@
-# analyse de la fuite de données (noms de champs seulement)
-mkdir -p leak-out
-node e2e/leak-scan.mjs > leak-out/run.txt 2>&1
+# contrôle de sécurité du site en ligne
+sleep 120
+mkdir -p security-out
+node e2e/security-check.mjs > security-out/run.txt 2>&1

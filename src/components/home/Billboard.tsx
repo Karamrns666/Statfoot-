@@ -250,8 +250,9 @@ export function Billboard({ slides: content, leagueName, seasonLabel, logoUrl, p
         {/* accroche sous le titre : français puis arabe, une ligne chacune */}
         <div className="relative z-10 border-b border-white/10 bg-night-950/40 px-4 py-2 sm:px-6"><Tagline className="mx-auto max-w-3xl" /></div>
 
-        {/* panneau */}
-        <div className="bb-panel relative z-10 grid h-[320px] grid-rows-[minmax(0,1fr)] px-5 py-7 sm:aspect-[16/9] sm:h-auto sm:max-h-[calc(100svh-9rem)] sm:px-10 sm:py-9" aria-live={hover || paused ? 'polite' : 'off'}>
+        {/* panneau : largeur FIXÉE à 100 % — sinon, sur un écran peu haut (portable 1366 × 768), la hauteur maximale
+            est reportée sur la largeur par le rapport 16:9 et le panneau se tasse à gauche (tiers droit vide) */}
+        <div className="bb-panel relative z-10 grid h-[320px] w-full grid-rows-[minmax(0,1fr)] px-5 py-7 sm:aspect-[16/9] sm:h-auto sm:max-h-[calc(100svh-9rem)] sm:min-h-[340px] sm:px-10 sm:py-9" aria-live={hover || paused ? 'polite' : 'off'}>
           {prev !== null && render(prev, 'out')}
           {n > 0 && render(idx, 'in')}
           {prev !== null && (

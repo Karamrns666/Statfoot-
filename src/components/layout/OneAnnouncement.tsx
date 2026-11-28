@@ -38,7 +38,7 @@ export function OneAnnouncement() {
     <>
       {/* espace réservé en bas de page : la carte ne recouvre jamais le pied de page */}
       <div aria-hidden className="h-[calc(140px+env(safe-area-inset-bottom))] sm:h-[105px]" />
-      <aside aria-label="Annonce" className="one-announce fixed inset-x-3 bottom-[calc(16px+env(safe-area-inset-bottom))] z-40 flex items-center gap-3 rounded-[18px] border border-[#F26B1D] bg-[#080F30] py-2.5 pl-4 pr-1.5 text-white shadow-[0_10px_30px_rgba(0,0,0,.45)] sm:inset-x-auto sm:bottom-4 sm:left-4 sm:min-h-[73px] sm:w-[495px] sm:max-w-[calc(100vw-32px)] no-print">
+      <aside aria-label="Annonce" className="one-announce fixed inset-x-3 bottom-[calc(16px+env(safe-area-inset-bottom))] z-40 flex items-center gap-3 rounded-[18px] border border-[#F26B1D] bg-[#080F30] py-2.5 pl-4 pr-1.5 text-white shadow-[0_10px_30px_rgba(0,0,0,.45)] sm:inset-x-auto sm:bottom-4 sm:left-4 sm:min-h-[73px] sm:w-[495px] sm:max-w-[calc(100%-32px)] no-print">
         <span className="relative flex size-2.5 shrink-0" aria-hidden>
           <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#F26B1D] opacity-70 motion-reduce:animate-none" />
           <span className="relative inline-flex size-2.5 rounded-full bg-[#F85A00]" />

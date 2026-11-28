@@ -38,7 +38,7 @@ function TipButton({ ariaLabel, className, children, content }: { ariaLabel: str
       </button>
       {open && createPortal(
         <div id={tipId} role="tooltip" data-tip={tipId} onMouseLeave={() => setOpen(false)}
-          className="fixed z-[100] w-[min(18rem,calc(100vw-1.5rem))] rounded-xl border border-white/15 bg-night-950/95 p-3 text-left text-[13px] font-normal normal-case leading-snug tracking-normal text-white shadow-2xl backdrop-blur"
+          className="fixed z-[100] w-[min(18rem,calc(100%-1.5rem))] rounded-xl border border-white/15 bg-night-950/95 p-3 text-left text-[13px] font-normal normal-case leading-snug tracking-normal text-white shadow-2xl backdrop-blur"
           style={{ left: pos.x, top: pos.y, transform: `translate(-50%, ${pos.up ? '-100%' : '0'})` }}>
           {content(() => setOpen(false))}
         </div>, document.body)}

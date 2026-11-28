@@ -22,7 +22,7 @@ end $$;
 
 -- 3. Stockage : le bucket « media » reste public en lecture (photos, logos) ; aucune écriture anonyme
 --    (les envois passent par /api/media, qui signe l'URL après vérification de l'admin). SVG refusés.
-update storage.buckets set allowed_mime_types = array['image/webp','image/png','image/jpeg','image/gif','image/avif'], file_size_limit = 15728640 where id = 'media';
+update storage.buckets set allowed_mime_types = array['image/webp','image/png','image/jpeg','image/gif','image/avif','video/mp4'], file_size_limit = 20971520 where id = 'media';
 drop policy if exists "media : écriture anonyme interdite" on storage.objects;
 -- (aucune politique insert/update/delete pour anon/authenticated : seules les URL signées par le serveur écrivent)
 

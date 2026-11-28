@@ -536,6 +536,11 @@ export interface CaptainMatch extends BaseEntity {
 export interface Settings extends BaseEntity {
   /** carte flottante « annonce » (ONE 2027) : textes, lien, date de fin (incluse), masquage */
   announce_hidden?: boolean
+  /** slide vidéo du billboard (ONE 2027) : fichiers remplacés dans l'admin, ou masquée */
+  billboard_video_hidden?: boolean
+  billboard_video_poster?: string
+  billboard_video_teaser?: string
+  billboard_video_film?: string
   announce_title?: string
   announce_text?: string
   announce_cta?: string

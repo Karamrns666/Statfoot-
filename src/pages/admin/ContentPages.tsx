@@ -26,7 +26,7 @@ import { ArtLink } from '@/components/reglement/ArtLink'
 import { BadgeRarityEditor } from '@/components/admin/BadgeRarityEditor'
 import { BackupsCard, ErrorsCard } from '@/components/admin/OpsCards'
 import { MediaDropzone } from '@/components/admin/MediaDropzone'
-import { BillboardSlidesCard } from '@/components/admin/BillboardSlidesCard'
+import { BillboardSlidesCard, BillboardVideoCard } from '@/components/admin/BillboardSlidesCard'
 
 // ---------------------------------------------------------------------------
 export function MediaAdmin() {
@@ -196,6 +196,7 @@ export function SettingsPage() {
             <ArtLink art={TIEBREAK_ART} />
           </CardContent></Card>
           <BillboardSlidesCard />
+          <BillboardVideoCard />
           <BackupsCard superAdmin={user?.role === 'super_admin'} />
           <ErrorsCard />
           <BadgeRarityEditor />

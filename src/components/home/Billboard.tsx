@@ -6,7 +6,8 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Tagline } from '@/components/league/Tagline'
 import { Link } from 'react-router-dom'
-import { CalendarDays, ChevronLeft, ChevronRight, ListOrdered, Pause, Play } from 'lucide-react'
+import { createPortal } from 'react-dom'
+import { ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, ListOrdered, Pause, Play, Volume2, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { MBL_LOGO, OrganizedBy } from '@/components/layout/Logo'
 import { isBrandLogo } from '@/lib/logos'
@@ -42,6 +43,7 @@ const TONE = { orange: '#FF7A2E', sky: '#8FD0E6', white: '#FFFFFF', red: '#FF5A5
 const DURATION = 6500
 const BRAND_DURATION = 3400
 const POSTER_DURATION = 8000
+const VIDEO_DURATION = 12000
 const TRANSITION = 950
 
 function useReducedMotion() {
@@ -176,13 +178,71 @@ function PosterView({ poster, phase }: { poster: BillboardPoster; phase: 'in' | 
   )
 }
 
-export function Billboard({ slides: content, leagueName, seasonLabel, logoUrl, poster, layout }: { layout?: { key: string; enabled: boolean }[]; slides: BillboardSlide[]; leagueName: string; seasonLabel: string; logoUrl?: string; poster?: BillboardPoster | null }) {
+export interface BillboardVideo {
+  poster: string; teaser: string; film: string; url: string
+  badge: string; title: string; line: string; filmLabel: string; siteLabel: string
+}
+/** Économie de données demandée par le visiteur (ou connexion très lente) : pas de lecture automatique */
+const saveData = () => { const c = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection; return !!c?.saveData || /(^|-)2g$/.test(c?.effectiveType ?? '') }
+
+/** Film en plein écran : chargé à l'ouverture, déchargé à la fermeture (Échap ou clic à l'extérieur) */
+function FilmModal({ v, onClose }: { v: BillboardVideo; onClose: () => void }) {
+  const ref = useRef<HTMLVideoElement>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    const prev = document.activeElement as HTMLElement | null
+    closeRef.current?.focus()
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    document.addEventListener('keydown', key)
+    const ov = document.body.style.overflow; document.body.style.overflow = 'hidden'
+    const vid = ref.current
+    return () => { document.removeEventListener('keydown', key); document.body.style.overflow = ov; if (vid) { vid.pause(); vid.removeAttribute('src'); vid.load() } prev?.focus?.() }
+  }, [onClose])
+  return createPortal(
+    <div role="dialog" aria-modal="true" aria-label={v.title} className="fixed inset-0 z-[90] flex items-center justify-center bg-black/90 p-3 sm:p-8" onClick={(e) => { if (e.target === e.currentTarget) onClose() }}>
+      <button ref={closeRef} type="button" onClick={onClose} aria-label="Fermer le film" className="absolute right-3 top-3 flex size-11 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"><X className="size-5" /></button>
+      <video ref={ref} src={v.film} poster={v.poster} controls autoPlay playsInline preload="auto" className="max-h-full w-full max-w-6xl rounded-xl bg-black" />
+    </div>, document.body)
+}
+
+/** Slide vidéo : affiche seule au chargement ; teaser muet en boucle uniquement quand la slide est visible */
+function VideoView({ v, phase, play, onFilm }: { v: BillboardVideo; phase: 'in' | 'out'; play: boolean; onFilm: () => void }) {
+  const ref = useRef<HTMLVideoElement>(null)
+  const [src, setSrc] = useState<string | undefined>()
+  // le teaser n'est demandé au serveur qu'à la première lecture (preload="none", pas d'attribut src avant)
+  useEffect(() => { if (play && !src) setSrc(v.teaser) }, [play, src, v.teaser])
+  useEffect(() => {
+    const el = ref.current; if (!el || !src) return
+    if (play) el.play().catch(() => null); else el.pause()
+  }, [play, src])
+  const out = phase === 'out'
+  return (
+    <div className={cn('bb-slide relative -mx-5 -my-7 overflow-hidden sm:-mx-10 sm:-my-9', out ? 'bb-wipe-out' : 'bb-wipe-in')} aria-hidden={out}>
+      <video ref={ref} src={src} poster={v.poster} muted loop playsInline preload="none" aria-hidden className="absolute inset-0 size-full object-cover" />
+      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(4_10_40/.88)_0%,rgb(4_10_40/.55)_48%,rgb(4_10_40/.05)_100%)]" aria-hidden />
+      <div className="relative flex h-full flex-col justify-center gap-2 px-5 py-4 sm:gap-3 sm:px-10">
+        <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[#F26B1D]/70 bg-[#080F30]/80 px-3 py-1 font-display text-[11px] font-extrabold tracking-[.12em] text-[#F26B1D] sm:text-xs">
+          <span className="relative flex size-2" aria-hidden><span className="absolute inline-flex size-full animate-ping rounded-full bg-[#F26B1D] opacity-70 motion-reduce:animate-none" /><span className="relative inline-flex size-2 rounded-full bg-[#F85A00]" /></span>{v.badge}
+        </span>
+        <h2 className="font-display text-[clamp(2.4rem,8vw,6rem)] font-black uppercase leading-[.9] text-white">{v.title}</h2>
+        <p className="max-w-xl text-[13px] leading-snug text-[#D6E1F7] sm:text-base">{v.line}</p>
+        <div className="mt-1 flex flex-wrap items-center gap-2 sm:mt-2">
+          <button type="button" onClick={onFilm} tabIndex={out ? -1 : undefined} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#F85A00] px-4 text-sm font-bold text-white hover:bg-[#F26B1D] sm:min-h-10"><Play className="size-4 fill-current" aria-hidden />{v.filmLabel}</button>
+          <a href={v.url} target="_blank" rel="noopener" tabIndex={out ? -1 : undefined} className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-white/40 px-4 text-sm font-bold text-white hover:bg-white/10 sm:min-h-10">{v.siteLabel}<ArrowUpRight className="size-4" aria-hidden /><span className="sr-only"> (nouvel onglet)</span></a>
+        </div>
+      </div>
+      <button type="button" onClick={onFilm} tabIndex={out ? -1 : undefined} aria-label={`Regarder le film avec le son : ${v.filmLabel}`} className="absolute bottom-3 right-3 flex size-11 items-center justify-center rounded-full bg-black/45 text-white hover:bg-black/65"><Volume2 className="size-5" aria-hidden /></button>
+    </div>
+  )
+}
+
+export function Billboard({ slides: content, leagueName, seasonLabel, logoUrl, poster, video, layout }: { layout?: { key: string; enabled: boolean }[]; slides: BillboardSlide[]; leagueName: string; seasonLabel: string; logoUrl?: string; poster?: BillboardPoster | null; video?: BillboardVideo | null }) {
   const reduced = useReducedMotion()
   const logo = logoUrl || MBL_LOGO
   // le logo MBL ouvre chaque tour du billboard
   // 1 : logo de la ligue · 2 : affiche de la saison (remplaçable dans l'admin) · puis les panneaux de données
-  type Special = { key: 'brand'; brand: true; eyebrow: string } | { key: 'poster'; poster: BillboardPoster; eyebrow: string }
-  const all: (BillboardSlide | Special)[] = [{ key: 'brand', brand: true, eyebrow: leagueName }, ...(poster ? [{ key: 'poster' as const, poster, eyebrow: 'Affiche de la saison' }] : []), ...content]
+  type Special = { key: 'brand'; brand: true; eyebrow: string } | { key: 'poster'; poster: BillboardPoster; eyebrow: string } | { key: 'video'; video: BillboardVideo; eyebrow: string }
+  const all: (BillboardSlide | Special)[] = [{ key: 'brand', brand: true, eyebrow: leagueName }, ...(video ? [{ key: 'video' as const, video, eyebrow: `${video.title} — vidéo` }] : []), ...(poster ? [{ key: 'poster' as const, poster, eyebrow: 'Affiche de la saison' }] : []), ...content]
   const slides: (BillboardSlide | Special)[] = layout
     ? layout.filter((x) => x.enabled).map((x) => all.find((s) => s.key === x.key)).filter((s): s is BillboardSlide | Special => !!s)
     : all
@@ -210,9 +270,21 @@ export function Billboard({ slides: content, leagueName, seasonLabel, logoUrl, p
     document.addEventListener('visibilitychange', on)
     return () => document.removeEventListener('visibilitychange', on)
   }, [])
-  const stopped = paused || hover || hidden || reduced || n < 2
+  const [film, setFilm] = useState(false)
+  // billboard à l'écran ? (la vidéo s'arrête quand on fait défiler la page plus bas)
+  const secRef = useRef<HTMLElement>(null)
+  const [onScreen, setOnScreen] = useState(true)
+  useEffect(() => {
+    const el = secRef.current; if (!el || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting && e.intersectionRatio > 0.25), { threshold: [0, 0.25, 0.5] })
+    io.observe(el); return () => io.disconnect()
+  }, [])
+  const closeFilm = useCallback(() => setFilm(false), [])
+  const stopped = paused || hover || hidden || reduced || film || n < 2
   const isBrand = 'brand' in slides[idx]
-  const duration = isBrand ? BRAND_DURATION : 'poster' in slides[idx] ? POSTER_DURATION : DURATION
+  const isVideo = 'video' in slides[idx]
+  const duration = isBrand ? BRAND_DURATION : isVideo ? VIDEO_DURATION : 'poster' in slides[idx] ? POSTER_DURATION : DURATION
+  const autoVideo = !reduced && !paused && !hidden && !film && onScreen && !saveData()
   useEffect(() => {
     if (stopped) return
     const t = setTimeout(() => go(idx + 1), duration)
@@ -224,11 +296,12 @@ export function Billboard({ slides: content, leagueName, seasonLabel, logoUrl, p
     return 'brand' in s
       ? <BrandView key={`${s.key}-${phase}-${tk}`} logo={logo} leagueName={leagueName} seasonLabel={seasonLabel} phase={phase} still={phase === 'in' && tk === 0 && prev === null} />
       : 'poster' in s ? <PosterView key={`${s.key}-${phase}-${tk}`} poster={s.poster} phase={phase} />
+      : 'video' in s ? <VideoView key={`${s.key}-${phase}`} v={s.video} phase={phase} play={phase === 'in' && autoVideo} onFilm={() => setFilm(true)} />
       : <SlideView key={`${s.key}-${phase}-${tk}`} s={s} phase={phase} />
   }
 
   return (
-    <section aria-roledescription="carrousel" aria-label="Billboard de la ligue" className="relative"
+    <section ref={secRef} aria-roledescription="carrousel" aria-label="Billboard de la ligue" className="relative"
       onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} onFocus={() => setHover(true)} onBlur={() => setHover(false)}>
       <div className="bb-stadium relative overflow-hidden rounded-[22px] border border-sky/20">
         {/* décor : projecteurs, gradins, pelouse */}
@@ -290,6 +363,7 @@ export function Billboard({ slides: content, leagueName, seasonLabel, logoUrl, p
         </div>
       </div>
       <OrganizedBy size="sm" className="mt-3 md:hidden" />
+      {film && video && <FilmModal v={video} onClose={closeFilm} />}
     </section>
   )
 }

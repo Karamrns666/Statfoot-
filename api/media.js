@@ -7,7 +7,7 @@ import { config, sb } from './_lib/supabaseAdmin.js'
 
 const BUCKET = 'media'
 // SVG refusés (peuvent contenir du script) ; noms de fichiers aléatoires côté serveur
-const TYPES = { 'image/webp': 'webp', 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/avif': 'avif' }
+const TYPES = { 'image/webp': 'webp', 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/avif': 'avif', 'video/mp4': 'mp4' }
 
 async function caller(cfg, req) {
   const jwt = (req.headers.authorization || '').replace(/^Bearer /, '')
@@ -26,11 +26,11 @@ let bucketReady = false
 async function ensureBucket(cfg) {
   if (bucketReady) return
   try {
-    await sb(cfg, '/storage/v1/bucket', { method: 'POST', body: { id: BUCKET, name: BUCKET, public: true, file_size_limit: 15 * 1024 * 1024, allowed_mime_types: Object.keys(TYPES) } })
+    await sb(cfg, '/storage/v1/bucket', { method: 'POST', body: { id: BUCKET, name: BUCKET, public: true, file_size_limit: 20 * 1024 * 1024, allowed_mime_types: Object.keys(TYPES) } })
   } catch (e) {
     if (!(e.status === 409 || e.status === 400 || /exist/i.test(e.message))) throw e
     // bucket existant : types autorisés remis à jour (SVG retiré)
-    await sb(cfg, `/storage/v1/bucket/${BUCKET}`, { method: 'PUT', body: { id: BUCKET, name: BUCKET, public: true, file_size_limit: 15 * 1024 * 1024, allowed_mime_types: Object.keys(TYPES) } }).catch(() => null)
+    await sb(cfg, `/storage/v1/bucket/${BUCKET}`, { method: 'PUT', body: { id: BUCKET, name: BUCKET, public: true, file_size_limit: 20 * 1024 * 1024, allowed_mime_types: Object.keys(TYPES) } }).catch(() => null)
   }
   bucketReady = true
 }
@@ -43,7 +43,7 @@ export default async function handler(req, res) {
   if (!me) return res.status(403).json({ error: 'Connexion admin requise.' })
   const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {})
   const ext = TYPES[body.type]
-  if (!ext) return res.status(400).json({ error: 'Type de fichier non accepté (images uniquement).' })
+  if (!ext) return res.status(400).json({ error: 'Type de fichier non accepté (images, ou vidéo MP4 pour le billboard).' })
   const hint = String(body.hint || 'f').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 24) || 'f'
   const path = `${new Date().toISOString().slice(0, 7)}/${hint}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}.${ext}`
   try {

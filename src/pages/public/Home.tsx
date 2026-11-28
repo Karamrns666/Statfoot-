@@ -1,6 +1,6 @@
 import { useMemo, type ReactNode } from 'react'
 import { Billboard, type BillboardPoster, type BillboardSlide } from '@/components/home/Billboard'
-import { billboardLayout } from '@/lib/billboard'
+import { billboardLayout, oneVideo } from '@/lib/billboard'
 
 /** Affiche « Saison 4 » v2 (21 équipes, sans Canpack) fournie avec le site : WebP en 4 tailles + PNG de secours ;
  *  remplaçable dans Admin → Paramètres */
@@ -120,7 +120,7 @@ export default function Home() {
 
   return (
     <div className="space-y-12">
-      <Billboard slides={slides} layout={billboardLayout(settings.billboard_slides)} leagueName={settings.league_name ?? 'Morocco Business League'} seasonLabel={season?.name.replace(/^Saison /, 'saison ') ?? ''} logoUrl={settings.logo_url} poster={settings.billboard_poster_hidden ? null : settings.billboard_poster_url ? { src: settings.billboard_poster_url, alt: settings.billboard_poster_alt || DEFAULT_POSTER.alt } : DEFAULT_POSTER} />
+      <Billboard slides={slides} layout={billboardLayout(settings.billboard_slides)} leagueName={settings.league_name ?? 'Morocco Business League'} seasonLabel={season?.name.replace(/^Saison /, 'saison ') ?? ''} logoUrl={settings.logo_url} video={oneVideo(settings)} poster={settings.billboard_poster_hidden ? null : settings.billboard_poster_url ? { src: settings.billboard_poster_url, alt: settings.billboard_poster_alt || DEFAULT_POSTER.alt } : DEFAULT_POSTER} />
       <div className="-mt-6">{sid && <SeasonStrip s={strip} />}</div>
 
       {live.length > 0 && (

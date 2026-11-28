@@ -3,6 +3,7 @@
 // pour ne jamais diverger de ce que le site calcule réellement.
 import { XP_DEFAULTS } from './xp'
 import { REGLEMENT } from './reglement'
+import { RATING_EXAMPLE, SHOT_RULES, V2_FROM } from './ratingRules'
 
 export type GlossaryId =
   | 'xp' | 'ipg' | 'ipg_brut' | 'buts_passes' | 'contribution' | 'victoires' | 'gagnants' | 'adversite' | 'penalite_cartons'
@@ -38,7 +39,8 @@ export const GLOSSARY: GlossaryEntry[] = [
     id: 'note', term: 'Note de match', group: 'Joueurs',
     short: 'Note sur 10 calculée à partir des actions du match (base 6,0).',
     formula: 'Total des actions : but +0,8 · passe +0,5 · victoire +0,4 / défaite −0,4 · homme du match +0,5 · jaune −0,4 · rouge −1,5 · gardien : arrêt +0,1, but encaissé −0,15, clean sheet +1,0. Si le total est positif : note = 6 + 4 × (1 − e^(−total / 3)), plafonnée à 9,9 ; sinon note = 6 + total, minimum 3,0.',
-    example: '1 but + 1 passe + victoire : total 1,7 → 6 + 4 × (1 − e^(−0,57)) = 7,7.',
+    example: `1 but + 1 passe + victoire : total 1,7 → 6 + 4 × (1 − e^(−0,57)) = 7,7. ${RATING_EXAMPLE.text}`,
+    note: `Note v2, pour les matchs à partir du ${V2_FROM.split('-').reverse().join('/')} : les joueurs de champ gagnent aussi des points de tirs — tir cadré non marqué +${String(SHOT_RULES.onTargetNotScored).replace('.', ',')}, bonus de précision +${String(SHOT_RULES.precisionBonus).replace('.', ',')} (au moins ${SHOT_RULES.minShots} tirs dont ${Math.round(SHOT_RULES.minAccuracy * 100)} % cadrés), tir non cadré au-delà du ${SHOT_RULES.freeOffTarget}e −${String(-SHOT_RULES.offTargetBeyond).replace('.', ',')} ; total des tirs entre −${String(-SHOT_RULES.capMin).replace('.', ',')} et +${String(SHOT_RULES.capMax).replace('.', ',')}. Sans tirs saisis sur le match : « tirs non saisis » (0). Les matchs précédents gardent leur note v1 : hommes du match, équipes types et récompenses passés ne changent pas.`,
   },
   {
     id: 'ipg', term: 'IPG (Indice de Performance Globale)', group: 'IPG (saison 2025)',

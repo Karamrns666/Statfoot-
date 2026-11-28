@@ -9,6 +9,7 @@ import { useData } from '@/hooks/useData'
 import { RACE_CRITERIA, RACE_ELIGIBLE, XP_LABELS, xpConfig, xpExamples, type XPConfig, type XPLine } from '@/lib/xp'
 import type { XPKey } from '@/types/entities'
 import { cn } from '@/lib/utils'
+import { RATING_EXAMPLE, SHOT_RULES, V2_FROM } from '@/lib/ratingRules'
 
 const num = (v: number) => v.toLocaleString('fr-FR')
 const signed = (v: number) => (v > 0 ? `+${num(v)}` : v < 0 ? `−${num(-v)}` : '0')
@@ -55,6 +56,8 @@ export function XPExplainer({ seasonId, className }: { seasonId?: string | null;
   const { league } = useData()
   const cfg = useMemo(() => xpConfig(league.xpRules, seasonId), [league.xpRules, seasonId])
   const examples = useMemo(() => xpExamples(cfg), [cfg])
+  // 1re journée notée en v2 (matchs datés à partir de V2_FROM dans la saison affichée)
+  const v2Round = useMemo(() => { const r = league.matches.filter((m) => (!seasonId || m.season_id === seasonId) && (m.date ?? '').slice(0, 10) >= V2_FROM && m.round != null).map((m) => m.round!); return r.length ? Math.min(...r) : null }, [league.matches, seasonId])
   const order = (k: keyof typeof RACE_CRITERIA) => RACE_CRITERIA[k].map((c) => c.label).join(', puis ')
   const imp = (['importance_league_phase', 'importance_gold', 'importance_silver', 'importance_knockout'] as const)
   const impAllOne = imp.every((k) => cfg[k] === 1)
@@ -98,6 +101,13 @@ export function XPExplainer({ seasonId, className }: { seasonId?: string | null;
           </Block>
           <Block title="Homme du match">
             <Item label={XP_LABELS.motm} value={pts(cfg, 'motm')} note="désigné à la fin de chaque match" />
+          </Block>
+          <Block title={`Note de match v2 : les tirs ${v2Round ? `(à partir de la journée ${v2Round})` : `(matchs à partir du ${V2_FROM.split('-').reverse().join('/')})`}`}>
+            <Item label="Tir cadré non marqué" value={signed(SHOT_RULES.onTargetNotScored)} note="joueurs de champ ; le but reste compté à part" />
+            <Item label="Précision" value={signed(SHOT_RULES.precisionBonus)} note={`au moins ${SHOT_RULES.minShots} tirs dont ${Math.round(SHOT_RULES.minAccuracy * 100)} % cadrés`} />
+            <Item label={`Tir non cadré au-delà du ${SHOT_RULES.freeOffTarget}e`} value={signed(SHOT_RULES.offTargetBeyond)} />
+            <Item label="Total des tirs" value={`${signed(SHOT_RULES.capMin)} à ${signed(SHOT_RULES.capMax)}`} note="« 0 tir » et « tirs non saisis » comptent 0 ; les matchs précédents gardent leur note v1" />
+            <li className="py-1.5 text-xs text-muted-foreground">{RATING_EXAMPLE.text}</li>
           </Block>
           <Block title="Bonus du mois">
             <Item label={XP_LABELS.player_of_month} value={pts(cfg, 'player_of_month')} />

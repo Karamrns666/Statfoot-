@@ -30,6 +30,8 @@ jobs:
           { echo "## csp (empreintes des scripts en ligne)"; node scripts/csp-check.mjs; echo "exit=$?"; } >> ci-report.txt 2>&1
           # build de test branché sur un faux Supabase local (http://localhost:54321) — jamais déployé
           npx vite build --mode e2e --outDir dist-e2e > /dev/null 2>&1 || true
+          # note v2 : journées passées inchangées sur les vraies données (informatif)
+          PROD_CHECK=1 timeout 180 npx vitest run src/lib/noteV2Prod.test.ts > note-v2-run.txt 2>&1 || true
           # sécurité (informatif) : dépendances vulnérables, secrets dans le code et l'historique
           { echo "## npm audit"; npm audit --omit=dev --audit-level=high 2>&1 | tail -25; } > security-report.txt
           { echo "## gitleaks"; docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.21.2 detect --source /repo --no-banner --redact -v 2>&1 | tail -30; } >> security-report.txt || true
@@ -59,7 +61,7 @@ jobs:
       - name: Ranger le rapport
         if: always()
         run: |
-          mkdir -p /tmp/out && cp ci-report.txt /tmp/out/ && { cp security-report.txt /tmp/out/ 2>/dev/null || true; } && { [ -d dist ] && cp -r dist /tmp/out/ || true; } && { [ -d dist-e2e ] && cp -r dist-e2e /tmp/out/ || true; }
+          mkdir -p /tmp/out && cp ci-report.txt /tmp/out/ && { cp security-report.txt note-v2-check.txt /tmp/out/ 2>/dev/null || true; } && { [ -d dist ] && cp -r dist /tmp/out/ || true; } && { [ -d dist-e2e ] && cp -r dist-e2e /tmp/out/ || true; }
           cp e2e-report.txt /tmp/out/ 2>/dev/null || true
           cp -r test-results /tmp/out/ 2>/dev/null || true
           cp -r e2e/__screenshots__ /tmp/out/screenshots 2>/dev/null || true

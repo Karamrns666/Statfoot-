@@ -6,6 +6,8 @@ import type { Match, MatchEvent } from '@/types/entities'
 import { isPlayed } from './standings'
 import { keeperMatchStats, participants } from './matchEngine'
 import { matchInScope, teamRankBefore, type XPData } from './xp'
+import { playerMatchShots, type ShotTotals } from './shots'
+import { RATING, RATING_TEXT_V1, RATING_TEXT_V2, ratingVersion, shotPoints, type RatingVersion } from './ratingRules'
 
 // ---------------------------------------------------------------------------
 //  Journal de matchs d'un joueur
@@ -26,22 +28,30 @@ export interface PlayerMatchLine {
   clean_sheet: boolean
   result: 'W' | 'D' | 'L'
   motm: boolean
+  /** tirs du joueur sur ce match (null : tirs non saisis pour son équipe) */
+  shots: ShotTotals | null
+  /** version de la note : 1 (matchs antérieurs, figée) ou 2 (avec les tirs) */
+  rating_version: RatingVersion
+  /** points de tirs ajoutés (v2, joueur de champ) */
+  shot_points: number
   rating: number
 }
 
 /**
- * Note de match sur 10 (une décimale), calculée à partir des actions enregistrées :
- * base 6,0 · but +0,8 · passe décisive +0,5 · victoire +0,4 / défaite −0,4 · homme du match +0,5 ·
- * jaune −0,4 · rouge −1,5 · gardien : arrêt +0,1, but encaissé −0,15, clean sheet +1,0 · bornée entre 3,0 et 10,0.
+ * Note de match sur 10 (une décimale) — règles dans ratingRules.ts (source unique).
+ * v1 : base 6,0 · but +0,8 · passe +0,5 · victoire +0,4 / défaite −0,4 · homme du match +0,5 · jaune −0,4 · rouge −1,5 ·
+ * gardien : arrêt +0,1, but encaissé −0,15, clean sheet +1,0. v2 (matchs récents) : + points de tirs des joueurs de champ.
  */
-export function matchRating(l: Omit<PlayerMatchLine, 'rating'>): number {
-  let raw = 0.8 * l.goals + 0.5 * l.assists + (l.result === 'W' ? 0.4 : l.result === 'L' ? -0.4 : 0) + (l.motm ? 0.5 : 0) - 0.4 * l.yellow - 1.5 * l.red
-  if (l.keeper) raw += 0.1 * l.saves - 0.15 * l.conceded + (l.clean_sheet ? 1 : 0)
+export function matchRating(l: Pick<PlayerMatchLine, 'goals' | 'assists' | 'result' | 'motm' | 'yellow' | 'red' | 'keeper' | 'saves' | 'conceded' | 'clean_sheet'> & { shot_points?: number }): number {
+  const R = RATING
+  let raw = R.goal * l.goals + R.assist * l.assists + (l.result === 'W' ? R.win : l.result === 'L' ? R.loss : 0) + (l.motm ? R.motm : 0) + R.yellow * l.yellow + R.red * l.red
+  if (l.keeper) raw += R.keeper.save * l.saves + R.keeper.conceded * l.conceded + (l.clean_sheet ? R.keeper.cleanSheet : 0)
+  raw += l.shot_points ?? 0
   // au-dessus de 6 : courbe qui se rapproche de 10 sans jamais l'atteindre (les gros scores restent départagés)
-  const r = raw >= 0 ? 6 + 4 * (1 - Math.exp(-raw / 3)) : Math.max(3, 6 + raw)
-  return Math.round(Math.min(9.9, r) * 10) / 10
+  const r = raw >= 0 ? R.base + 4 * (1 - Math.exp(-raw / 3)) : Math.max(R.min, R.base + raw)
+  return Math.round(Math.min(R.max, r) * 10) / 10
 }
-export const RATING_RULES = 'Note sur 10 calculée à partir des actions du match : but +0,8 ; passe décisive +0,5 ; victoire +0,4, défaite −0,4 ; homme du match +0,5 ; carton jaune −0,4, rouge −1,5 ; gardien : arrêt +0,1, but encaissé −0,15, clean sheet +1,0. Le total part de 6,0 et se rapproche de 10 sans l’atteindre, pour départager les grosses performances.'
+export const RATING_RULES = `${RATING_TEXT_V1} ${RATING_TEXT_V2}`
 
 export function playerMatchLog(data: XPData, playerId: string, seasonId?: string | null): PlayerMatchLine[] {
   return allPlayerLogs(data, seasonId, playerId).get(playerId) ?? []
@@ -67,6 +77,8 @@ export function allPlayerLogs(data: XPData, seasonId?: string | null, only?: str
       const keepers = keeperMatchStats(m, lu, evs, teamId)
       const mine = evs.filter((e) => e.team_id === teamId)
       const oppRank = teamRankBefore(data, m, opp, cache)
+      const version = ratingVersion(m)
+      const shotMap = playerMatchShots(evs, teamId)
       for (const playerId of ps) {
       if (only && playerId !== only) continue
       const k = keepers.find((x) => x.player_id === playerId)
@@ -79,9 +91,13 @@ export function allPlayerLogs(data: XPData, seasonId?: string | null, only?: str
         saves: k?.saves ?? 0, conceded: k?.conceded ?? 0, keeper: !!k, clean_sheet: !!k?.clean_sheet,
         result: (gf > ga ? 'W' : gf < ga ? 'L' : 'D') as PlayerMatchLine['result'],
         motm: m.motm_player_id === playerId,
+        shots: shotMap ? shotMap.get(playerId) ?? { shots: 0, on_target: 0, goals: 0, matches: 1 } : null,
+        rating_version: version,
       }
+      // v2 : tirs des joueurs de champ ; v1 (matchs antérieurs) : note figée, sans les tirs
+      const shot_points = version === 2 && !base.keeper ? shotPoints(base.shots) : 0
       if (!out.has(playerId)) out.set(playerId, [])
-      out.get(playerId)!.push({ ...base, rating: matchRating(base) })
+      out.get(playerId)!.push({ ...base, shot_points, rating: matchRating({ ...base, shot_points }) })
       }
     }
   }

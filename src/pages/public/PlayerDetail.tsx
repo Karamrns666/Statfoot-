@@ -25,6 +25,7 @@ import { shotColumns } from '@/components/league/shotColumns'
 import { fmtAccuracy, fmtShots, fmtShotsPerGoal } from '@/lib/shots'
 import { AXIS, ChartBox, GRID, Legend, SERIES, TOOLTIP } from '@/components/charts/theme'
 import { AWARD_LABELS, computePlayerXP, isPlayed, ageAt, type XPLine } from '@/lib/stats'
+import { shotLabel } from '@/lib/ratingRules'
 import { BADGES, RATING_RULES, challengeResult, challengeTargets, decisiveStreak, nextBadges, playerBadges, playerMatchLog } from '@/lib/badges'
 import { fmtDate, ordinal, playerName, playerShort } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -82,6 +83,7 @@ export default function PlayerDetail() {
   const streak = decisiveStreak(log)
   const scorerRank = scorers.find((r) => r.item.player_id === id)
   const ratingByMatch = new Map(log.map((l) => [l.match.id, l.rating]))
+  const lineByMatch = new Map(log.map((l) => [l.match.id, l]))
   const best = log.reduce((a, l) => Math.max(a, l.rating), 0)
 
   // défis : résultat de la dernière journée + objectifs de la suivante (saison en cours)
@@ -269,7 +271,7 @@ export default function PlayerDetail() {
           { key: 'result', label: 'Résultat', headClassName: 'text-center', sort: (r) => r.result, className: 'num text-center', render: (r) => <span className={r.result > 0 ? 'text-win' : r.result < 0 ? 'text-loss' : 'text-muted-foreground'}>{r.result ? pts(r.result) : '0'}</span> },
           { key: 'sanctions', label: 'Sanctions', headClassName: 'text-center', first: 'asc', sort: (r) => r.sanctions, className: 'num text-center', render: (r) => <span className={r.sanctions < 0 ? 'text-loss' : 'text-muted-foreground'}>{r.sanctions ? pts(r.sanctions) : '0'}</span> },
           ...(keeper ? [{ key: 'keeper', label: 'Gardien', headClassName: 'text-center', className: 'num text-center', sort: (r: (typeof xpRows)[number]) => r.keeper, render: (r: (typeof xpRows)[number]) => (r.keeper ? pts(r.keeper) : '0') }] : []),
-          { key: 'rating', label: 'Note', headClassName: 'text-center', className: 'num text-center', sort: (r) => r.rating, render: (r) => (r.rating != null ? r.rating.toFixed(1).replace('.', ',') : '—') },
+          { key: 'rating', label: 'Note', headClassName: 'text-center', className: 'num text-center', sort: (r) => r.rating, render: (r) => { const l = lineByMatch.get(r.m.id); return r.rating != null ? <span className="inline-flex flex-col items-center leading-tight"><span>{r.rating.toFixed(1).replace('.', ',')}</span>{l && !l.keeper && <span className="whitespace-nowrap font-sans text-[10px] font-normal text-muted-foreground">{l.rating_version === 2 ? shotLabel(l.shots) : 'note v1'}</span>}</span> : '—' } },
           { key: 'total', label: 'XP', headClassName: 'text-right', sort: (r) => r.total, className: 'num text-right text-lg', render: (r) => <span className={r.total >= 0 ? 'text-neon' : 'text-sky'}>{pts(r.total)}</span> },
         ]} />
         {offMatch.length > 0 && (

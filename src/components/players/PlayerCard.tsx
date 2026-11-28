@@ -128,7 +128,7 @@ export function PlayerCard(p: PlayerCardProps) {
     >
       <div className="pcard-inner text-[clamp(8.5px,4.6cqw,13px)]">
         <CardFront p={p} />
-        <CardBack p={p} />
+        <CardBack p={p} hidden={!flipped} />
       </div>
     </div>
   )
@@ -203,13 +203,14 @@ function CardFront({ p }: { p: PlayerCardProps }) {
   )
 }
 
-function CardBack({ p }: { p: PlayerCardProps }) {
+function CardBack({ p, hidden }: { p: PlayerCardProps; hidden?: boolean }) {
   const st = SENIORITY_STYLE[p.tier ?? 'silver']
   const medals = p.medals ?? []
   const ct = cardTeam(p)
   const teamLabel = p.team?.name ?? p.teamName ?? ''
   return (
-    <div className="pcard-face pcard-back pcard-shape overflow-hidden rounded-b-2xl" style={{ background: st.frame, padding: 3 }}>
+    // verso caché : ni lu ni atteignable au clavier tant que la carte n'est pas retournée
+    <div className="pcard-face pcard-back pcard-shape overflow-hidden rounded-b-2xl" style={{ background: st.frame, padding: 3 }} aria-hidden={hidden || undefined} inert={hidden || undefined}>
       <div className="pcard-shape flex h-full flex-col rounded-b-[13px] bg-white px-[8%] pb-[6%] pt-[12%] text-ink">
         <div className="flex items-center gap-[.6em]">
           {ct && <div className="relative size-[2.8em] shrink-0"><TeamLogo team={ct} fluid /></div>}

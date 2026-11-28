@@ -80,6 +80,25 @@ export function bakeOriginal(url: string, kind: 'cutout' | 'arch') {
   return cache.get(key)!
 }
 
+// préparation dans un worker quand le navigateur le permet (OffscreenCanvas) : aucun blocage de la page
+let worker: Worker | null | undefined
+let seq = 0
+const waiting = new Map<number, (b: Blob | null) => void>()
+function bakeInWorker(url: string, kind: 'cutout' | 'arch'): Promise<string | null> | null {
+  if (worker === undefined) {
+    try {
+      worker = typeof OffscreenCanvas !== 'undefined' && typeof createImageBitmap !== 'undefined' ? new Worker(new URL('./bakeWorker.ts', import.meta.url), { type: 'module' }) : null
+      if (worker) worker.onmessage = (e: MessageEvent<{ id: number; blob: Blob | null }>) => { waiting.get(e.data.id)?.(e.data.blob); waiting.delete(e.data.id) }
+    } catch { worker = null }
+  }
+  if (!worker) return null
+  const id = ++seq
+  const alt = sameOriginImage(url)
+  return new Promise<Blob | null>((res) => { waiting.set(id, res); worker!.postMessage({ id, url: url.startsWith('/') ? new URL(url, location.origin).href : url, alt: alt !== url ? new URL(alt, location.origin).href : undefined, kind }) })
+    .then((b) => (b ? URL.createObjectURL(b) : null))
+}
+const bakeLight = (url: string, kind: 'cutout' | 'arch') => bakeInWorker(url, kind) ?? (kind === 'cutout' ? bakeCutout(url) : bakeArch(url))
+
 /** À l'écran : préparée depuis une copie allégée (≈ 768 px de large, WebP / AVIF), même rendu, 5 à 20 fois moins lourde */
 export function useBakedPhoto(url: string | undefined, kind: 'cutout' | 'arch'): BakedState {
   const [st, setSt] = useState<BakedState>({ status: url ? 'loading' : 'error' })
@@ -88,7 +107,7 @@ export function useBakedPhoto(url: string | undefined, kind: 'cutout' | 'arch'):
     let alive = true
     const key = `${kind}|${url}`
     const light = sized(url, 768, 85)!
-    if (!cache.has(key)) cache.set(key, (kind === 'cutout' ? bakeCutout(light) : bakeArch(light)).catch(() => (light !== url ? (kind === 'cutout' ? bakeCutout(url) : bakeArch(url)) : null)).catch(() => null))
+    if (!cache.has(key)) cache.set(key, bakeLight(light, kind).then((r) => r ?? (light !== url ? bakeLight(url, kind) : null)).catch(() => null))
     setSt((s) => (s.src && s.status === 'ready' ? s : { status: 'loading' }))
     cache.get(key)!.then((src) => { if (alive) setSt(src ? { status: 'ready', src } : { status: 'error' }) })
     return () => { alive = false }

@@ -217,6 +217,8 @@
 [data-shine="on"] .pcard-glare { opacity: 1; }
 /* Platinum : dégradé prismatique qui bouge lentement + reflet irisé qui suit le geste */
 .pcard-prism { background-size: 220% 220%; animation: pcard-prism 9s ease-in-out infinite alternate; }
+/* cartes hors de l'écran : animations en pause (rien à repeindre) */
+[data-offscreen] .pcard-prism, [data-offscreen] .bdg-shine, [data-offscreen] .bdg-holo, [data-offscreen] .bdg-halo, [data-offscreen] .bdg-spark { animation-play-state: paused; }
 @keyframes pcard-prism { from { background-position: 0% 20%; } to { background-position: 100% 80%; } }
 .pcard-holo { background-size: 240% 240%; background-position: var(--hx) var(--hy); mix-blend-mode: color-dodge; opacity: .22; transition: opacity .35s ease; }
 [data-shine="on"] .pcard-holo { opacity: .6; }

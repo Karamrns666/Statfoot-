@@ -1,3 +1,4 @@
+import { sized } from '@/lib/imageCdn'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTrimmedImage } from '@/hooks/useTrimmedImage'
@@ -25,9 +26,11 @@ function TeamLogoTile({ team, size = 'sm', className, fluid = false }: { team?: 
   const plate = logoPlate(team)
   const square = small ? logoSquareSrc(team) : undefined
   const bleed = isBleedSquare(square)
-  const main = (small ? logoSrc(team) : logoLargeSrc(team)) || teamLogoSvg(team?.short_name ?? '?', team?.primary_color, team?.secondary_color)
+  // copie allégée à la taille affichée (×2 pour les écrans haute densité), l'original n'est jamais modifié
+  const want = fluid ? 480 : Math.max(96, px * 2)
+  const main = sized((small ? logoSrc(team) : logoLargeSrc(team)) || teamLogoSvg(team?.short_name ?? '?', team?.primary_color, team?.secondary_color), want)!
   const trimmed = useTrimmedImage(!square && team?.logo_url ? main : null) ?? main
-  const src = square ?? trimmed
+  const src = sized(square, want) ?? trimmed
   // logo large (plus de 2 × plus large que haut) : marge latérale réduite pour qu'il occupe ~86 % de la largeur
   const ratio = useImageRatio(src)
   const wide = (ratio ?? 1) > 2
@@ -51,7 +54,7 @@ function TeamLogoTile({ team, size = 'sm', className, fluid = false }: { team?: 
  */
 export function TeamLogoBanner({ team, className }: { team?: Team | null; className?: string }) {
   const plate = logoPlate(team)
-  const main = logoLargeSrc(team) || teamLogoSvg(team?.short_name ?? '?', team?.primary_color, team?.secondary_color)
+  const main = sized(logoLargeSrc(team) || teamLogoSvg(team?.short_name ?? '?', team?.primary_color, team?.secondary_color), 480)!
   const src = useTrimmedImage(team?.logo_url ? main : null) ?? main
   return (
     <span role="img" aria-label={team?.name ?? ''} title={team?.name} data-team-banner={team?.id ?? ''}

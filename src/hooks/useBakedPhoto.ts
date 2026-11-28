@@ -6,6 +6,7 @@
 // partout pareil, à l'écran comme dans le PNG.
 import { useEffect, useState } from 'react'
 import { sameOriginImage } from '@/lib/exportImage'
+import { sized } from '@/lib/imageCdn'
 
 const cache = new Map<string, Promise<string | null>>()
 
@@ -72,13 +73,22 @@ async function bakeArch(url: string): Promise<string | null> {
 
 export type BakedState = { status: 'loading' | 'ready' | 'error'; src?: string }
 
+/** Photo préparée depuis l'ORIGINAL (export PNG : qualité d'origine) */
+export function bakeOriginal(url: string, kind: 'cutout' | 'arch') {
+  const key = `orig|${kind}|${url}`
+  if (!cache.has(key)) cache.set(key, (kind === 'cutout' ? bakeCutout(url) : bakeArch(url)).catch(() => null))
+  return cache.get(key)!
+}
+
+/** À l'écran : préparée depuis une copie allégée (≈ 768 px de large, WebP / AVIF), même rendu, 5 à 20 fois moins lourde */
 export function useBakedPhoto(url: string | undefined, kind: 'cutout' | 'arch'): BakedState {
   const [st, setSt] = useState<BakedState>({ status: url ? 'loading' : 'error' })
   useEffect(() => {
     if (!url) { setSt({ status: 'error' }); return }
     let alive = true
     const key = `${kind}|${url}`
-    if (!cache.has(key)) cache.set(key, (kind === 'cutout' ? bakeCutout(url) : bakeArch(url)).catch(() => null))
+    const light = sized(url, 768, 85)!
+    if (!cache.has(key)) cache.set(key, (kind === 'cutout' ? bakeCutout(light) : bakeArch(light)).catch(() => (light !== url ? (kind === 'cutout' ? bakeCutout(url) : bakeArch(url)) : null)).catch(() => null))
     setSt((s) => (s.src && s.status === 'ready' ? s : { status: 'loading' }))
     cache.get(key)!.then((src) => { if (alive) setSt(src ? { status: 'ready', src } : { status: 'error' }) })
     return () => { alive = false }

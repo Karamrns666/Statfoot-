@@ -1,6 +1,6 @@
 import { useRookie } from '@/hooks/useSeniority'
 import { InfoTip } from '@/components/league/InfoTip'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { phaseName } from '@/lib/competitionNames'
 import { LayoutGrid, ListOrdered, Search, Sparkles } from 'lucide-react'
@@ -49,7 +49,10 @@ export default function Players() {
   const [pos, setPos] = useState('')
   const [phase, setPhase] = useState<PhaseFilter>('all')
   const [sort, setSort] = useState<Sort>('xp')
-  const [shown, setShown] = useState(40)
+  // cartes affichées par lots de 24 (le lot suivant se charge en approchant du bas de la liste)
+  const [shown, setShown] = useState(24)
+  const sentinel = useRef<HTMLDivElement>(null)
+  const grid = useRef<HTMLDivElement>(null)
   const race = useRace({ seasonId: scopeSeasonId, phase }, 'xp')
   const badgeMap = usePlayerBadges()
   const meta = useBadgeMeta()
@@ -91,6 +94,22 @@ export default function Players() {
     return list
   }, [ranking, L.player, team, pos, q, sort, badgeMap, meta])
 
+  useEffect(() => { setShown(24) }, [team, pos, q, sort, phase, scopeSeasonId])
+  useEffect(() => {
+    const el = sentinel.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) setShown((n) => n + 24) }, { rootMargin: '900px 0px' })
+    io.observe(el); return () => io.disconnect()
+  }, [view, rows.length > shown])
+  // effets animés des cartes seulement pour les cartes à l'écran (les autres sont mises en pause)
+  useEffect(() => {
+    const g = grid.current
+    if (!g || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver((es) => { for (const e of es) (e.target as HTMLElement).toggleAttribute('data-offscreen', !e.isIntersecting) }, { rootMargin: '200px 0px' })
+    for (const c of g.children) io.observe(c)
+    return () => io.disconnect()
+  }, [rows, shown, view])
+
   return (
     <div>
       <PageHeader title="Joueurs" subtitle={view === 'ipg' ? (scopeSeasonId === SEASON_2025_ID ? 'Indice de Performance Globale — les 25 joueurs les plus complets de la saison 2025-2026' : 'Indice de Performance Globale — les 25 meilleurs joueurs de la saison, du N°1 au 25e') : 'Touchez une carte pour la retourner. Classement mis à jour après chaque match.'}>
@@ -117,14 +136,14 @@ export default function Players() {
           {view === 'cartes' ? (
             <>
               <MaterialLegend className="mb-4" />
-              <div className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-4 xl:grid-cols-5">
+              <div ref={grid} className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-4 xl:grid-cols-5">
                 {rows.slice(0, shown).map((r) => {
                   const p = L.player.get(r.item.player_id)!
                   return <XPCard key={p.id} r={r} player={p} team={L.team.get(p.team_id)} />
                 })}
               </div>
               {!rows.length && (ranking.length ? <p className="glass rounded-2xl p-8 text-center text-muted-foreground">Aucun joueur ne correspond à ces filtres.</p> : <SeasonNotStarted what="Les effectifs et le classement des joueurs" />)}
-              {rows.length > shown && <div className="mt-6 flex justify-center"><Button variant="outline" onClick={() => setShown((n) => n + 40)}>Afficher 40 joueurs de plus ({rows.length - shown} restants)</Button></div>}
+              {rows.length > shown && <div ref={sentinel} className="mt-6 flex justify-center"><Button variant="outline" onClick={() => setShown((n) => n + 24)}>Afficher 24 joueurs de plus ({rows.length - shown} restants)</Button></div>}
             </>
           ) : (
             <div className="glass rounded-2xl p-1 sm:p-3">

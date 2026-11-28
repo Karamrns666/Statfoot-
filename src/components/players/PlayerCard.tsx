@@ -102,9 +102,9 @@ function CardPhoto({ cutout, photo, initials, color }: { cutout?: string; photo?
       </div>
       {shown && (shown === cut
         // détouré : même cadre pour tous (le détourage normalise déjà le buste à la même hauteur)
-        ? <img src={shown.src} alt="" draggable={false} className="card-photo-in absolute bottom-0 right-[-6%] h-[100%] w-[78%] object-contain object-bottom" />
+        ? <img src={shown.src} alt="" draggable={false} data-bake-original={cutout} data-bake-kind="cutout" className="card-photo-in absolute bottom-0 right-[-6%] h-[100%] w-[78%] object-contain object-bottom" />
         // photo simple : arche, tête en haut
-        : <img src={shown.src} alt="" draggable={false} className="card-photo-in absolute bottom-0 right-[5%] h-[90%] w-[60%] object-cover" />)}
+        : <img src={shown.src} alt="" draggable={false} data-bake-original={photo} data-bake-kind="arch" className="card-photo-in absolute bottom-0 right-[5%] h-[90%] w-[60%] object-cover" />)}
     </div>
   )
 }

@@ -59,8 +59,16 @@ export async function exportNodeBlob(node: HTMLElement, opts: { width: number; h
     // photo du joueur en cours de préparation (fondu, détourage) : on l'attend
     await waitFor(() => !node.querySelector('[data-photo-state="loading"]'), 8000)
     const imgs = [...node.querySelectorAll('img')]
+    // PNG téléchargé : photos préparées depuis les ORIGINAUX (l'écran utilise des copies allégées)
+    const { bakeOriginal } = await import('@/hooks/useBakedPhoto')
+    const { originalOf } = await import('@/lib/imageCdn')
     await Promise.all(imgs.map(async (img) => {
-      const src = img.currentSrc || img.src
+      const orig = img.dataset.bakeOriginal, kind = img.dataset.bakeKind as 'cutout' | 'arch' | undefined
+      if (orig && kind) { const d = await bakeOriginal(orig, kind); if (d) { img.src = d; return } }
+      if (img.srcset) { img.removeAttribute('srcset'); img.src = originalOf(img.currentSrc || img.src) } else if (img.src.includes('/_vercel/image?')) img.src = originalOf(img.src)
+    }))
+    await Promise.all(imgs.map(async (img) => {
+      const src = img.srcset ? img.currentSrc || img.src : img.src
       if (src && !src.startsWith('data:')) { const d = await imageDataUrl(src); if (d) { img.removeAttribute('srcset'); img.src = d } }
       img.loading = 'eager'
       try { await img.decode() } catch { /* image vide : ignorée */ }

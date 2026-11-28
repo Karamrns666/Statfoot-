@@ -22,11 +22,20 @@ function scan(rows, label) {
   else ok(`${label} : ${rows.length} lignes, aucune adresse e-mail (hors contact public), signature, verrou, graine ni identifiant interne`)
 }
 
-// 1. API publique
+// 1. API publiques
 const snap = await fetch(BASE + '/api/snapshot')
 const rows = snap.ok ? await snap.json() : []
 log(`/api/snapshot : HTTP ${snap.status}, ${rows.length} lignes`)
-scan(rows, '/api/snapshot')
+if (rows.length) scan(rows, '/api/snapshot')
+for (const p of ['current', 'history']) {
+  const r = await fetch(`${BASE}/api/data?part=${p}`)
+  const d = r.ok ? await r.json() : []
+  log(`/api/data?part=${p} : HTTP ${r.status}, ${d.length} lignes, ${Math.round(JSON.stringify(d).length / 1024)} Ko (non compressé), ${r.headers.get('content-encoding') ?? 'sans compression'}`)
+  if (d.length) scan(d, `/api/data?part=${p}`)
+}
+for (const p of ['/api/data', '/api/data?part=tout', '/api/inconnue']) { const r = await fetch(BASE + p); (r.status === 404 ? ok : bad)(`${p} → HTTP ${r.status}`) }
+// erreur publique sans détail technique
+{ const r = await fetch(BASE + '/api/media', { method: 'POST', body: '{}' }); const t = await r.text(); ((/at |Error:|stack|\.js:\d+/.test(t)) ? bad : ok)(`/api/media sans connexion → HTTP ${r.status}, réponse sans trace technique`) }
 
 // 2. Clé publique (anon) trouvée dans le JavaScript du site : contrôle de la base directement
 const html = await (await fetch(BASE + '/')).text()

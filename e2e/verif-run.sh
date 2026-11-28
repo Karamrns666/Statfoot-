@@ -1,3 +1,4 @@
-# mesures de performance AVANT (site en ligne actuel)
-mkdir -p perf-out
-node e2e/perf-measure.mjs avant > perf-out/run-avant.txt 2>&1
+# contrôle de sécurité APRÈS mise en ligne du lot 9
+sleep 30
+mkdir -p security-out
+node e2e/security-check.mjs > security-out/run.txt 2>&1

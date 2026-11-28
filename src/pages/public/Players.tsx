@@ -6,7 +6,9 @@ import { phaseName } from '@/lib/competitionNames'
 import { LayoutGrid, ListOrdered, Search, Sparkles } from 'lucide-react'
 import { useData, useLookup } from '@/hooks/useData'
 import { useSeason } from '@/hooks/useSeason'
-import { useRace } from '@/hooks/useStats'
+import { usePlayerBadges, useRace } from '@/hooks/useStats'
+import { useBadgeMeta } from '@/hooks/useBadgeMeta'
+import { badgeSortKey, compareBadgeProgress, compareBadgeRarity } from '@/lib/badgeSort'
 import { SEASON_2025_ID } from '@/api/seed/season2025'
 import { computePlayerXP } from '@/lib/xp'
 import { PageHeader, RankDelta, RookieBadge } from '@/components/league/Bits'
@@ -27,7 +29,7 @@ import { useSections } from '@/hooks/useSections'
 import { cn } from '@/lib/utils'
 
 type View = 'cartes' | 'classement' | 'ipg'
-type Sort = 'xp' | 'buts' | 'passes'
+type Sort = 'xp' | 'buts' | 'passes' | 'badges' | 'badges_rarete'
 const VIEWS: { value: View; label: string; icon: typeof LayoutGrid }[] = [
   { value: 'cartes', label: 'Cartes', icon: LayoutGrid },
   { value: 'classement', label: 'Classement', icon: ListOrdered },
@@ -49,6 +51,8 @@ export default function Players() {
   const [sort, setSort] = useState<Sort>('xp')
   const [shown, setShown] = useState(40)
   const race = useRace({ seasonId: scopeSeasonId, phase }, 'xp')
+  const badgeMap = usePlayerBadges()
+  const meta = useBadgeMeta()
   // Les joueurs inscrits à la saison mais n'ayant pas encore joué apparaissent aussi (sans rang, 0 XP) :
   // l'effectif est visible dès sa saisie, avant le premier match.
   const ranking = useMemo(() => {
@@ -78,8 +82,14 @@ export default function Players() {
     })
     if (sort === 'buts') return [...list].sort((a, b) => b.item.goals - a.item.goals || b.item.assists - a.item.assists || a.rank - b.rank)
     if (sort === 'passes') return [...list].sort((a, b) => b.item.assists - a.item.assists || b.item.goals - a.item.goals || a.rank - b.rank)
+    if (sort === 'badges' || sort === 'badges_rarete') {
+      // clés calculées une fois par joueur (badges déjà en cache, partagés avec les cartes)
+      const keys = new Map(list.map((r) => [r.item.player_id, badgeSortKey(badgeMap.get(r.item.player_id)?.badges ?? [], (id) => meta(id).rarity, playerName(L.player.get(r.item.player_id)))]))
+      const cmp = sort === 'badges' ? compareBadgeProgress : compareBadgeRarity
+      return [...list].sort((a, b) => cmp(keys.get(a.item.player_id)!, keys.get(b.item.player_id)!))
+    }
     return list
-  }, [ranking, L.player, team, pos, q, sort])
+  }, [ranking, L.player, team, pos, q, sort, badgeMap, meta])
 
   return (
     <div>
@@ -101,7 +111,7 @@ export default function Players() {
             {hasCups && <FilterSelect label="Phase" value={phase === 'all' ? '' : phase} onChange={(v) => setPhase((v || 'all') as PhaseFilter)} allLabel="Toute la saison" options={[{ value: 'league_phase', label: 'Phase de ligue' }, { value: 'gold', label: phaseName('gold') }, { value: 'silver', label: phaseName('silver') }].filter((o) => db.Competition.some((c) => (!scopeSeasonId || c.season_id === scopeSeasonId) && c.phase === o.value))} />}
             <FilterSelect label="Équipe" value={team} onChange={setTeam} allLabel="Toutes équipes" options={seasonTeams.map((t) => ({ value: t.id, label: t.name }))} />
             <FilterSelect label="Rôle" value={pos} onChange={setPos} allLabel="Tous les joueurs" options={[{ value: 'GK', label: 'Gardiens' }, { value: 'C', label: 'Capitaines' }]} />
-            {view === 'cartes' && <FilterSelect label="Trier par" value={sort === 'xp' ? '' : sort} onChange={(v) => setSort((v || 'xp') as Sort)} allLabel="Rang XP" options={[{ value: 'buts', label: 'Buts' }, { value: 'passes', label: 'Passes décisives' }]} />}
+            {view === 'cartes' && <FilterSelect label="Trier par" value={sort === 'xp' ? '' : sort} onChange={(v) => setSort((v || 'xp') as Sort)} allLabel="Rang XP" options={[{ value: 'badges', label: 'Badges : progression' }, { value: 'badges_rarete', label: 'Badges : rareté' }, { value: 'buts', label: 'Buts' }, { value: 'passes', label: 'Passes décisives' }]} />}
           </div>
 
           {view === 'cartes' ? (

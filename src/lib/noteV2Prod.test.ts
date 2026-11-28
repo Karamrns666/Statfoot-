@@ -1,4 +1,4 @@
-// Contrôle « note v2 » sur les VRAIES données du site en ligne (lecture publique /api/snapshot) :
+// Contrôle « note v2 » sur les VRAIES données du site en ligne (lecture publique /api/data, ou l'ancien /api/snapshot) :
 // pour chaque journée jouée de la saison, équipe type et joueur de la journée calculés avec la note actuelle
 // ET avec la note v1 figée → doivent être identiques ; hommes du match enregistrés listés (champ stocké, jamais recalculé).
 // Lancé par la CI seulement (réseau) : PROD_CHECK=1 npx vitest run src/lib/noteV2Prod.test.ts
@@ -11,7 +11,10 @@ import type { LeagueData } from './stats'
 
 it.skipIf(!(globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env.PROD_CHECK)('note v2 : journées passées inchangées (données en ligne)', async () => {
 
-const rows = await (await fetch('https://www.ardentia-foot.com/api/snapshot')).json() as { entity: string; data: Record<string, unknown> }[]
+const B = 'https://www.ardentia-foot.com'
+const part = async (p: string) => { const r = await fetch(`${B}/api/data?part=${p}`); return r.ok ? await r.json() : null }
+const cur = await part('current'), hist = await part('history')
+const rows = (cur ? [...cur, ...(hist ?? [])] : await (await fetch(`${B}/api/snapshot`)).json()) as { entity: string; data: Record<string, unknown> }[]
 const by = (e: string) => rows.filter((r) => r.entity === e).map((r) => r.data) as never[]
 const L: LeagueData = { seasons: by('Season'), competitions: by('Competition'), teams: by('Team'), players: by('Player'), matches: by('Match'), events: by('MatchEvent'), lineups: by('Lineup'), xpRules: by('XPRule'), suspensions: by('Suspension'), monthlyAwards: by('MonthlyAward'), settings: by('Settings')[0] }
 const season = (L.seasons as { id: string; is_active?: boolean }[]).find((s) => s.is_active)?.id ?? 'season_2026'

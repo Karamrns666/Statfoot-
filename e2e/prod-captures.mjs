@@ -18,7 +18,7 @@ for (const [name, engine, dev] of DEV) {
     await page.goto(SITE + p)
     await page.waitForFunction(() => !document.getElementById('app-shell') && document.querySelector('main'), null, { timeout: 30000 }).catch(() => errs.push('contenu non affiché en 30 s'))
     const shown = Date.now() - t
-    const snap = await page.evaluate(() => performance.getEntriesByType('resource').some((e) => e.name.includes('/api/snapshot')))
+    const snap = await page.evaluate(() => performance.getEntriesByType('resource').some((e) => /\/api\/(snapshot|data)/.test(e.name)))
     await page.waitForTimeout(1500)
     await page.screenshot({ path: `prod-out/${name}${p.replace(/\//g, '_') || '_'}.png` })
     lines.push(`${name.padEnd(11)} ${p.padEnd(18)} contenu affiché en ${(shown / 1000).toFixed(1)} s · instantané ${snap ? 'oui' : 'non'} · ${errs.length ? 'ERREURS ' + errs.join(' | ') : 'aucune erreur'}`)

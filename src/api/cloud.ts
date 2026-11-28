@@ -231,11 +231,18 @@ export async function adminApi<T = unknown>(action: string, body: Record<string,
 // ---------------------------------------------------------------------------------------------------------
 import { PRIVATE_ENTITY, privateId, splitPrivate, writesPrivate } from './privateFields'
 export interface CloudRow { entity: string; id: string; data: BaseEntity; deleted: boolean; updated_at: string }
+/** Visiteur du site en ligne : saisons précédentes demandées par index.html en parallèle (à fusionner après) */
+export function takeHistory(): Promise<CloudRow[] | null> | null {
+  const w = window as { __mblHistory?: Promise<CloudRow[] | null> }
+  const h = w.__mblHistory ?? null
+  w.__mblHistory = undefined
+  return h
+}
 export async function pullRows(since?: string): Promise<CloudRow[]> {
   const token = (await accessToken()) ?? ANON
   // chargement complet : les enregistrements supprimés sont inutiles (la copie locale est remplacée en entier)
   const q = (offset: number) => `/rest/v1/entity_rows?select=entity,id,data,deleted,updated_at${since ? `&updated_at=gt.${encodeURIComponent(since)}` : '&deleted=is.false'}&order=updated_at.asc,entity.asc,id.asc&limit=1000&offset=${offset}`
-  // site en ligne, visiteur : instantané complet déjà demandé par index.html (une seule réponse, en cache Vercel)
+  // site en ligne, visiteur : saison active déjà demandée par index.html (/api/data, en cache Vercel)
   const snap = (window as { __mblSnapshot?: Promise<CloudRow[] | null> }).__mblSnapshot
   if (!since && snap && token === ANON) {
     (window as { __mblSnapshot?: unknown }).__mblSnapshot = undefined

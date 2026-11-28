@@ -5,7 +5,7 @@
 //  · migrations de données : appliquées une fois sur Supabase par le premier admin connecté (version dans __meta).
 import { store, setWriteHook } from './localStore'
 import { FILE_PREFIX } from './fileStore'
-import { META, canWrite, cloudEnabled, isSynced, onAuthChange, pullRows, pushRows, type CloudRow } from './cloud'
+import { META, canWrite, cloudEnabled, isSynced, onAuthChange, pullRows, pushRows, takeHistory, type CloudRow } from './cloud'
 import { ENTITY_NAMES, type BaseEntity, type EntityName } from '@/types/entities'
 import { PRIVATE_ENTITY, hasPrivate, keepPrivate, mergePrivate } from './privateFields'
 
@@ -100,7 +100,11 @@ function apply(rows: CloudRow[], full: boolean) {
 }
 
 async function fullPull() {
+  const usedSnapshot = !!(window as { __mblSnapshot?: unknown }).__mblSnapshot && !canWrite()
   const rows = await pullRows()
+  // visiteur : la saison active est affichée tout de suite, les saisons précédentes sont fusionnées dès leur arrivée
+  const history = usedSnapshot ? takeHistory() : null
+  if (!usedSnapshot) takeHistory()
   const meta = (id: string) => rows.find((r) => r.entity === META.entity && r.id === id && !r.deleted)
   cloudState.initialized = !!meta(META.init)
   if (cloudState.initialized) {
@@ -111,6 +115,12 @@ async function fullPull() {
   pulled = true
   cloudState.lastSync = new Date().toISOString(); cloudState.error = ''
   emit()
+  if (history) history.then((h) => {
+    if (!h?.length || !cloudState.initialized) return
+    apply(h, false)
+    cursor = h.reduce((m, r) => (r.updated_at > m ? r.updated_at : m), cursor)
+    emit()
+  }).catch(() => null)
   if (cloudState.initialized) await migrateCloud()
   if (cloudState.initialized && canWrite()) await movePrivateFields(rows)
 }

@@ -15,10 +15,10 @@ export function ScoreTicker() {
     return ms.slice(0, 14)
   }, [db.Match, scopeSeasonId])
   if (!items.length) return null
-  const row = items.map((m) => {
+  const renderRow = (dup: boolean) => items.map((m) => {
     const h = L.team.get(m.home_team_id), a = L.team.get(m.away_team_id)
     return (
-      <Link key={m.id} to={`/matchs/${m.id}`} className="tap flex shrink-0 items-center gap-2 px-4 text-sm hover:text-neon">
+      <Link key={m.id} to={`/matchs/${m.id}`} tabIndex={dup ? -1 : undefined} className="tap flex shrink-0 items-center gap-2 px-4 text-sm hover:text-neon">
         {m.status === 'live' && <TickerLive m={m} />}
         <span className="font-display font-bold uppercase tracking-wide">{h?.short_name}</span>
         <span className="num rounded bg-white/10 px-1.5 text-base">{m.home_score}-{m.away_score}</span>
@@ -28,9 +28,10 @@ export function ScoreTicker() {
     )
   })
   return (
-    <div className="relative overflow-hidden border-b border-white/5 bg-night-950/70 py-1.5 no-print" aria-label="Derniers scores">
-      <div className="flex w-max animate-marquee hover:[animation-play-state:paused]"><div className="flex">{row}</div><div className="flex" aria-hidden>{row}</div></div>
-    </div>
+    <section className="relative overflow-hidden border-b border-white/5 bg-night-950/70 py-1.5 no-print" aria-label="Derniers scores">
+      {/* défilement en pause au survol et quand un lien a le focus ; copie de bouclage inerte (ni lue ni atteinte au clavier) */}
+      <div className="flex w-max animate-marquee hover:[animation-play-state:paused] focus-within:[animation-play-state:paused]"><div className="flex">{renderRow(false)}</div><div className="flex" aria-hidden="true" inert>{renderRow(true)}</div></div>
+    </section>
   )
 }
 

@@ -33,9 +33,11 @@
     <script>
       (function () {
         try {
-          // site en ligne : un seul instantané compressé, servi en cache par Vercel (/api/snapshot)
+          // site en ligne : saison active d'abord (petit), saisons précédentes en parallèle (servies en cache par Vercel)
           if (/^(localhost|127\.)/.test(location.hostname) || localStorage.getItem('statfoot:cloud-session')) return
-          window.__mblSnapshot = fetch('/api/snapshot').then(function (r) { return r.ok ? r.json() : null }).catch(function () { return null })
+          var get = function (p) { return fetch('/api/data?part=' + p).then(function (r) { return r.ok ? r.json() : null }).catch(function () { return null }) }
+          window.__mblSnapshot = get('current')
+          window.__mblHistory = get('history')
         } catch (e) { /* pas de préchargement */ }
       })()
     </script>

@@ -1,5 +1,3 @@
-# contrôle de sécurité du site en ligne + polices arabes
-bash e2e/arabic-font.sh > font-run.txt 2>&1; mkdir -p font-out; mv font-run.txt font-out/
-sleep 60
-mkdir -p security-out
-node e2e/security-check.mjs > security-out/run.txt 2>&1
+# mesures de performance AVANT (site en ligne actuel)
+mkdir -p perf-out
+node e2e/perf-measure.mjs avant > perf-out/run-avant.txt 2>&1

@@ -49,8 +49,8 @@ describe('fuite de données : champs des admins / opérateurs jamais publics', (
     for (const [ent, data] of rows) expect(JSON.stringify(publicRow({ entity: ent, id: 'x', data })), ent).not.toMatch(EMAIL)
     expect(publicRow({ entity: '__private', id: 'x', data: {} })).toBeNull()
     expect(publicRow({ entity: 'AuditLog', id: 'x', data: {} })).toBeNull()
-    expect(publicRow({ entity: 'Settings', id: 's', data: { contact_email: 'contact@ardentia.ma', x: 'y@z.ma' } }).data).toEqual({ contact_email: 'contact@ardentia.ma' })
+    expect(publicRow({ entity: 'Settings', id: 's', data: { contact_email: 'contact@ardentia.ma', x: 'y@z.ma' } })!.data).toEqual({ contact_email: 'contact@ardentia.ma' })
     // un texte qui contient une adresse (règlement) n'est pas tronqué
-    expect(publicRow({ entity: 'Rulebook', id: 'r', data: { content: 'Écrire à contact@ardentia.ma pour…' } }).data.content).toContain('contact@')
+    expect(publicRow({ entity: 'Rulebook', id: 'r', data: { content: 'Écrire à contact@ardentia.ma pour…' } })!.data.content).toContain('contact@')
   })
 })

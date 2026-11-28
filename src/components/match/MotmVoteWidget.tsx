@@ -30,7 +30,9 @@ export function MotmVoteWidget({ match }: { match: Match }) {
   const [choice, setChoice] = useState<string>()
   const key = voterKey()
   const votes = db.MotmVote.filter((v) => v.match_id === match.id)
-  const mine = votes.find((v) => v.voter_key === key)
+  // l'identifiant du votant n'est plus public : le vote de cet appareil est aussi mémorisé localement
+  const localVote = (() => { try { return localStorage.getItem(`statfoot:vote:${match.id}`) } catch { return null } })()
+  const mine = votes.find((v) => v.voter_key === key) ?? (localVote ? { player_id: localVote } : undefined)
   const open = isVoteOpen(match)
   const candidates = useMemo(() => db.Lineup.filter((l) => l.match_id === match.id).flatMap((l) => [...(l.starter_ids ?? []), ...db.MatchEvent.filter((e) => e.match_id === match.id && e.type === 'substitution' && e.team_id === l.team_id).map((e) => e.player_id!)]), [db.Lineup, db.MatchEvent, match.id])
   const tally = tallyVotes(votes)
@@ -62,7 +64,7 @@ export function MotmVoteWidget({ match }: { match: Match }) {
           )
         })}
       </div>
-      <Button className="w-full" disabled={!choice} onClick={async () => { await base44.entities.MotmVote.create({ match_id: match.id, player_id: choice!, voter_key: key }); toast.success('Vote enregistré') }}>Voter</Button>
+      <Button className="w-full" disabled={!choice} onClick={async () => { await base44.entities.MotmVote.create({ match_id: match.id, player_id: choice!, voter_key: key }); try { localStorage.setItem(`statfoot:vote:${match.id}`, choice!) } catch { /* stockage indisponible */ } toast.success('Vote enregistré') }}>Voter</Button>
     </div>
   )
 }

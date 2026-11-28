@@ -7,7 +7,7 @@ import { store, setWriteHook } from './localStore'
 import { FILE_PREFIX } from './fileStore'
 import { META, canWrite, cloudEnabled, isSynced, onAuthChange, pullRows, pushRows, type CloudRow } from './cloud'
 import { ENTITY_NAMES, type BaseEntity, type EntityName } from '@/types/entities'
-import { PRIVATE_ENTITY, PRIVATE_FIELDS, hasPrivate, keepPrivate } from './privateFields'
+import { PRIVATE_ENTITY, hasPrivate, keepPrivate, mergePrivate } from './privateFields'
 
 type Pending = { entity: string; id: string; data: unknown; deleted: boolean }
 const queue = new Map<string, Pending>()
@@ -77,12 +77,12 @@ function apply(rows: CloudRow[], full: boolean) {
       for (const name of ENTITY_NAMES) {
         if (!isSynced(name)) continue
         const list = by.get(name) ?? []
-        const priv = PRIVATE_FIELDS[name] ? privByRef.get(name) : undefined
+        const priv = privByRef.get(name)
         const withPriv = (d0: BaseEntity, old?: BaseEntity) => {
           const d = writer ? d0 : withoutLocalFiles(d0)
           const p = priv?.get(d.id)
           const base = keepPrivate(name, d as unknown as Record<string, unknown>, old as unknown as Record<string, unknown>)
-          return (p ? { ...base, ...p } : base) as unknown as BaseEntity
+          return mergePrivate(base, p) as unknown as BaseEntity
         }
         if (full) { store.replace(name, list.filter((r) => !r.deleted).map((r) => withPriv(r.data))); continue }
         if (!list.length && !priv?.size) continue
@@ -92,7 +92,7 @@ function apply(rows: CloudRow[], full: boolean) {
           if (r.deleted) cur.delete(r.id); else cur.set(r.id, withPriv(r.data, cur.get(r.id)))
         }
         // partie privée modifiée seule (admin) : réassemblée dans la fiche existante
-        if (priv) for (const [id, p] of priv) { const c = cur.get(id); if (c && !queue.has(key(name, id))) cur.set(id, { ...c, ...p } as BaseEntity) }
+        if (priv) for (const [id, p] of priv) { const c = cur.get(id); if (c && !queue.has(key(name, id))) cur.set(id, mergePrivate(c as unknown as Record<string, unknown>, p) as unknown as BaseEntity) }
         store.replace(name, [...cur.values()])
       }
     })

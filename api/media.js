@@ -6,7 +6,8 @@
 import { config, sb } from './_lib/supabaseAdmin.js'
 
 const BUCKET = 'media'
-const TYPES = { 'image/webp': 'webp', 'image/png': 'png', 'image/jpeg': 'jpg', 'image/svg+xml': 'svg', 'image/gif': 'gif', 'image/avif': 'avif' }
+// SVG refusés (peuvent contenir du script) ; noms de fichiers aléatoires côté serveur
+const TYPES = { 'image/webp': 'webp', 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/avif': 'avif' }
 
 async function caller(cfg, req) {
   const jwt = (req.headers.authorization || '').replace(/^Bearer /, '')

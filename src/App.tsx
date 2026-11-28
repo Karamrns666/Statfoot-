@@ -16,6 +16,7 @@ const P = {
   Teams: lazy(() => import('@/pages/public/Teams')),
   Badges: lazy(() => import('@/pages/public/Badges')),
   Glossary: lazy(() => import('@/pages/public/Glossary')),
+  Privacy: lazy(() => import('@/pages/public/Privacy')),
   TeamDetail: lazy(() => import('@/pages/public/TeamDetail')),
   Players: lazy(() => import('@/pages/public/Players')),
   PlayerDetail: lazy(() => import('@/pages/public/PlayerDetail')),
@@ -127,6 +128,7 @@ export default function App() {
           <Route path="equipes" element={<P.Teams />} />
           <Route path="badges" element={<P.Badges />} />
           <Route path="glossaire" element={<P.Glossary />} />
+          <Route path="confidentialite" element={<P.Privacy />} />
           <Route path="equipes/:id" element={<P.TeamDetail />} />
           <Route path="joueurs" element={<P.Players />} />
           <Route path="joueurs/:id" element={<P.PlayerDetail />} />

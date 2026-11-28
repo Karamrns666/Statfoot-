@@ -1,4 +1,4 @@
-// Accroche de la ligue : phrase en français + ligne en arabe (dir="rtl", police Tajawal embarquée).
+// Accroche de la ligue : phrase en français + ligne en arabe (dir="rtl", police Cairo embarquée).
 // Chaque phrase tient sur UNE ligne quelle que soit la largeur (dès 320 px) : taille de base en clamp() (unités cqi),
 // puis ajustée à la largeur réelle si la police chargée est plus large que prévu.
 import { useLayoutEffect, useRef } from 'react'

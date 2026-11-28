@@ -15,6 +15,9 @@ async function caller(cfg, req) {
   const r = await fetch(`${cfg.url}/auth/v1/user`, { headers: { apikey: cfg.key, Authorization: `Bearer ${jwt}` } })
   if (!r.ok) return null
   const user = await r.json()
+  // compte protégé par double authentification : un jeton sans le 2e facteur (aal1) n'est pas accepté
+  const aal = (() => { try { return JSON.parse(Buffer.from(jwt.split('.')[1], 'base64url').toString()).aal } catch { return '' } })()
+  if ((user.factors || []).some((f) => f.status === 'verified') && aal !== 'aal2') return null
   const [p] = await sb(cfg, `/rest/v1/admin_profiles?id=eq.${user.id}&select=id,email,role,status`)
   return p && p.status === 'active' ? p : null
 }
@@ -26,6 +29,8 @@ async function ensureBucket(cfg) {
     await sb(cfg, '/storage/v1/bucket', { method: 'POST', body: { id: BUCKET, name: BUCKET, public: true, file_size_limit: 15 * 1024 * 1024, allowed_mime_types: Object.keys(TYPES) } })
   } catch (e) {
     if (!(e.status === 409 || e.status === 400 || /exist/i.test(e.message))) throw e
+    // bucket existant : types autorisés remis à jour (SVG retiré)
+    await sb(cfg, `/storage/v1/bucket/${BUCKET}`, { method: 'PUT', body: { id: BUCKET, name: BUCKET, public: true, file_size_limit: 15 * 1024 * 1024, allowed_mime_types: Object.keys(TYPES) } }).catch(() => null)
   }
   bucketReady = true
 }

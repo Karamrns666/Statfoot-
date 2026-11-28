@@ -9,6 +9,9 @@ async function caller(cfg, req) {
   const r = await fetch(`${cfg.url}/auth/v1/user`, { headers: { apikey: cfg.key, Authorization: `Bearer ${jwt}` } })
   if (!r.ok) return null
   const user = await r.json()
+  // compte protégé par double authentification : un jeton sans le 2e facteur (aal1) n'est pas accepté
+  const aal = (() => { try { return JSON.parse(Buffer.from(jwt.split('.')[1], 'base64url').toString()).aal } catch { return '' } })()
+  if ((user.factors || []).some((f) => f.status === 'verified') && aal !== 'aal2') return null
   const [p] = await sb(cfg, `/rest/v1/admin_profiles?id=eq.${user.id}&select=*`)
   return p && p.status === 'active' ? p : null
 }

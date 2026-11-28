@@ -19,7 +19,7 @@ export const isSynced = (name: string) => !NOT_SYNCED.has(name)
 // ---------------------------------------------------------------------------------------------------------
 //  Session
 // ---------------------------------------------------------------------------------------------------------
-interface Session { access_token: string; refresh_token: string; expires_at: number; user: { id: string; email: string } }
+interface Session { access_token: string; refresh_token: string; expires_at: number; user: { id: string; email: string }; /** double authentification validée (jeton aal2) */ mfa?: boolean }
 export interface Profile { id: string; email: string; full_name?: string | null; role: AdminRole; status: 'active' | 'disabled'; must_change_password: boolean; last_login?: string | null; created_at?: string }
 const SESSION_KEY = 'statfoot:cloud-session'
 const PROFILE_KEY = 'statfoot:cloud-profile'
@@ -64,7 +64,7 @@ export async function accessToken(): Promise<string | null> {
   refreshing ??= (async () => {
     try {
       const d = await call('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: JSON.stringify({ refresh_token: session!.refresh_token }) }) as Record<string, unknown>
-      setSession(toSession(d))
+      setSession({ ...toSession(d), mfa: session!.mfa })
       return session!.access_token
     } catch { setSession(null); return null } finally { refreshing = null }
   })()
@@ -94,7 +94,28 @@ function recordFail(email: string) {
 }
 function clearFails(email: string) { const { all } = attempts(email); delete all[email]; save(LOCK_KEY, all) }
 
-const toAdminUser = (p: Profile): AdminUser => ({ id: p.id, email: p.email, full_name: p.full_name ?? undefined, role: p.role, status: p.status, last_login: p.last_login ?? undefined, must_change_password: p.must_change_password })
+const toAdminUser = (p: Profile): AdminUser => ({ id: p.id, email: p.email, full_name: p.full_name ?? undefined, role: p.role, status: p.status, last_login: p.last_login ?? undefined, must_change_password: p.must_change_password, mfa: !!session?.mfa, mfa_required: p.role === 'super_admin' && !session?.mfa && !mfaSkipped() })
+/** secours si la double authentification n'est pas disponible côté Supabase (activation impossible) : pour cette session de navigateur seulement */
+const MFA_SKIP = 'statfoot:mfa-unavailable'
+const mfaSkipped = () => { try { return sessionStorage.getItem(MFA_SKIP) === '1' } catch { return false } }
+export const skipMfaForNow = () => { try { sessionStorage.setItem(MFA_SKIP, '1') } catch { /* indisponible */ } authListeners.forEach((l) => l()) }
+
+// ---- double authentification (TOTP, Supabase Auth MFA) ----
+interface Factor { id: string; factor_type: string; status: 'verified' | 'unverified'; friendly_name?: string }
+let pendingMfa: { s: Session; p: Profile; factorId: string } | null = null
+async function mfaFactors(token: string): Promise<Factor[]> {
+  const u = await call('/auth/v1/user', { token }) as { factors?: Factor[] }
+  return (u.factors ?? []).filter((f) => f.factor_type === 'totp')
+}
+async function challengeVerify(token: string, factorId: string, code: string) {
+  const c = await call(`/auth/v1/factors/${factorId}/challenge`, { method: 'POST', body: '{}', token }) as { id: string }
+  try {
+    return await call(`/auth/v1/factors/${factorId}/verify`, { method: 'POST', body: JSON.stringify({ challenge_id: c.id, code: code.replace(/\s/g, '') }), token }) as Record<string, unknown>
+  } catch (e) {
+    const st = (e as { status?: number }).status
+    throw new Error(st === 429 ? 'Trop de tentatives : patientez quelques minutes.' : 'Code incorrect ou expiré : saisissez le code affiché maintenant dans l’application.')
+  }
+}
 
 export const cloudAuth = {
   me(): AdminUser | null { return session && profile ? toAdminUser(profile) : null },
@@ -113,7 +134,10 @@ export const cloudAuth = {
     clearFails(e)
     const s = toSession(d)
     const p = await loadProfile(s.access_token, s.user.id).catch((err) => { setSession(null); throw err })
-    setSession(s, p)
+    // double authentification : si le compte a une application (TOTP) validée, le code est demandé avant d'ouvrir la session
+    const f = (await mfaFactors(s.access_token)).find((x) => x.status === 'verified')
+    if (f) { pendingMfa = { s, p, factorId: f.id }; throw Object.assign(new Error('Saisissez le code à 6 chiffres de votre application d’authentification.'), { mfa: true }) }
+    setSession({ ...s, mfa: false }, p)
     call('/rest/v1/rpc/touch_login', { method: 'POST', body: '{}', token: s.access_token }).catch(() => null)
     return toAdminUser(p)
   },
@@ -121,6 +145,40 @@ export const cloudAuth = {
     const t = session?.access_token
     setSession(null)
     if (t) await call('/auth/v1/logout', { method: 'POST', token: t }).catch(() => null)
+  },
+  /** Déconnecte ce compte sur TOUS les appareils (jetons de rafraîchissement révoqués). */
+  async logoutAll() {
+    const t = await accessToken()
+    setSession(null)
+    if (t) await call('/auth/v1/logout?scope=global', { method: 'POST', token: t })
+  },
+  /** 2e étape de connexion : code TOTP */
+  async verifyLogin(code: string): Promise<AdminUser> {
+    if (!pendingMfa) throw new Error('Session expirée : reconnectez-vous.')
+    const { s, p, factorId } = pendingMfa
+    const d = await challengeVerify(s.access_token, factorId, code)
+    pendingMfa = null
+    setSession({ ...toSession({ ...d, user: d.user ?? s.user }), mfa: true }, p)
+    call('/rest/v1/rpc/touch_login', { method: 'POST', body: '{}', token: session!.access_token }).catch(() => null)
+    return toAdminUser(p)
+  },
+  /** État de la double authentification du compte connecté */
+  async mfaStatus(): Promise<{ verified?: string }> {
+    const t = await accessToken(); if (!t) return {}
+    return { verified: (await mfaFactors(t)).find((f) => f.status === 'verified')?.id }
+  },
+  /** Activation : nouveau facteur TOTP (QR code à scanner). Les essais non terminés sont supprimés. */
+  async enrollTotp(): Promise<{ id: string; qr: string; secret: string }> {
+    const t = await accessToken(); if (!t) throw new Error('Session expirée : reconnectez-vous.')
+    for (const f of await mfaFactors(t)) if (f.status === 'unverified') await call(`/auth/v1/factors/${f.id}`, { method: 'DELETE', token: t }).catch(() => null)
+    const d = await call('/auth/v1/factors', { method: 'POST', token: t, body: JSON.stringify({ factor_type: 'totp', friendly_name: `MBL ${new Date().toISOString().slice(0, 16)}`, issuer: 'Morocco Business League' }) }) as { id: string; totp: { qr_code: string; secret: string } }
+    return { id: d.id, qr: d.totp.qr_code, secret: d.totp.secret }
+  },
+  /** Confirme l'activation (ou valide une session ouverte par lien e-mail) avec un code de l'application */
+  async confirmTotp(factorId: string, code: string) {
+    const t = await accessToken(); if (!t || !session) throw new Error('Session expirée : reconnectez-vous.')
+    const d = await challengeVerify(t, factorId, code)
+    setSession({ ...toSession({ ...d, user: d.user ?? session.user }), mfa: true })
   },
   /** Relit le profil (rôle changé, compte désactivé…). */
   async refreshProfile() {

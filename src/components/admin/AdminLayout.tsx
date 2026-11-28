@@ -83,6 +83,7 @@ export function AdminLayout() {
   if (loading) return <Spinner />
   if (!user) return <Navigate to={`/admin/login?next=${encodeURIComponent(loc.pathname)}`} replace />
   if (user.must_change_password) return <Navigate to="/admin/mot-de-passe" replace />
+  if (user.mfa_required) return <Navigate to="/admin/double-authentification" replace />
   if (user.role === 'operator' && loc.pathname === '/admin') return <Navigate to="/admin/match-center" replace />
   const live = loc.pathname.startsWith('/admin/match-center/') && loc.pathname.split('/').length > 3
   const nav = (
@@ -116,7 +117,7 @@ export function AdminLayout() {
             <div className="ml-auto flex items-center gap-2">
               {cut.pending > 0 && <span className="hidden items-center gap-1.5 rounded-full bg-neon/10 px-2.5 py-1 text-[11px] font-semibold text-neon md:inline-flex" role="status" title="Le fond des photos joueurs est supprimé automatiquement pour les cartes"><Scissors className="size-3.5" />{cut.current ? <Loader2 className="size-3 animate-spin" /> : null}Détourage : {cut.pending} photo{cut.pending > 1 ? 's' : ''}</span>}
               <Link to="/" target="_blank" className="hidden items-center gap-1 min-h-10 rounded-lg px-2 text-xs lg:min-h-8 text-muted-foreground hover:bg-white/5 sm:flex"><ExternalLink className="size-3.5" />Site public</Link>
-              <div className="hidden text-right sm:block"><div className="text-xs font-semibold">{user.full_name ?? user.email}</div><div className="text-[10px] text-neon">{ROLE_LABEL[user.role]}</div></div>
+              <Link to="/admin/double-authentification" title="Sécurité du compte : double authentification, déconnexion de tous les appareils" className="hidden rounded-lg px-2 py-1 text-right hover:bg-white/5 sm:block"><div className="text-xs font-semibold">{user.full_name ?? user.email}</div><div className="text-[10px] text-neon">{ROLE_LABEL[user.role]}{user.mfa ? ' · 2FA' : ''}</div></Link>
               <button onClick={logout} className="flex size-11 items-center justify-center rounded-lg hover:bg-white/10" title="Déconnexion" aria-label="Déconnexion"><LogOut className="size-4" /></button>
             </div>
           </header>

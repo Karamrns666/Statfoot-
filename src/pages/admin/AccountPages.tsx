@@ -1,8 +1,8 @@
 // Comptes admin (Supabase) : changement de mot de passe obligatoire, mot de passe oublié, réinitialisation par e-mail.
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
-import { KeyRound, Loader2, MailCheck } from 'lucide-react'
-import { cloudAuth, cloudEnabled } from '@/api/cloud'
+import { KeyRound, Loader2, LogOut, MailCheck, ShieldCheck } from 'lucide-react'
+import { cloudAuth, cloudEnabled, skipMfaForNow } from '@/api/cloud'
 import { useAuth } from '@/hooks/useAuth'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -97,6 +97,61 @@ export function ResetPassword() {
       {state === 'loading' && <Loader2 className="mx-auto animate-spin" />}
       {state === 'error' && <div className="space-y-3 text-center text-sm"><p className="rounded-lg bg-red-500/10 p-2 text-red-300">{err}</p><Link to="/admin/mot-de-passe-oublie" className="text-neon">Mot de passe oublié</Link></div>}
       {state === 'ready' && <NewPasswordForm intro="Choisissez votre nouveau mot de passe." onDone={() => nav('/admin', { replace: true })} />}
+    </Shell>
+  )
+}
+
+/** /admin/double-authentification — TOTP : obligatoire pour les super-admins, conseillé pour tous ; déconnexion globale. */
+export function TwoFactor() {
+  const { user, loading, logout } = useAuth()
+  const nav = useNavigate()
+  const [state, setState] = useState<{ verified?: string } | null>(null)
+  const [enroll, setEnroll] = useState<{ id: string; qr: string; secret: string } | null>(null)
+  const [code, setCode] = useState('')
+  const [err, setErr] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [enrollFailed, setEnrollFailed] = useState(false)
+  useEffect(() => { if (user && cloudEnabled) cloudAuth.mfaStatus().then(setState).catch((e) => setErr((e as Error).message)) }, [user])
+  if (loading) return null
+  if (!user) return <Navigate to="/admin/login" replace />
+  if (!cloudEnabled) return <Navigate to="/admin" replace />
+  const run = async (fn: () => Promise<void>) => { setBusy(true); setErr(''); try { await fn() } catch (x) { setErr((x as Error).message) } finally { setBusy(false) } }
+  const factorId = enroll?.id ?? state?.verified
+  const codeForm = (label: string) => (
+    <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); run(async () => { await cloudAuth.confirmTotp(factorId!, code); nav('/admin', { replace: true }) }) }}>
+      <div className="space-y-1.5"><Label htmlFor="otp">Code à 6 chiffres</Label><Input id="otp" inputMode="numeric" autoComplete="one-time-code" maxLength={7} value={code} onChange={(e) => setCode(e.target.value)} className="text-center text-2xl tracking-[.4em]" /></div>
+      <Button className="w-full" size="lg" disabled={busy || code.replace(/\s/g, '').length !== 6}>{busy ? <Loader2 className="animate-spin" /> : <ShieldCheck />}{label}</Button>
+    </form>
+  )
+  return (
+    <Shell title="Sécurité du compte">
+      <div className="space-y-4 text-sm">
+        {!state ? <Loader2 className="mx-auto animate-spin" /> : user.mfa ? (
+          <p className="rounded-lg bg-emerald-500/10 p-3 text-emerald-200"><ShieldCheck className="mr-1 inline size-4" />Double authentification active sur ce compte.</p>
+        ) : state.verified && !enroll ? (
+          <><p className="text-muted-foreground">Ce compte est protégé par la double authentification : saisissez le code de votre application pour continuer.</p>{codeForm('Valider')}</>
+        ) : enroll ? (
+          <>
+            <p className="text-muted-foreground">1. Scannez ce QR code avec votre application (Google Authenticator, Microsoft Authenticator, 1Password…).</p>
+            <img src={enroll.qr} alt="QR code à scanner avec l'application d'authentification" className="mx-auto size-48 rounded-xl bg-white p-2" />
+            <p className="text-center text-xs text-muted-foreground">ou saisissez la clé : <code className="select-all break-all text-white">{enroll.secret}</code></p>
+            <p className="text-muted-foreground">2. Saisissez le code affiché par l'application.</p>
+            {codeForm('Activer la double authentification')}
+          </>
+        ) : (
+          <>
+            <p className="text-muted-foreground">{user.mfa_required ? 'Obligatoire pour les super-admins : ' : ''}la double authentification demande, en plus du mot de passe, un code à 6 chiffres généré par une application sur votre téléphone.</p>
+            <Button className="w-full" size="lg" disabled={busy} onClick={() => run(async () => { try { setEnroll(await cloudAuth.enrollTotp()) } catch (e) { setEnrollFailed(true); throw e } })}>{busy ? <Loader2 className="animate-spin" /> : <ShieldCheck />}Activer la double authentification</Button>
+          </>
+        )}
+        {err && <p role="alert" className="rounded-lg bg-red-500/10 p-2 text-red-300">{err}</p>}
+        {enrollFailed && user.mfa_required && <Button variant="ghost" className="w-full" onClick={() => { skipMfaForNow(); nav('/admin', { replace: true }) }}>Activation indisponible : continuer pour cette session</Button>}
+        <div className="border-t border-white/10 pt-4">
+          <p className="text-muted-foreground">Appareil perdu ou session ouverte ailleurs ? Déconnectez ce compte partout (téléphones, ordinateurs, onglets).</p>
+          <Button variant="outline" className="mt-2 w-full" disabled={busy} onClick={() => run(async () => { await cloudAuth.logoutAll(); await logout(); nav('/admin/login', { replace: true }) })}><LogOut />Déconnecter tous les appareils</Button>
+          {!user.mfa_required && <p className="mt-3 text-center"><Link to="/admin" className="text-muted-foreground hover:text-white">Retour à l’administration</Link></p>}
+        </div>
+      </div>
     </Shell>
   )
 }

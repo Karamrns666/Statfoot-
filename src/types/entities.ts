@@ -586,6 +586,10 @@ export interface AdminUser extends BaseEntity {
   password?: string
   /** changement de mot de passe obligatoire à la prochaine connexion (Supabase) */
   must_change_password?: boolean
+  /** session validée par double authentification (Supabase) */
+  mfa?: boolean
+  /** super-admin sans double authentification : activation obligatoire */
+  mfa_required?: boolean
 }
 
 /** Ajustement manuel de classement (super-admin) : couche séparée, réversible, qui ne modifie jamais le calcul automatique */

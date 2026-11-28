@@ -33,15 +33,9 @@
     <script>
       (function () {
         try {
-          var u = '%VITE_SUPABASE_URL%', k = '%VITE_SUPABASE_ANON_KEY%'
-          if (!u || u.charAt(0) === '%' || !k || k.charAt(0) === '%' || localStorage.getItem('statfoot:cloud-session')) return
           // site en ligne : un seul instantané compressé, servi en cache par Vercel (/api/snapshot)
-          if (!/^(localhost|127\.)/.test(location.hostname)) {
-            window.__mblSnapshot = fetch('/api/snapshot').then(function (r) { return r.ok ? r.json() : null }).catch(function () { return null })
-            return
-          }
-          var q = '/rest/v1/entity_rows?select=entity,id,data,deleted,updated_at&deleted=is.false&order=updated_at.asc,entity.asc,id.asc&limit=1000&offset=0'
-          window.__mblPrefetch = { path: q, res: fetch(u.replace(/\/$/, '') + q, { headers: { apikey: k, Authorization: 'Bearer ' + k } }).then(function (r) { return r.ok ? r.json() : null }).catch(function () { return null }) }
+          if (/^(localhost|127\.)/.test(location.hostname) || localStorage.getItem('statfoot:cloud-session')) return
+          window.__mblSnapshot = fetch('/api/snapshot').then(function (r) { return r.ok ? r.json() : null }).catch(function () { return null })
         } catch (e) { /* pas de préchargement */ }
       })()
     </script>

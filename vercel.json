@@ -53,7 +53,7 @@
         },
         {
           "key": "Content-Security-Policy-Report-Only",
-          "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co; media-src 'self' blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://staticimgly.com; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-O8L3CyjPu781zx1uemkyt6/U5e09hg9aEJid8j7TfJU=' 'sha256-wrj3HZkTYQXxayaTjXRjtu5jT3VzISeGp+VSsQJTWVw=' 'sha256-G7CgrsRw3Q2pMcwhDI1jKstc4jDnayNBc+S/D/SRRek=' 'sha256-Mcb22k+PDOp92pU9kOsp68K3Vyhig9XC8lOl5IHiD5g='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co; media-src 'self' blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://staticimgly.com; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"
         },
         {
           "key": "Access-Control-Allow-Origin",

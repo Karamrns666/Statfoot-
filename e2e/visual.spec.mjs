@@ -7,6 +7,8 @@ for (const route of SHOTS) {
   test(`capture ${route}`, async ({ page, browserName }) => {
     // WebKit : la grille des cartes équipes (reflets animés) ne se stabilise pas assez pour une capture fiable
     test.skip(browserName === 'webkit' && route === '/equipes', 'capture instable sur WebKit (reflets animés des cartes)')
+    // carte flottante « annonce » fermée : contrôlée à part (one-annonce.spec.mjs)
+    await page.addInitScript(() => { try { localStorage.setItem('statfoot:annonce-fermee', JSON.stringify({ id: 'ONE 2027 · 18 au 20 juin|https://one-entreprises.ma/', at: Date.now() + 864e5 })) } catch { /* */ } })
     await page.clock.setFixedTime(FROZEN)
     await page.goto(route)
     // Firefox (CI) n'atteint parfois jamais « réseau inactif » : on plafonne l'attente, puis on attend le contenu

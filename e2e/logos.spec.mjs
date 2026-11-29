@@ -14,6 +14,8 @@ test.describe('logos d’équipes', () => {
   test('toutes les pages', async ({ page }) => {
     test.setTimeout(600_000)
     await page.clock.setFixedTime(FROZEN)
+    // carte flottante « annonce » fermée : contrôlée à part (one-annonce.spec.mjs)
+    await page.addInitScript(() => { try { localStorage.setItem('statfoot:annonce-fermee', JSON.stringify({ id: 'ONE 2027 · 18 au 20 juin|https://one-entreprises.ma/', at: Date.now() + 864e5 })) } catch { /* */ } })
     // pages découvertes : équipes, un match
     await page.goto('/equipes'); await page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {})
     const teams = await page.$$eval('a[href^="/equipes/"]', (as) => [...new Set(as.map((a) => a.getAttribute('href')))].slice(0, 25))

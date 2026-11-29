@@ -14,7 +14,7 @@ const KEYS = ['announce_hidden', 'announce_title', 'announce_text', 'announce_ct
 
 export default function Announcements() {
   const { settings } = useData()
-  const [v, setV] = useState<Record<string, unknown>>(() => Object.fromEntries(KEYS.map((k) => [k, (settings as Record<string, unknown>)[k] ?? (k === 'announce_hidden' ? false : ANNOUNCE_DEFAULTS[k])])))
+  const [v, setV] = useState<Record<string, unknown>>(() => Object.fromEntries(KEYS.map((k) => [k, (settings as unknown as Record<string, unknown>)[k] ?? (k === 'announce_hidden' ? false : ANNOUNCE_DEFAULTS[k])])))
   const fields: Field[] = [
     { key: 'announce_title', label: 'Titre', placeholder: ANNOUNCE_DEFAULTS.announce_title },
     { key: 'announce_text', label: 'Texte', placeholder: ANNOUNCE_DEFAULTS.announce_text },

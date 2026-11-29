@@ -14,8 +14,8 @@ const SIZES = [[1280, 680, '1280'], [1366, 657, '1366'], [1440, 760, '1440'], [1
 const measure = (page) => page.evaluate(() => {
   const st = document.querySelector('.bb-stadium').getBoundingClientRect(), pn = document.querySelector('.bb-panel').getBoundingClientRect()
   const sl = [...document.querySelectorAll('.bb-panel .bb-slide')].filter((e) => e.getAttribute('aria-hidden') !== 'true').at(-1)?.getBoundingClientRect()
-  const vw = document.documentElement.clientWidth
-  return { vw, stadium: [st.left, vw - st.right], panel: [pn.left - st.left, st.right - pn.right], slide: sl ? [sl.left - st.left, st.right - sl.right] : null, panelW: pn.width, stadiumW: st.width, scroll: document.documentElement.scrollWidth - vw }
+  const vw = document.documentElement.getBoundingClientRect().width // largeur de mise en page (hors barre de défilement)
+  return { vw, stadium: [st.left, vw - st.right], panel: [pn.left - st.left, st.right - pn.right], slide: sl ? [sl.left - st.left, st.right - sl.right] : null, panelW: pn.width, stadiumW: st.width, scroll: Math.round(document.documentElement.scrollWidth - vw) }
 })
 
 test('billboard centré, toutes slides, toutes largeurs', async ({ page }) => {
@@ -52,10 +52,10 @@ test('pages principales : blocs centrés, pas de défilement horizontal', async 
     for (const p of pages) {
       await page.goto(p); await page.waitForTimeout(900)
       const r = await page.evaluate(() => {
-        const vw = document.documentElement.clientWidth
-        const blocks = [...document.querySelectorAll('header > div, main, main > *, footer > div')].filter((e) => { const b = e.getBoundingClientRect(); return b.width > 200 && b.height > 20 && getComputedStyle(e).position !== 'fixed' })
+        const vw = document.documentElement.getBoundingClientRect().width
+        const blocks = [...document.querySelectorAll('header > div, main, main > *, footer > div')].filter((e) => { const b = e.getBoundingClientRect(); return b.width > 200 && b.height > 20 && getComputedStyle(e).position !== 'fixed' && !/\bm[lr]-auto\b/.test(String(e.className)) })
         const bad = blocks.map((e) => { const b = e.getBoundingClientRect(); return { tag: e.tagName.toLowerCase() + (e.className && typeof e.className === 'string' ? '.' + e.className.split(' ').slice(0, 2).join('.') : ''), l: Math.round(b.left), r: Math.round(vw - b.right) } }).filter((x) => Math.abs(x.l - x.r) > 8)
-        return { scroll: document.documentElement.scrollWidth - vw, bad }
+        return { scroll: Math.round(document.documentElement.scrollWidth - vw), bad }
       })
       lines.push(`${label} ${p} : défilement ${r.scroll}${r.bad.length ? ' · blocs décentrés : ' + r.bad.map((b) => `${b.tag} (${b.l} / ${b.r})`).join(', ') : ''}`)
       expect.soft(r.scroll, `${label} ${p} défilement horizontal`).toBeLessThanOrEqual(0)

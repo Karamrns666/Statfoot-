@@ -16,7 +16,7 @@ const CLOSED_KEY = 'statfoot:annonce-fermee'
 const WEEK = 7 * 24 * 3600 * 1000
 
 export function announcement(s: Settings, now = new Date()) {
-  const pick = (k: keyof typeof ANNOUNCE_DEFAULTS) => String((s as Record<string, unknown>)[k] ?? '').trim() || ANNOUNCE_DEFAULTS[k]
+  const pick = (k: keyof typeof ANNOUNCE_DEFAULTS) => String((s as unknown as Record<string, unknown>)[k] ?? '').trim() || ANNOUNCE_DEFAULTS[k]
   const a = { title: pick('announce_title'), text: pick('announce_text'), cta: pick('announce_cta'), url: pick('announce_url'), end: pick('announce_end') }
   // visible jusqu'à la fin du jour de fin (heure du Maroc ≈ UTC+1)
   const active = !(s as { announce_hidden?: boolean }).announce_hidden && now.getTime() < new Date(`${a.end}T23:59:59+01:00`).getTime()

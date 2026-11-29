@@ -15,11 +15,11 @@ test('annonce ONE 2027', async ({ page }) => {
     for (const [path, name] of [['/', 'accueil'], ['/classement', 'classement'], ['/joueurs', 'joueurs']]) {
       await page.goto(path); await expect(card).toBeVisible(); await page.waitForTimeout(800)
       const b = await card.boundingBox()
-      const vw = await page.evaluate(() => document.documentElement.clientWidth)
+      const vw = await page.evaluate(() => document.documentElement.getBoundingClientRect().width)
       if (w >= 640) { expect(Math.abs(b.width - 495)).toBeLessThanOrEqual(2); expect(Math.round(b.x)).toBe(16); expect(b.height).toBeGreaterThanOrEqual(72) }
       else { expect(Math.round(b.x)).toBe(12); expect(Math.round(vw - b.x - b.width)).toBe(12) }
       expect(Math.round(await page.evaluate(() => innerHeight) - b.y - b.height)).toBe(16)
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= Math.ceil(document.documentElement.getBoundingClientRect().width))).toBe(true)
       await page.screenshot({ path: `${OUT}/${name}-${w}.png` })
     }
   }

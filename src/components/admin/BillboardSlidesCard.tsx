@@ -76,7 +76,7 @@ export function BillboardVideoCard() {
               <input type="file" accept={k.accept} className="sr-only" disabled={!!busy} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) upload(k.key, f, k.max) }} />
               {busy === k.key ? <Loader2 className="size-4 animate-spin" /> : <Upload className="size-4" />}Remplacer
             </label>
-            {(settings as Record<string, unknown>)[k.key] ? <button type="button" className="ml-3 text-xs text-muted-foreground underline" onClick={() => base44.entities.Settings.update(settings.id, { [k.key]: '' } as Partial<typeof settings>)}>Revenir au fichier d’origine</button> : null}
+            {(settings as unknown as Record<string, unknown>)[k.key] ? <button type="button" className="ml-3 text-xs text-muted-foreground underline" onClick={() => base44.entities.Settings.update(settings.id, { [k.key]: '' } as Partial<typeof settings>)}>Revenir au fichier d’origine</button> : null}
           </div>
         ))}
         <label className="flex min-h-10 items-center gap-2"><input type="checkbox" className="size-4 accent-[#F26B1D]" checked={!!settings.billboard_video_hidden} onChange={(e) => base44.entities.Settings.update(settings.id, { billboard_video_hidden: e.target.checked })} />Masquer la slide vidéo</label>

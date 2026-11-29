@@ -13,6 +13,7 @@ test('slide vidéo ONE 2027', async ({ page }) => {
   const reqs = []
   page.on('request', (r) => { if (/\/media\/one-2027\//.test(r.url())) reqs.push(`${((Date.now() - t0) / 1000).toFixed(1)} s  ${r.url().replace(/^.*\/media/, '/media')}`) })
   let t0 = Date.now()
+  await page.emulateMedia({ reducedMotion: 'no-preference' }) // animations permises (la config des tests les coupe)
   await page.setViewportSize({ width: 1366, height: 768 })
   await page.goto('/'); await page.waitForSelector('.bb-panel'); await page.waitForLoadState('networkidle')
   const log = ['— chargement de la page —', ...reqs.splice(0)]

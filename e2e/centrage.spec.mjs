@@ -27,8 +27,10 @@ test('billboard centré, toutes slides, toutes largeurs', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' }) // changements de panneau instantanés
     const dots = page.locator('[aria-label="Panneaux"] [role="tab"]')
     const n = await dots.count()
+    const visible = await dots.first().isVisible() // téléphone : compteur à la place des points
     for (let k = 0; k < n; k++) {
-      await dots.nth(k).click(); await page.waitForTimeout(350)
+      if (visible) await dots.nth(k).click(); else if (k > 0) await page.getByRole('button', { name: 'Panneau suivant' }).click()
+      await page.waitForTimeout(350)
       const m = await measure(page)
       lines.push(`${label} slide ${k + 1}/${n} : billboard ${Math.round(m.stadiumW)} px (marges ${m.stadium.map(Math.round).join(' / ')}), panneau ${Math.round(m.panelW)} px (écart ${m.panel.map(Math.round).join(' / ')})${m.slide ? `, contenu ${m.slide.map(Math.round).join(' / ')}` : ''}, défilement horizontal ${m.scroll}`)
       expect.soft(Math.abs(m.stadium[0] - m.stadium[1]), `${label} billboard`).toBeLessThanOrEqual(8)

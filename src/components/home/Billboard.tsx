@@ -339,7 +339,9 @@ export function Billboard({ slides: content, leagueName, seasonLabel, logoUrl, p
         <div className="relative z-10 flex flex-wrap items-center gap-3 border-t border-white/10 bg-night-950/60 px-4 py-3 sm:px-6">
           <div className="-my-2 flex items-center gap-0.5">
             <button onClick={() => go(idx - 1)} className="cursor-pointer rounded-md p-2.5 text-white/60 hover:text-white" aria-label="Panneau précédent"><ChevronLeft className="size-4" /></button>
-            <div className="flex items-center" role="tablist" aria-label="Panneaux">
+            {/* téléphone : compteur (12 points ne tiennent pas sur la largeur) ; ordinateur et tablette : points */}
+            <span className="num min-w-12 text-center text-sm text-white/70 sm:hidden" aria-live="off">{idx + 1} / {n}</span>
+            <div className="hidden items-center sm:flex" role="tablist" aria-label="Panneaux">
               {slides.map((x, k) => (
                 <button key={x.key} role="tab" aria-selected={k === idx} aria-label={'brand' in x ? 'Logo de la ligue' : x.eyebrow} onClick={() => go(k)}
                   className="group/dot flex h-11 min-w-6 cursor-pointer items-center justify-center px-1">

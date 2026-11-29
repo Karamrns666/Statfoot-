@@ -19,6 +19,8 @@ test('accroche arabe', async ({ page }, info) => {
   expect(await page.evaluate(() => document.fonts.check('700 24px "Cairo MBL"', 'ي'))).toBe(true)
   const one = await ar.evaluate((el) => el.scrollWidth <= el.clientWidth + 1 && el.getClientRects().length === 1 && el.getBoundingClientRect().height < parseFloat(getComputedStyle(el).fontSize) * 2)
   expect(one).toBe(true)
+  // la ligne ne coupe pas le bas des lettres (points du ي) : rien n'est masqué verticalement
+  expect(await ar.evaluate((el) => getComputedStyle(el).overflowY)).toBe('visible')
   await ar.screenshot({ path: `${OUT}/accroche-${info.project.name}.png`, scale: 'device' })
   // agrandissement ×3 pour vérifier les points du ي
   await page.evaluate(() => { const el = document.querySelector('.tagline-ar'); el.style.transform = 'scale(3)'; el.style.transformOrigin = 'center top' })

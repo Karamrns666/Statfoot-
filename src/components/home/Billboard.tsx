@@ -227,7 +227,7 @@ function VideoView({ v, phase, play, onFilm }: { v: BillboardVideo; phase: 'in' 
         <h2 className="font-display text-[clamp(2.4rem,8vw,6rem)] font-black uppercase leading-[.9] text-white">{v.title}</h2>
         <p className="max-w-xl text-[13px] leading-snug text-[#D6E1F7] sm:text-base">{v.line}</p>
         <div className="mt-1 flex flex-wrap items-center gap-2 sm:mt-2">
-          <button type="button" onClick={onFilm} tabIndex={out ? -1 : undefined} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#F85A00] px-4 text-sm font-bold text-white hover:bg-[#F26B1D] sm:min-h-10"><Play className="size-4 fill-current" aria-hidden />{v.filmLabel}</button>
+          <button type="button" onClick={onFilm} tabIndex={out ? -1 : undefined} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#C24400] px-4 text-sm font-bold text-white hover:bg-[#A83B00] sm:min-h-10"><Play className="size-4 fill-current" aria-hidden />{v.filmLabel}</button>
           <a href={v.url} target="_blank" rel="noopener" tabIndex={out ? -1 : undefined} className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-white/40 px-4 text-sm font-bold text-white hover:bg-white/10 sm:min-h-10">{v.siteLabel}<ArrowUpRight className="size-4" aria-hidden /><span className="sr-only"> (nouvel onglet)</span></a>
         </div>
       </div>

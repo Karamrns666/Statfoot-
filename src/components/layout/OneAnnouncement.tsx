@@ -48,7 +48,7 @@ export function OneAnnouncement() {
             <div className="font-display text-[15px] font-extrabold tracking-[.04em] text-[#F26B1D]">{a.title}</div>
             <div className="truncate text-[13px] text-[#C9D6F2]">{a.text}</div>
           </div>
-          <a href={a.url} target="_blank" rel="noopener" className="inline-flex min-h-11 w-fit shrink-0 items-center gap-1.5 rounded-full bg-[#F85A00] px-4 text-[13px] font-bold text-white transition hover:bg-[#F26B1D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:min-h-9">
+          <a href={a.url} target="_blank" rel="noopener" className="inline-flex min-h-11 w-fit shrink-0 items-center gap-1.5 rounded-full bg-[#C24400] px-4 text-[13px] font-bold text-white transition hover:bg-[#A83B00] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:min-h-9">
             {a.cta}<ArrowUpRight className="size-4" aria-hidden /><span className="sr-only"> (nouvel onglet)</span>
           </a>
         </div>

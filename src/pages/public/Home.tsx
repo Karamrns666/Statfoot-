@@ -1,6 +1,7 @@
 import { useMemo, type ReactNode } from 'react'
 import { Billboard, type BillboardPoster, type BillboardSlide } from '@/components/home/Billboard'
 import { billboardLayout, oneVideo } from '@/lib/billboard'
+import { sized } from '@/lib/imageCdn'
 
 /** Affiche « Saison 4 » v2 (21 équipes, sans Canpack) fournie avec le site : WebP en 4 tailles + PNG de secours ;
  *  remplaçable dans Admin → Paramètres */
@@ -95,7 +96,7 @@ export default function Home() {
       if (!r || !(value > 0)) return
       const p = L.player.get(r.item.player_id), t = team(r.item.team_id)
       if (!p) return
-      out.push({ key, kind: 'player', eyebrow, title: playerShort(p), value, unit, team: t, image: t?.logo_url, color: t?.primary_color, photo: p.photo_url, initials: initials(p), sub: t?.name, href: `/joueurs/${p.id}`, tone })
+      out.push({ key, kind: 'player', eyebrow, title: playerShort(p), value, unit, team: t, image: t?.logo_url, color: t?.primary_color, photo: sized(p.photo_url, 320), initials: initials(p), sub: t?.name, href: `/joueurs/${p.id}`, tone })
     }
     const xp1 = race(league, list, 'xp', sid)[0]; pushPlayer('xp', 'Meilleur joueur · classement XP', xp1, xp1?.item.xp ?? 0, 'XP', 'orange')
     const sc = race(league, list, 'top_scorer', sid)[0]; pushPlayer('scorer', 'Meilleur buteur', sc, sc?.item.goals ?? 0, 'BUTS', 'orange')
@@ -113,7 +114,7 @@ export default function Home() {
     const lastMotm = db.Match.filter((m) => m.season_id === sid && m.status === 'finished' && m.motm_player_id).sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''))[0]
     if (lastMotm) {
       const p = L.player.get(lastMotm.motm_player_id!), t = team(p?.team_id), h = team(lastMotm.home_team_id), aw = team(lastMotm.away_team_id)
-      if (p) out.push({ key: 'motm', kind: 'player', eyebrow: `Homme du dernier match${lastMotm.number ? ` · ${lastMotm.number}` : ''}`, title: playerShort(p), team: t, image: t?.logo_url, color: t?.primary_color, photo: p.photo_url, initials: initials(p), sub: `${h?.short_name ?? ''} ${lastMotm.home_score ?? ''} – ${lastMotm.away_score ?? ''} ${aw?.short_name ?? ''}`, href: `/matchs/${lastMotm.id}`, tone: 'orange' })
+      if (p) out.push({ key: 'motm', kind: 'player', eyebrow: `Homme du dernier match${lastMotm.number ? ` · ${lastMotm.number}` : ''}`, title: playerShort(p), team: t, image: t?.logo_url, color: t?.primary_color, photo: sized(p.photo_url, 320), initials: initials(p), sub: `${h?.short_name ?? ''} ${lastMotm.home_score ?? ''} – ${lastMotm.away_score ?? ''} ${aw?.short_name ?? ''}`, href: `/matchs/${lastMotm.id}`, tone: 'orange' })
     }
     return out
   }, [sid, comps, teamsInSeason, league, xpAll, teamStatsAll, L, season, notStarted, db.Match])

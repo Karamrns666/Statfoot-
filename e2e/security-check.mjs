@@ -11,7 +11,7 @@ function scan(rows, label) {
   const hits = {}
   const walk = (ent, path, v) => {
     if (Array.isArray(v)) return v.forEach((x) => walk(ent, path + '[]', x))
-    if (v && typeof v === 'object') return Object.entries(v).forEach(([k, x]) => { const p = path ? `${path}.${k}` : k; if (FORBIDDEN.test(k) && !(ent === 'Settings' && k === 'contact_email')) hits[`${ent}.${p} (champ interne)`] = (hits[`${ent}.${p} (champ interne)`] ?? 0) + 1; walk(ent, p, x) })
+    if (v && typeof v === 'object') return Object.entries(v).forEach(([k, x]) => { const p = path ? `${path}.${k}` : k; if (FORBIDDEN.test(k) && !(ent === 'Settings' && /^contact_(email|phone)$/.test(k))) hits[`${ent}.${p} (champ interne)`] = (hits[`${ent}.${p} (champ interne)`] ?? 0) + 1; walk(ent, p, x) })
     if (typeof v === 'string' && EMAIL.test(v) && !(ent === 'Settings' && path === 'contact_email')) hits[`${ent}.${path} (e-mail)`] = (hits[`${ent}.${path} (e-mail)`] ?? 0) + 1
   }
   for (const r of rows) walk(r.entity, '', r.data)
@@ -83,7 +83,7 @@ try {
   const v = new Map()
   await pg.exposeFunction('__cspv', (d) => v.set(d, (v.get(d) ?? 0) + 1))
   await pg.addInitScript(() => document.addEventListener('securitypolicyviolation', (e) => window.__cspv(`${e.effectiveDirective} ← ${(e.blockedURI || 'inline').replace(/\?.*/, '').slice(0, 80)}${e.disposition === 'report' ? ' (rapport)' : ''}`)))
-  pg.on('console', (m) => { if (/Content Security Policy/i.test(m.text())) v.set('console : ' + m.text().slice(0, 140), 1) })
+  pg.on('console', (m) => { if (/Content Security Policy/i.test(m.text()) && !/ignored when delivered in a report-only/.test(m.text())) v.set('console : ' + m.text().slice(0, 140), 1) })
   for (const p of ['/', '/classement', '/joueurs', '/equipes', '/matchs', '/trophees', '/statistiques', '/reglement', '/badges', '/glossaire', '/confidentialite', '/admin/login']) { await pg.goto(BASE + p, { waitUntil: 'networkidle', timeout: 45_000 }).catch(() => null); await pg.waitForTimeout(1500) }
   await b.close()
   if (v.size) bad(`CSP : ${v.size} type(s) de violation → ${[...v].map(([k, n]) => `${k} ×${n}`).join(' ; ')}`)

@@ -22,16 +22,16 @@ function inlineEntryCss(): Plugin {
 }
 
 // JavaScript regroupé en quelques fichiers au lieu d'une centaine (plus de cascade de requêtes au démarrage) :
-//  · core  : React, routeur, icônes, données, calculs, composants partagés et page d'accueil ;
-//  · pages : les autres pages publiques ;  · admin : l'administration (chargée seulement sur /admin).
+//  · core : React, routeur, icônes, données, calculs, composants partagés et page d'accueil ;
+//  · le reste (autres pages, administration) : fichiers chargés à la demande.
 // Les outils lourds (export PNG / PDF, détourage, graphiques, données de départ) restent à part, chargés à la demande.
 const CORE_DEPS = /node_modules\/(react|react-dom|react-router|react-router-dom|scheduler|lucide-react|clsx|tailwind-merge|class-variance-authority|@radix-ui|@floating-ui|date-fns)\//
 const CORE_SRC = /\/src\/(main\.tsx|App\.tsx|hooks\/|config\/|types\/|api\/(cloud|cloudSync|localStore|fileStore|base44Client|session|auth|privateFields|integrations|matchOps)\.ts|lib\/(?!visuals\/|exportImage|pdf|zip|ics|simulation|drawSwiss|cardShare)|components\/(ui|league|layout|players|match|home|teamweek|badges|standings|cards|awards|preseason)\/|pages\/public\/Home\.tsx)/
 export function chunkOf(id: string): string | undefined {
   const f = id.replace(/\\/g, '/')
-  if (/\/src\/(pages\/admin|components\/admin)\//.test(f)) return 'admin'
+  // un seul groupe forcé : un groupe « admin » ou « pages » entraînerait avec lui les modules partagés, et le noyau
+  // les chargerait au démarrage ; le reste est découpé automatiquement et chargé à la demande
   if (CORE_DEPS.test(f) || CORE_SRC.test(f)) return 'core'
-  if (/\/src\/pages\/public\/(?!TvMode|Media)/.test(f)) return 'pages'
   return undefined
 }
 

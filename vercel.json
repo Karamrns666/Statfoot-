@@ -1,12 +1,16 @@
 {
   "rewrites": [
     {
+      "source": "/",
+      "destination": "/api/home"
+    },
+    {
       "source": "/sitemap.xml",
       "destination": "/api/sitemap"
     },
     {
       "source": "/((?!api/|assets/|fonts/|logos/|brand/)(?!.*\\.[A-Za-z0-9]{2,5}$).*)",
-      "destination": "/index.html"
+      "destination": "/app.html"
     }
   ],
   "ignoreCommand": "[ \"$VERCEL_GIT_COMMIT_REF\" != \"main\" ]",
@@ -156,5 +160,11 @@
       75,
       85
     ]
+  },
+  "functions": {
+    "api/home.js": {
+      "includeFiles": "{dist/app.html,dist/index.html,dist-ssr/**}",
+      "maxDuration": 10
+    }
   }
 }

@@ -60,6 +60,17 @@ export function DataProvider({ children }: { children: ReactNode }) {
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
 
+/** Rendu côté serveur (accueil pré-affiché) : mêmes calculs que le site, à partir de données fournies */
+export function StaticDataProvider({ db, children }: { db: DB; children: ReactNode }) {
+  const value = useMemo<DataState>(() => {
+    const settings = db.Settings[0] ?? ({ id: 'settings' } as Settings)
+    applyCompetitionNames(settings)
+    return { db, league: leagueFromDb(db, settings), settings, ready: true, simulation: false }
+  }, [db])
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>
+}
+export const EMPTY_DB = empty
+
 export function useData() {
   const v = useContext(Ctx)
   if (!v) throw new Error('useData hors DataProvider')

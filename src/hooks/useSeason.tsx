@@ -7,9 +7,9 @@ interface SeasonCtx { seasonId: string; setSeasonId: (id: string) => void; seaso
 const Ctx = createContext<SeasonCtx | null>(null)
 const KEY = 'statfoot:ui:season'
 
-export function SeasonProvider({ children }: { children: ReactNode }) {
+export function SeasonProvider({ children, initial }: { children: ReactNode; initial?: string }) {
   const { db, ready } = useData()
-  const [seasonId, setSeasonIdState] = useState<string>(() => { try { return localStorage.getItem(KEY) ?? '' } catch { return '' } })
+  const [seasonId, setSeasonIdState] = useState<string>(() => { if (initial) return initial; try { return localStorage.getItem(KEY) ?? '' } catch { return '' } })
   const allSeasons = useMemo(() => [...db.Season].sort((a, b) => b.start_date.localeCompare(a.start_date)), [db.Season])
   // saisons masquées : absentes du site public ; « Toutes saisons » est alors retiré (il les mélangerait)
   const seasons = useMemo(() => allSeasons.filter((s) => !s.hidden), [allSeasons])

@@ -9,3 +9,4 @@ dist
 test-results/
 audit-out/
 prod-out/
+dist-ssr

@@ -85,6 +85,7 @@ function MiniMedal({ b, big }: { b: BadgeState; big?: boolean }) {
  * useBakedPhoto) : même rendu sur iPhone, Android, ordinateur et dans le PNG téléchargé.
  * Ordre des couches : la photo reste SOUS la note, l'IPG, les badges, le nom et les stats (z-0 contre z-10).
  */
+const SSR = !!(globalThis as { __mblSsr?: boolean }).__mblSsr
 function CardPhoto({ cutout, photo, initials, color }: { cutout?: string; photo?: string; initials: string; color: string }) {
   const cut = useBakedPhoto(cutout, 'cutout')
   const arch = useBakedPhoto(cut.status === 'error' ? photo : undefined, 'arch')
@@ -93,13 +94,16 @@ function CardPhoto({ cutout, photo, initials, color }: { cutout?: string; photo?
   return (
     <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden data-photo-state={loading ? 'loading' : shown ? 'ready' : 'none'} data-photo-src={cutout || photo || undefined}>
       {/* silhouette : affichée sans photo, et pendant le chargement */}
-      <div className={cn('absolute bottom-0 right-[2%] flex h-[80%] w-[60%] items-end justify-center transition-opacity duration-300', shown ? 'opacity-0' : loading ? 'opacity-40' : 'opacity-100')}>
+      <div className={cn('absolute bottom-0 right-[2%] flex h-[80%] w-[60%] items-end justify-center transition-opacity duration-300', shown || (SSR && cutout) ? 'opacity-0' : loading ? 'opacity-40' : 'opacity-100')}>
         <svg viewBox="0 0 100 110" className="h-full w-full" style={{ color }}>
           <defs><linearGradient id="sil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="currentColor" stopOpacity=".75" /><stop offset="1" stopColor="currentColor" stopOpacity="0" /></linearGradient></defs>
           <circle cx="50" cy="34" r="19" fill="url(#sil)" /><path d="M10 110c2-30 18-46 40-46s38 16 40 46z" fill="url(#sil)" />
         </svg>
-        {!loading && <span className="absolute top-[22%] font-display text-[2.4em] font-black text-white/85">{initials}</span>}
+        {!loading && !SSR && <span className="absolute top-[22%] font-display text-[2.4em] font-black text-white/85">{initials}</span>}
       </div>
+      {/* page pré-affichée par le serveur : photo d'origine affichée tout de suite, avec le même fondu et la même ombre
+          (en CSS), remplacée par la version préparée dès que le site a démarré */}
+      {SSR && cutout && <img src={cutout} alt="" draggable={false} fetchPriority="high" className="absolute bottom-0 right-[-6%] h-[100%] w-[78%] origin-bottom scale-[.9615] object-contain object-bottom" style={{ WebkitMaskImage: 'linear-gradient(#000 82%, transparent)', maskImage: 'linear-gradient(#000 82%, transparent)', filter: 'drop-shadow(0 4px 6px rgba(0,0,0,.45))' }} />}
       {shown && (shown === cut
         // détouré : même cadre pour tous (le détourage normalise déjà le buste à la même hauteur)
         ? <img src={shown.src} alt="" draggable={false} data-bake-original={cutout} data-bake-kind="cutout" className="card-photo-in absolute bottom-0 right-[-6%] h-[100%] w-[78%] object-contain object-bottom" />

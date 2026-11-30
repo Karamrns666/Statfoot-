@@ -3,7 +3,6 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { PublicLayout } from '@/components/layout/PublicLayout'
 import { Spinner } from '@/components/league/Bits'
 import { useData } from '@/hooks/useData'
-import { AdminLayout, RequireArea } from '@/components/admin/AdminLayout'
 import type { Area } from '@/lib/permissions'
 
 const P = {
@@ -29,6 +28,9 @@ const P = {
   Discipline: lazy(() => import('@/pages/public/Discipline')),
   Tv: lazy(() => import('@/pages/public/TvMode')),
 }
+// administration : chargée seulement sur /admin (jamais avec les pages publiques)
+const AdminLayout = lazy(() => import('@/components/admin/AdminLayout').then((m) => ({ default: m.AdminLayout })))
+const RequireArea = lazy(() => import('@/components/admin/AdminLayout').then((m) => ({ default: m.RequireArea })))
 const named = <T extends string>(loader: () => Promise<Record<T, React.ComponentType>>, name: T) => lazy(() => loader().then((m) => ({ default: m[name] })))
 const sport = () => import('@/pages/admin/SportPages')
 const content = () => import('@/pages/admin/ContentPages')

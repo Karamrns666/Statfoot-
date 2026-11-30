@@ -27,14 +27,13 @@
     <meta property="og:image:alt" content="Morocco Business League — saison 2026-2027, organisée par Ardentia" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://www.ardentia-foot.com/brand/og-share.jpg?v=2" />
-      <link rel="preconnect" href="%VITE_SUPABASE_URL%" crossorigin />
-    <!-- Données du site demandées dès le chargement de la page, en parallèle du JavaScript (premier affichage plus rapide).
-         Visiteurs uniquement (un admin connecté passe par son propre jeton). La clé « anon » est publique par nature. -->
+    <!-- Données publiques du site demandées dès le chargement de la page, en parallèle du JavaScript (/api/data). -->
     <script>
       (function () {
         try {
-          // site en ligne : saison active d'abord (petit), saisons précédentes en parallèle (servies en cache par Vercel)
-          if (/^(localhost|127\.)/.test(location.hostname) || localStorage.getItem('statfoot:cloud-session')) return
+          // site en ligne : saison active d'abord, saisons précédentes en parallèle (servies en cache par Vercel) ;
+          // aussi pour un admin connecté sur une page publique (sa copie complète arrive ensuite, sans bloquer)
+          if (/^(localhost|127\.)/.test(location.hostname) || /^\/admin/.test(location.pathname)) return
           var get = function (p) { return fetch('/api/data?part=' + p).then(function (r) { return r.ok ? r.json() : null }).catch(function () { return null }) }
           window.__mblSnapshot = get('current')
           window.__mblHistory = get('history')

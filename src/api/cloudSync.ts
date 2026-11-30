@@ -5,7 +5,7 @@
 //  · migrations de données : appliquées une fois sur Supabase par le premier admin connecté (version dans __meta).
 import { store, setWriteHook } from './localStore'
 import { FILE_PREFIX } from './fileStore'
-import { META, canWrite, cloudEnabled, isSynced, onAuthChange, pullRows, pushRows, takeHistory, type CloudRow } from './cloud'
+import { META, canWrite, cloudEnabled, hasPublicApi, isSynced, onAuthChange, publicPart, pullRows, pushRows, takeHistory, takeSnapshot, type CloudRow } from './cloud'
 import { ENTITY_NAMES, type BaseEntity, type EntityName } from '@/types/entities'
 import { PRIVATE_ENTITY, hasPrivate, keepPrivate, mergePrivate } from './privateFields'
 
@@ -13,6 +13,14 @@ type Pending = { entity: string; id: string; data: unknown; deleted: boolean }
 const queue = new Map<string, Pending>()
 let applying = false
 let pulled = false
+/** admin : copie complète AVEC les champs privés reçue (avant, ses modifications attendent pour ne rien effacer) */
+let authPulled = false
+/** dernière copie complète d'un admin (champs privés compris), pour compléter une modification faite avant */
+let authCopy = new Map<string, Record<string, unknown>>()
+/** dernière réponse « changements récents » reçue (visiteur) */
+let lastRecent = 0
+let historyRows: CloudRow[] = []
+let refreshTimer: ReturnType<typeof setTimeout> | undefined
 let cursor = ''
 let timer: ReturnType<typeof setTimeout> | null = null
 let started: Promise<void> | null = null
@@ -37,10 +45,17 @@ function schedule(ms: number) { if (timer) clearTimeout(timer); timer = setTimeo
 async function flush() {
   timer = null
   if (!queue.size) return
-  const batch = [...queue.values()]
+  // admin dont la copie complète (champs privés) n'est pas encore arrivée : on attend, puis on complète chaque fiche
+  // avec ses champs privés avant l'envoi (une modification faite sur les données publiques ne les efface jamais)
+  if (canWrite() && !authPulled) { schedule(500); return }
+  const orig = [...queue.values()]
+  const batch = orig.map((b) => {
+    const old = authCopy.get(key(b.entity, b.id))
+    return old && !b.deleted ? { ...b, data: keepPrivate(b.entity, b.data as Record<string, unknown>, old) } : b
+  })
   try {
     await pushRows(batch)
-    for (const b of batch) if (queue.get(key(b.entity, b.id)) === b) queue.delete(key(b.entity, b.id))
+    for (const b of orig) if (queue.get(key(b.entity, b.id)) === b) queue.delete(key(b.entity, b.id))
     cloudState.error = ''; cloudState.lastSync = new Date().toISOString()
   } catch (e) {
     cloudState.error = (e as Error).message
@@ -99,30 +114,80 @@ function apply(rows: CloudRow[], full: boolean) {
   } finally { applying = false }
 }
 
+/** Copie complète. Site en ligne : d'abord les données publiques du serveur (cache CDN, instantané), jamais toute la
+ *  table depuis le navigateur ; un admin connecté reçoit ensuite, en arrière-plan, sa copie complète (champs privés). */
 async function fullPull() {
-  const usedSnapshot = !!(window as { __mblSnapshot?: unknown }).__mblSnapshot && !canWrite()
-  const rows = await pullRows()
-  // visiteur : la saison active est affichée tout de suite, les saisons précédentes sont fusionnées dès leur arrivée
-  const history = usedSnapshot ? takeHistory() : null
-  if (!usedSnapshot) takeHistory()
-  const meta = (id: string) => rows.find((r) => r.entity === META.entity && r.id === id && !r.deleted)
-  cloudState.initialized = !!meta(META.init)
+  const admin = canWrite()
+  const onAdminPage = typeof location !== 'undefined' && /^\/admin/.test(location.pathname)
+  let rows: CloudRow[] | null = null
+  let fromServer = false
+  // pages publiques (visiteur ou admin) : données publiques du serveur
+  if (hasPublicApi() && !(admin && onAdminPage && !pulled)) {
+    rows = await (takeSnapshot() ?? publicPart('current'))
+    fromServer = !!rows?.length
+  } else takeSnapshot()
+  if (!fromServer) rows = await pullRows()
+  const history = fromServer ? (takeHistory() ?? publicPart('history')) : (takeHistory(), null)
+  const all = rows ?? []
+  const meta = (id: string) => all.find((r) => r.entity === META.entity && r.id === id && !r.deleted)
+  // le serveur ne renvoie pas les lignes techniques (__meta) des admins : la base est initialisée si elle a des données
+  cloudState.initialized = fromServer ? all.length > 0 : !!meta(META.init)
   if (cloudState.initialized) {
-    apply(rows, true)
-    cloudState.migrations = Number((meta(META.migrations)?.data as { version?: number } | undefined)?.version ?? 0)
+    apply(all, true)
+    if (!fromServer || meta(META.migrations)) cloudState.migrations = Number((meta(META.migrations)?.data as { version?: number } | undefined)?.version ?? 0)
   }
-  cursor = rows.reduce((m, r) => (r.updated_at > m ? r.updated_at : m), cursor)
+  cursor = all.reduce((m, r) => (r.updated_at > m ? r.updated_at : m), fromServer ? cursor : '')
+  if (fromServer) cursor = cursor || new Date().toISOString()
   pulled = true
   cloudState.lastSync = new Date().toISOString(); cloudState.error = ''
   emit()
   if (history) history.then((h) => {
     if (!h?.length || !cloudState.initialized) return
+    historyRows = h
     apply(h, false)
-    cursor = h.reduce((m, r) => (r.updated_at > m ? r.updated_at : m), cursor)
     emit()
   }).catch(() => null)
+  if (fromServer && !admin) {
+    // la copie du serveur peut avoir quelques minutes (servie depuis le cache puis rafraîchie) : une relecture 20 s
+    // plus tard, une fois le cache renouvelé, remet tout exactement à jour (suppressions comprises)
+    clearTimeout(refreshTimer)
+    refreshTimer = setTimeout(async () => {
+      const cur = await publicPart('current')
+      if (!cur?.length) return
+      apply([...cur, ...historyRows], true)
+      cursor = cur.reduce((m, r) => (r.updated_at > m ? r.updated_at : m), cursor)
+      emit()
+    }, 20_000)
+  }
+  if (fromServer) {
+    // admin sur une page publique : copie complète avec ses champs privés, sans bloquer l'affichage
+    if (admin) void fullPullAuth().catch((e) => { cloudState.error = (e as Error).message; emit() })
+    else if (cloudState.initialized && meta(META.migrations)) await migrateCloud()
+    return
+  }
+  if (admin) markAuthCopy()
   if (cloudState.initialized) await migrateCloud()
-  if (cloudState.initialized && canWrite()) await movePrivateFields(rows)
+  if (cloudState.initialized && admin) await movePrivateFields(all)
+}
+/** Admin : copie complète depuis la base avec son jeton (champs privés compris) */
+async function fullPullAuth() {
+  const rows = await pullRows()
+  const meta = (id: string) => rows.find((r) => r.entity === META.entity && r.id === id && !r.deleted)
+  cloudState.initialized = !!meta(META.init)
+  if (!cloudState.initialized) return
+  apply(rows, true)
+  cloudState.migrations = Number((meta(META.migrations)?.data as { version?: number } | undefined)?.version ?? 0)
+  cursor = rows.reduce((m, r) => (r.updated_at > m ? r.updated_at : m), '')
+  markAuthCopy()
+  emit()
+  await migrateCloud()
+  await movePrivateFields(rows)
+}
+function markAuthCopy() {
+  authCopy = new Map()
+  for (const name of ENTITY_NAMES) if (isSynced(name)) for (const r of store.all(name) as BaseEntity[]) authCopy.set(key(name, r.id), r as unknown as Record<string, unknown>)
+  authPulled = true
+  if (queue.size) schedule(0)
 }
 
 /** Une fois : les fiches encore publiques qui contiennent des champs privés sont renvoyées (et donc séparées) */
@@ -152,6 +217,20 @@ async function migrateCloud() {
 async function poll() {
   if (!pulled || document.hidden) return
   try {
+    // visiteur du site en ligne : changements récents via le serveur (réponse commune en cache 3 s), pas la base
+    if (hasPublicApi() && !canWrite()) {
+      if (cursor && Date.now() - Date.parse(cursor) > 150_000 && lastRecent && Date.now() - lastRecent > 150_000) { lastRecent = Date.now(); await fullPull(); return }
+      const recent = await publicPart('recent')
+      if (!recent) return
+      lastRecent = Date.now()
+      const fresh = recent.filter((r) => r.updated_at > cursor)
+      if (!fresh.length) return
+      cursor = fresh.reduce((m, r) => (r.updated_at > m ? r.updated_at : m), cursor)
+      apply(fresh, false)
+      cloudState.lastSync = new Date().toISOString(); cloudState.error = ''
+      emit()
+      return
+    }
     const rows = await pullRows(cursor)
     if (!rows.length) return
     cursor = rows.reduce((m, r) => (r.updated_at > m ? r.updated_at : m), cursor)

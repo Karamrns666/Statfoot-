@@ -29,8 +29,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
     // ne répond pas et que ce navigateur n'a encore aucune donnée → le visiteur ne calcule plus toute la ligue pour rien.
     const seedLocal = () => import('@/api/seed').then((m) => { m.ensureSeeded() })
     // Supabase : on attend la première copie des données partagées (12 s maximum, sinon données locales)
+    // visite suivante : la copie gardée par ce navigateur s'affiche tout de suite, la mise à jour arrive juste après
+    const sync = cloudEnabled ? startCloudSync() : null
     const first = cloudEnabled
-      ? Promise.race([startCloudSync(), new Promise((r) => setTimeout(r, 12000))]).then(() => (store.all('Team').length ? undefined : seedLocal()))
+      ? (store.all('Team').length ? Promise.resolve() : Promise.race([sync, new Promise((r) => setTimeout(r, 12000))]).then(() => (store.all('Team').length ? undefined : seedLocal())))
       : seedLocal()
     first.then(() => Promise.all(ENTITY_NAMES.map(async (n) => [n, await base44.entities[n].list()] as const))).then((pairs) => {
       if (!alive) return

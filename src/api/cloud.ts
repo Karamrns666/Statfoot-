@@ -238,17 +238,23 @@ export function takeHistory(): Promise<CloudRow[] | null> | null {
   w.__mblHistory = undefined
   return h
 }
+/** Données publiques déjà demandées par index.html (/api/data, cache Vercel) : saison active */
+export function takeSnapshot(): Promise<CloudRow[] | null> | null {
+  const w = window as { __mblSnapshot?: Promise<CloudRow[] | null> }
+  const h = w.__mblSnapshot ?? null
+  w.__mblSnapshot = undefined
+  return h
+}
+/** Données publiques via le serveur (cache CDN) : saison active / historique / changements des 3 dernières minutes */
+export async function publicPart(part: 'current' | 'history' | 'recent'): Promise<CloudRow[] | null> {
+  try { const r = await fetch(`/api/data?part=${part}`); return r.ok ? await r.json() as CloudRow[] : null } catch { return null }
+}
+/** Le serveur de données publiques existe-t-il ? (site en ligne ; pas en développement local) */
+export const hasPublicApi = () => typeof location !== 'undefined' && !/^(localhost|127\.)/.test(location.hostname)
 export async function pullRows(since?: string): Promise<CloudRow[]> {
   const token = (await accessToken()) ?? ANON
   // chargement complet : les enregistrements supprimés sont inutiles (la copie locale est remplacée en entier)
   const q = (offset: number) => `/rest/v1/entity_rows?select=entity,id,data,deleted,updated_at${since ? `&updated_at=gt.${encodeURIComponent(since)}` : '&deleted=is.false'}&order=updated_at.asc,entity.asc,id.asc&limit=1000&offset=${offset}`
-  // site en ligne, visiteur : saison active déjà demandée par index.html (/api/data, en cache Vercel)
-  const snap = (window as { __mblSnapshot?: Promise<CloudRow[] | null> }).__mblSnapshot
-  if (!since && snap && token === ANON) {
-    (window as { __mblSnapshot?: unknown }).__mblSnapshot = undefined
-    const rows = await snap
-    if (Array.isArray(rows) && rows.length) return rows
-  }
   // 1re page déjà demandée par index.html (visiteur, avant le chargement du JavaScript) : on la réutilise
   const pre = (window as { __mblPrefetch?: { path: string; res: Promise<CloudRow[] | null> } }).__mblPrefetch
   let first: CloudRow[] | null = null

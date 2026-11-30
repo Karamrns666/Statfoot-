@@ -1,2 +1,9 @@
 mkdir -p load-out
-node e2e/data-snapshot.mjs avant > load-out/data-avant.txt 2>&1
+node e2e/data-snapshot.mjs apres > load-out/data-apres.txt 2>&1
+node e2e/load-measure.mjs apres > load-out/run-apres.txt 2>&1
+export CHROME_PATH=$(node -e "console.log(require('@playwright/test').chromium.executablePath())")
+for i in 1 2; do
+npx -y lighthouse@12 https://ardentia-foot.com/ --quiet --chrome-flags="--headless=new --no-sandbox" --only-categories=performance --output=json --output-path=load-out/apres/lh-mobile-$i.json > load-out/lh-run.txt 2>&1 || true
+npx -y lighthouse@12 https://ardentia-foot.com/ --quiet --preset=desktop --chrome-flags="--headless=new --no-sandbox" --only-categories=performance --output=json --output-path=load-out/apres/lh-desktop-$i.json >> load-out/lh-run.txt 2>&1 || true
+done
+curl -sI https://ardentia-foot.com/ > load-out/apres/entetes-apex.txt; curl -sI http://ardentia-foot.com/ >> load-out/apres/entetes-apex.txt; curl -sI https://www.ardentia-foot.com/ >> load-out/apres/entetes-apex.txt

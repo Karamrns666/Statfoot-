@@ -49,7 +49,8 @@ export function setConsent(v: Choice) {
 let current: Choice | null = null
 
 // ---- gtag ----
-function gtag(...a: unknown[]) { const x = w(); x.dataLayer = x.dataLayer || []; x.dataLayer.push(a) }
+// gtag.js ne lit que des objets « arguments » (un tableau poussé dans dataLayer est ignoré)
+function gtag(..._a: unknown[]) { const x = w(); x.dataLayer = x.dataLayer || []; x.dataLayer.push(arguments) } // eslint-disable-line prefer-rest-params, @typescript-eslint/no-unused-vars
 let initialized = false, started = false, pending: string | null = null
 const debug = () => { try { if (/[?&]ga_debug=1\b/.test(location.search)) sessionStorage.setItem('statfoot:ga-debug', '1'); return sessionStorage.getItem('statfoot:ga-debug') === '1' } catch { return false } }
 

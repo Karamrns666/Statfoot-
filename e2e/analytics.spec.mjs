@@ -85,7 +85,7 @@ test('après « Accepter » : une page_view par page, événements sans donnée 
   // filtre
   await page.goto('/joueurs'); await page.waitForTimeout(2000)
   await page.getByRole('combobox').first().click(); await page.getByRole('option').nth(1).click(); await page.waitForTimeout(500)
-  expect((await events(page, 'filter_used'))[0][2]).toMatchObject({ page: 'joueurs' })
+  expect((await events(page, 'filter_used'))[0][2]).toMatchObject({ page_name: 'joueurs' })
   // aucune donnée personnelle dans tout ce qui a été mis en file pour Google
   const all = JSON.stringify(await cmds(page))
   expect(all).not.toMatch(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}/)

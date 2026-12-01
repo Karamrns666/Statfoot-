@@ -1,0 +1,17 @@
+AVANT CHOIX : 0 requête(s) Google · bandeau visible : true
+APRÈS « REFUSER » + 1 page : 0 requête(s) Google · cookies _ga : 0
+APRÈS « ACCEPTER » : 12 requête(s) Google · cookies _ga : 2 · GTM-MR7DSJHF chargé : non
+  (requête) https://www.googletagmanager.com/gtag/js
+  (requête) https://www.googletagmanager.com/gtag/js
+  (requête) https://www.googletagmanager.com/gtag/js
+  page_view · /?ga_debug=1 · « Morocco Business League — 1ère ligue de football inter-entreprises au Maroc »  · consentement G101
+  page_view · / · « Morocco Business League — 1ère ligue de football inter-entreprises au Maroc »  · consentement G101
+  page_view · /classement · « Classements — Morocco Business League »  · consentement G101
+  page_view · /classement · « Classements — Morocco Business League »  · consentement G101
+  page_view · /joueurs · « Joueurs — Morocco Business League »  · consentement G101
+  page_view · /joueurs · « Joueurs — Morocco Business League »  · consentement G101
+  page_view · /matchs · « Calendrier et résultats — Morocco Business League »  · consentement G101
+  page_view+page_view+view_match · /matchs/mwz1er1qqy3y5h97 · « Cobco – Attijariwafa bank (PS-22) — Morocco Business League »  · consentement G101
+  page_view · /reglement · « Règlement — Morocco Business League »  · consentement G101
+page_view : /, /, /classement, /classement, /joueurs, /joueurs, /matchs, /matchs/mwz1er1qqy3y5h97, /matchs/mwz1er1qqy3y5h97, /reglement (doublons : 4)
+/admin/login : 0 requête(s) Google

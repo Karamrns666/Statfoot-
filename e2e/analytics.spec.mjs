@@ -77,7 +77,9 @@ test('après « Accepter » : une page_view par page, événements sans donnée 
   await page.goto(teamHref); await page.waitForTimeout(2500)
   expect((await events(page, 'view_team')).length).toBe(1)
   // joueur de cette équipe (lien depuis l'effectif)
-  const playerHref = await page.evaluate(() => { const K = 'statfoot:v1:', get = (n) => JSON.parse(localStorage.getItem(K + n) || '[]'); const teams = new Set(get('Team').filter((t) => t.season_id === 'season_2026').map((t) => t.id)); const p = get('Player').find((x) => teams.has(x.team_id) && (x.season_ids || []).includes('season_2026')); return `/joueurs/${p.id}` })
+  // joueur de test dans une équipe de la saison (comme card-png.spec)
+  await page.evaluate(() => { const K = 'statfoot:v1:', get = (n) => JSON.parse(localStorage.getItem(K + n) || '[]'); const t = get('Team').find((x) => x.season_id === 'season_2026'); const ps = get('Player'); ps.push({ id: 'ga_test', first_name: 'Test', last_name: 'Mesure', number: 9, team_id: t.id, season_ids: ['season_2026'], status: 'active', created_date: '2025-01-01T00:00:00Z', updated_date: '2025-01-01T00:00:00Z' }); localStorage.setItem(K + 'Player', JSON.stringify(ps)) })
+  const playerHref = '/joueurs/ga_test'
   await page.goto(playerHref); await page.waitForTimeout(2500)
   const vp = await events(page, 'view_player'); expect(vp.length).toBe(1); expect(Object.keys(vp[0][2])).toEqual(['team'])
   // filtre

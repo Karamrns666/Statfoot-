@@ -76,8 +76,8 @@ test('après « Accepter » : une page_view par page, événements sans donnée 
   const teamHref = await page.locator('main a[href^="/equipes/"]').first().getAttribute('href')
   await page.goto(teamHref); await page.waitForTimeout(2500)
   expect((await events(page, 'view_team')).length).toBe(1)
-  await page.goto('/classement'); await page.waitForTimeout(1500)
-  const playerHref = await page.evaluate(() => { const ps = JSON.parse(localStorage.getItem('statfoot:v1:Player')); const ms = JSON.parse(localStorage.getItem('statfoot:v1:Match')); const evs = JSON.parse(localStorage.getItem('statfoot:v1:MatchEvent') || '[]'); const g = evs.find((e) => e.type === 'goal' && e.player_id && ps.some((p) => p.id === e.player_id) && ms.some((m) => m.id === e.match_id)); return `/joueurs/${g?.player_id ?? ps[0].id}` })
+  // joueur de cette équipe (lien depuis l'effectif)
+  const playerHref = await page.locator('main a[href^="/joueurs/"]').first().getAttribute('href')
   await page.goto(playerHref); await page.waitForTimeout(2500)
   const vp = await events(page, 'view_player'); expect(vp.length).toBe(1); expect(Object.keys(vp[0][2])).toEqual(['team'])
   // filtre

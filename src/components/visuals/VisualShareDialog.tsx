@@ -1,6 +1,7 @@
 import { isSimActive } from '@/sim/simMode'
 // Fenêtre générique : aperçu d'un visuel PNG + « Télécharger » / « Partager » (Web Share avec le fichier),
 // boutons toujours visibles (pied collant) et état de chargement.
+import { track } from '@/lib/analytics'
 import { useEffect, useState } from 'react'
 import { Download, Loader2, Share2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -39,7 +40,7 @@ export function VisualShareDialog({ open, onOpenChange, title, description, file
           {!url && <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-4 text-center text-xs text-white/80">{error ? `Erreur : ${error}` : <><Loader2 className="size-6 animate-spin text-neon" />Préparation de l’image…</>}</div>}
         </div>
         <div className="sticky bottom-0 -mx-5 -mb-5 grid gap-2 border-t border-white/10 bg-night-800 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 sm:grid-cols-2">
-          <Button size="lg" className="w-full" disabled={!blob || !!busy} onClick={() => { setBusy('dl'); downloadBlob(blob!, fileName); setBusy(null) }}>{busy === 'dl' ? <Loader2 className="animate-spin" /> : <Download />}Télécharger</Button>
+          <Button size="lg" className="w-full" disabled={!blob || !!busy} onClick={() => { setBusy('dl'); downloadBlob(blob!, fileName); setBusy(null); track('download_visual', { visual_type: fileName.replace(/\.png$/, '').replace(/[-_]?\d[\d-]*$/, '') }) }}>{busy === 'dl' ? <Loader2 className="animate-spin" /> : <Download />}Télécharger</Button>
           <Button size="lg" variant="contrast" className="w-full" disabled={!blob || !!busy} onClick={share}>{busy === 'share' ? <><Loader2 className="animate-spin" />Génération…</> : <><Share2 />{canShare ? 'Partager' : 'Publier (télécharger)'}</>}</Button>
         </div>
       </DialogContent>

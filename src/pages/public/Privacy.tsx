@@ -1,6 +1,7 @@
 // Politique de confidentialité (loi marocaine n° 09-08 relative à la protection des personnes physiques à l'égard du
 // traitement des données à caractère personnel). Les durées de conservation sont celles appliquées par le site ;
 // le numéro de déclaration / d'autorisation CNDP est à renseigner par Ardentia dans les paramètres (cndp_ref).
+import { openConsent } from '@/lib/analytics'
 import { PageHeader } from '@/components/league/Bits'
 import { useLeague } from '@/hooks/useLeague'
 import { useData } from '@/hooks/useData'
@@ -29,8 +30,17 @@ export default function Privacy() {
       <H>Vote de l'homme du match</H>
       <p>Pour limiter à un vote par personne, un identifiant aléatoire est enregistré dans votre navigateur et avec votre vote. Il ne permet pas de vous identifier et n'est jamais publié ; seul le total des votes l'est.</p>
 
+      <H>Mesure d'audience (Google Analytics 4)</H>
+      <p><strong>Uniquement si vous l'acceptez</strong> dans le bandeau « Mesure d'audience », le site utilise Google Analytics 4 (Google Ireland Ltd) pour compter les visites et savoir quelles pages et fonctions sont utilisées (fiches, téléchargement des cartes, vidéos, filtres). Finalité : mesure d'audience, pour améliorer le site. Aucune publicité, aucun remarketing, aucun croisement avec un compte Google : les signaux publicitaires sont désactivés.</p>
+      <ul>
+        <li>Données transmises : pages vues (adresse sans paramètres, titre), type d'appareil et de navigateur, ville ou pays approximatifs, et des informations sans nom (compétition, équipe, type de carte ou de vidéo). Jamais de nom de joueur, d'e-mail, de téléphone ni d'identifiant d'administrateur. L'administration du site n'est jamais mesurée.</li>
+        <li>Cookies déposés après accord : <strong>_ga</strong> et <strong>_ga_&lt;ID&gt;</strong> (identifiant aléatoire de navigateur). Conservation des données dans Google Analytics : <strong>14 mois</strong>.</li>
+        <li>Si vous refusez, rien n'est chargé ni envoyé à Google. Votre choix est gardé 6 mois ; vous pouvez le changer à tout moment avec le lien <button type="button" onClick={openConsent} className="text-neon underline">Gérer les cookies</button> en bas de chaque page (un refus supprime les cookies _ga).</li>
+        <li>Les données peuvent être traitées hors du Maroc (serveurs de Google).</li>
+      </ul>
+
       <H>Cookies et stockage local</H>
-      <p>Le site n'utilise ni publicité ni traceur tiers. Le stockage local du navigateur sert uniquement au fonctionnement : données de la ligue mises en cache, choix de saison, annonces fermées, vote déjà effectué et, pour les administrateurs, la session de connexion.</p>
+      <p>En dehors de la mesure d'audience acceptée ci-dessus, le site n'utilise ni publicité ni traceur tiers. Le stockage local du navigateur sert uniquement au fonctionnement : données de la ligue mises en cache, choix de saison, annonces fermées, choix concernant les cookies, vote déjà effectué et, pour les administrateurs, la session de connexion.</p>
 
       <H>Durées de conservation</H>
       <ul>
@@ -38,6 +48,7 @@ export default function Privacy() {
         <li>Pièces d'identité et justificatifs d'emploi : jusqu'à la fin de la saison concernée, puis supprimés au plus tard 12 mois après.</li>
         <li>Identifiants de vote : 12 mois.</li>
         <li>Journal des actions des administrateurs : 24 mois.</li>
+        <li>Mesure d'audience (Google Analytics, si acceptée) : 14 mois ; choix concernant les cookies : 6 mois.</li>
       </ul>
 
       <H>Hébergement et sécurité</H>

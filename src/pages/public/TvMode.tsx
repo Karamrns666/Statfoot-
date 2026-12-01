@@ -4,6 +4,7 @@ import { SimBanner } from '@/components/sim/SimBanner'
 //  · Match en direct : score, chrono, buteurs avec minute, cartons, stats live (tirs, tirs cadrés, arrêts, possession).
 //  · Mise à jour automatique sans recharger : la page lit les mêmes données que le Match Center
 //    (chaque action saisie est diffusée aux autres onglets/écrans ouverts dans le navigateur).
+import { track } from '@/lib/analytics'
 import { ForfeitBadge } from '@/components/match/ForfeitBadge'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
@@ -33,6 +34,7 @@ export default function TvMode() {
   const { db, settings } = useData()
   const now = useNow(1000)
   const today = wallDay(new Date(now).toISOString()) // jour au Maroc
+  useEffect(() => { const t = setTimeout(() => track('tv_mode_open', { mode: terrain ? 'terrain' : 'tv' }), 800); return () => clearTimeout(t) }, [terrain])
   const matches = useMemo(() => {
     const sel = db.Match.filter((m) => m.published !== false && (!terrain || terrain === 'tous' || pitchSlug(m.pitch) === terrain))
     const byPitch = (a: Match, b: Match) => (a.pitch ?? '').localeCompare(b.pitch ?? '', 'fr', { numeric: true }) || (a.date ?? '').localeCompare(b.date ?? '')

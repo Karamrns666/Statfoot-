@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { TrackOnce } from '@/components/layout/Analytics'
 import { usePageMeta } from '@/lib/pageMeta'
 import { Link, useParams } from 'react-router-dom'
 import { ClubHistory } from '@/components/league/ClubHistory'
@@ -67,6 +68,7 @@ export default function TeamDetail() {
         )}
         <ClubHistory team={team} />
       </TeamBanner>
+      <TrackOnce event="view_team" k={team.id} params={{ team: team.name }} />
       <section className="flex flex-col items-center gap-4 sm:flex-row sm:items-end" aria-label="Carte de l'équipe">
         <div className="w-full max-w-[22rem] shrink-0"><SeasonTeamCard team={team} faceOnly /></div>
         <div className="w-full max-w-56">

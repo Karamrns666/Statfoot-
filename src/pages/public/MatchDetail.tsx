@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { TrackOnce } from '@/components/layout/Analytics'
 import { usePageMeta } from '@/lib/pageMeta'
 import { ForfeitBadge } from '@/components/match/ForfeitBadge'
 import { Link, useParams } from 'react-router-dom'
@@ -52,6 +53,7 @@ export default function MatchDetail() {
 
   return (
     <div className="space-y-6">
+      <TrackOnce event="view_match" k={m.id} params={{ competition: comp?.name, round: m.round ?? undefined }} />
       <div className="flex items-center justify-between">
         <Button asChild variant="ghost" size="sm"><Link to="/matchs"><ArrowLeft />Matchs</Link></Button>
         <div className="flex gap-2">

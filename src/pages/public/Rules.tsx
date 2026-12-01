@@ -1,5 +1,6 @@
 // Règlement officiel Ardentia — texte intégral, sommaire collant, ancres partageables (/reglement#art-17-3),
 // recherche, « L'essentiel en 1 minute », PDF, version et historique des versions (une saison = une version).
+import { track } from '@/lib/analytics'
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { BookOpen, Check, ChevronDown, FileDown, History, Link2, ListTree, Search, X } from 'lucide-react'
@@ -28,6 +29,7 @@ export default function Rules() {
   const loc = useLocation()
 
   // ancre partagée : défiler jusqu'à l'article une fois le texte affiché
+  useEffect(() => { const t = setTimeout(() => track('open_rules'), 800); return () => clearTimeout(t) }, [])
   useEffect(() => {
     if (!loc.hash) return
     const id = decodeURIComponent(loc.hash.slice(1))
@@ -60,7 +62,7 @@ export default function Rules() {
           </p>
         )}
         <div className="mt-4 flex flex-wrap gap-2">
-          {book.pdf_url && <a href={book.pdf_url} download className="inline-flex h-10 w-full items-center justify-center gap-2 sm:w-auto rounded-lg bg-neon px-4 text-sm font-bold text-white hover:bg-neon/90"><FileDown className="size-4" />Télécharger le règlement (PDF)</a>}
+          {book.pdf_url && <a href={book.pdf_url} download onClick={() => track('download_rules_pdf')} className="inline-flex h-10 w-full items-center justify-center gap-2 sm:w-auto rounded-lg bg-neon px-4 text-sm font-bold text-white hover:bg-neon/90"><FileDown className="size-4" />Télécharger le règlement (PDF)</a>}
           {book.docx_url && <a href={book.docx_url} download className="inline-flex h-10 w-full items-center justify-center gap-2 sm:w-auto rounded-lg border border-white/20 px-4 text-sm font-bold text-white hover:bg-white/10"><FileDown className="size-4" />Version Word (.docx)</a>}
           <label className="relative flex h-10 min-w-0 basis-full items-center sm:max-w-sm sm:flex-1 sm:basis-0">
             <Search className="pointer-events-none absolute left-3 size-4 text-muted-foreground" aria-hidden />

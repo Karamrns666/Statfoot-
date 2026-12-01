@@ -35,7 +35,13 @@ export function chunkOf(id: string): string | undefined {
   return undefined
 }
 
+// Google Analytics 4 : identifiant de mesure lu dans VITE_GA_MEASUREMENT_ID (Vercel › Environment Variables, Production).
+// Tant que la variable n'existe pas, le build de PRODUCTION Vercel (VERCEL_ENV=production) utilise l'identifiant du flux
+// « Site MBL » ; prévisualisations, tests et développement local n'ont aucun identifiant → aucune mesure.
+const GA_MEASUREMENT_ID = process.env.VITE_GA_MEASUREMENT_ID ?? (process.env.VERCEL_ENV === 'production' ? 'G-E9J5E0SBM4' : '')
+
 export default defineConfig({
+  define: { 'import.meta.env.VITE_GA_MEASUREMENT_ID': JSON.stringify(GA_MEASUREMENT_ID) },
   build: { rollupOptions: { output: { manualChunks: chunkOf } } },
   // rendu serveur de l'accueil (/api/home) : un seul paquet autonome, sans dépendance à installer
   ssr: { noExternal: true },

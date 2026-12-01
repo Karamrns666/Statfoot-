@@ -3,6 +3,7 @@
 // et « balaie » l'ancien panneau pendant que le nouveau se révèle ; projecteurs de stade, flash, texte qui glisse.
 // Animations CSS (transform / opacity / clip-path) → 60 fps ; tout est coupé avec prefers-reduced-motion
 // (pas de défilement automatique, changements instantanés). Pause : bouton, survol, focus, onglet masqué.
+import { track } from '@/lib/analytics'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Tagline } from '@/components/league/Tagline'
 import { Link } from 'react-router-dom'
@@ -206,11 +207,12 @@ function FilmModal({ v, onClose }: { v: BillboardVideo; onClose: () => void }) {
 }
 
 /** Slide vidéo : affiche seule au chargement ; teaser muet en boucle uniquement quand la slide est visible */
+let teaserTracked = false
 function VideoView({ v, phase, play, onFilm }: { v: BillboardVideo; phase: 'in' | 'out'; play: boolean; onFilm: () => void }) {
   const ref = useRef<HTMLVideoElement>(null)
   const [src, setSrc] = useState<string | undefined>()
   // le teaser n'est demandé au serveur qu'à la première lecture (preload="none", pas d'attribut src avant)
-  useEffect(() => { if (play && !src) setSrc(v.teaser) }, [play, src, v.teaser])
+  useEffect(() => { if (play && !src) { setSrc(v.teaser); if (!teaserTracked) { teaserTracked = true; track('play_video', { video_type: 'teaser' }) } } }, [play, src, v.teaser])
   useEffect(() => {
     const el = ref.current; if (!el || !src) return
     if (play) el.play().catch(() => null); else el.pause()
@@ -228,7 +230,7 @@ function VideoView({ v, phase, play, onFilm }: { v: BillboardVideo; phase: 'in' 
         <p className="max-w-xl text-[13px] leading-snug text-[#D6E1F7] sm:text-base">{v.line}</p>
         <div className="mt-1 flex flex-wrap items-center gap-2 sm:mt-2">
           <button type="button" onClick={onFilm} tabIndex={out ? -1 : undefined} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#C24400] px-4 text-sm font-bold text-white hover:bg-[#A83B00] sm:min-h-10"><Play className="size-4 fill-current" aria-hidden />{v.filmLabel}</button>
-          <a href={v.url} target="_blank" rel="noopener" tabIndex={out ? -1 : undefined} className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-white/40 px-4 text-sm font-bold text-white hover:bg-white/10 sm:min-h-10">{v.siteLabel}<ArrowUpRight className="size-4" aria-hidden /><span className="sr-only"> (nouvel onglet)</span></a>
+          <a href={v.url} target="_blank" rel="noopener" onClick={() => track('click_one_2027', { placement: 'billboard' })} tabIndex={out ? -1 : undefined} className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-white/40 px-4 text-sm font-bold text-white hover:bg-white/10 sm:min-h-10">{v.siteLabel}<ArrowUpRight className="size-4" aria-hidden /><span className="sr-only"> (nouvel onglet)</span></a>
         </div>
       </div>
       <button type="button" onClick={onFilm} tabIndex={out ? -1 : undefined} aria-label={`Regarder le film avec le son : ${v.filmLabel}`} className="absolute bottom-3 right-3 flex size-11 items-center justify-center rounded-full bg-black/45 text-white hover:bg-black/65"><Volume2 className="size-5" aria-hidden /></button>
@@ -296,7 +298,7 @@ export function Billboard({ slides: content, leagueName, seasonLabel, logoUrl, p
     return 'brand' in s
       ? <BrandView key={`${s.key}-${phase}-${tk}`} logo={logo} leagueName={leagueName} seasonLabel={seasonLabel} phase={phase} still={phase === 'in' && tk === 0 && prev === null} />
       : 'poster' in s ? <PosterView key={`${s.key}-${phase}-${tk}`} poster={s.poster} phase={phase} />
-      : 'video' in s ? <VideoView key={`${s.key}-${phase}`} v={s.video} phase={phase} play={phase === 'in' && autoVideo} onFilm={() => setFilm(true)} />
+      : 'video' in s ? <VideoView key={`${s.key}-${phase}`} v={s.video} phase={phase} play={phase === 'in' && autoVideo} onFilm={() => { setFilm(true); track('play_video', { video_type: 'film' }) }} />
       : <SlideView key={`${s.key}-${phase}-${tk}`} s={s} phase={phase} />
   }
 

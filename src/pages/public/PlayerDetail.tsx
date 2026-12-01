@@ -1,4 +1,5 @@
 import { useRookie } from '@/hooks/useSeniority'
+import { TrackOnce } from '@/components/layout/Analytics'
 import { usePageMeta } from '@/lib/pageMeta'
 import { InfoTip } from '@/components/league/InfoTip'
 import type { GlossaryId } from '@/lib/glossary'
@@ -123,6 +124,8 @@ export default function PlayerDetail() {
 
   return (
     <div className="space-y-8">
+      {/* équipe du joueur seulement (jamais son nom) */}
+      <TrackOnce event="view_player" k={p.id} params={{ team: t?.name }} />
       {/* EN-TÊTE */}
       <section className="relative overflow-hidden rounded-3xl border border-white/10 p-6 sm:p-8" style={{ background: `radial-gradient(ellipse 60% 100% at 100% 0%, ${t?.primary_color}40, transparent 70%), linear-gradient(180deg,#0D2B66,#04163D)` }}>
         <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-center">

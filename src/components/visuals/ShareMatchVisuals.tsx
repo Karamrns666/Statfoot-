@@ -6,6 +6,7 @@ import { Download, Loader2, Share2, Smartphone } from 'lucide-react'
 import { useData } from '@/hooks/useData'
 import { useVisualPreview, useVisualsConfig } from '@/hooks/useMatchVisuals'
 import { downloadBlob, renderMatchPng, visualFileName } from '@/lib/visuals'
+import { track } from '@/lib/analytics'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { toast } from '@/components/ui/toast'
@@ -45,6 +46,7 @@ function ShareDialog({ match, open, onOpenChange }: { match: Match; open: boolea
     } catch (e) { if ((e as Error).name !== 'AbortError') toast.error('Partage impossible : téléchargez l’image') } finally { setBusy(null) }
   }
   const download = async (story = false) => {
+    track('download_visual', { visual_type: story ? 'resultat_match_story' : 'resultat_match' })
     setBusy(story ? 'dls' : 'dl')
     try { const f = await getFile(story); downloadBlob(f, f.name) } catch (e) { toast.error((e as Error).message) } finally { setBusy(null) }
   }

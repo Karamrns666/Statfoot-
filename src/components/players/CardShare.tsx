@@ -1,5 +1,6 @@
 // « Télécharger ma carte » (PNG 1080 × 1350) et « Partager » : partage natif du téléphone avec le fichier
 // (Web Share API), sinon liens WhatsApp / Facebook / LinkedIn / X et copie du lien de la fiche.
+import { track } from '@/lib/analytics'
 import { useRef, useState, type ReactNode } from 'react'
 import { exportNodeBlob } from '@/lib/exportImage'
 import { Check, Copy, Download, Loader2, Share2 } from 'lucide-react'
@@ -54,11 +55,15 @@ export function CardShareActions({ card, fileName, url, text, subtitle, download
     return new File([b], fileName, { type: 'image/png' })
   }
   const save = (f: File) => { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000) }
+  // type de carte pour la mesure d'audience (aucun nom envoyé)
+  const kind = /^carte-equipe/.test(fileName) ? 'équipe' : /^carte-/.test(fileName) ? 'joueur' : 'badge'
   const download = async () => {
+    track('download_card', { card_type: kind })
     setBusy('dl')
     try { save(await render()); toast.success('Carte téléchargée') } catch (e) { toast.error((e as Error).message) } finally { setBusy(null) }
   }
   const share = async () => {
+    track('share_card', { card_type: kind })
     setBusy('share')
     try {
       const file = await render()

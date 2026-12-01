@@ -28,6 +28,7 @@ const watch = (page) => { const hits = []; page.on('request', (r) => { const u =
   const n = hits.length
   await page.goto(B + '/admin/login'); await page.waitForTimeout(4000)
   lines.push(`APRÈS « ACCEPTER » : ${n} requête(s) Google · cookies _ga : ${(await ctx.cookies()).filter((c) => c.name.startsWith('_ga')).length} · GTM-MR7DSJHF chargé : ${hits.some((h) => /GTM-/.test(h.url)) ? 'OUI' : 'non'}`)
+  for (const h of hits.slice(0, n)) if (!h.en.length) lines.push(`  (requête) ${h.url}`)
   for (const h of hits.slice(0, n)) if (h.en.length) lines.push(`  ${h.en.join('+')} · ${h.dl ? new URL(h.dl).pathname + new URL(h.dl).search : ''} · « ${h.dt ?? ''} » ${h.ep ? '· ' + h.ep : ''} · consentement ${h.gcs ?? ''}`)
   const pv = hits.slice(0, n).flatMap((h) => h.en.filter((e) => e === 'page_view').map(() => new URL(h.dl).pathname))
   lines.push(`page_view : ${pv.join(', ')} (doublons : ${pv.length - new Set(pv).size})`)

@@ -52,7 +52,7 @@ export default function Privacy() {
       </ul>
 
       <H>Hébergement et sécurité</H>
-      <p>Les données sont hébergées chez des prestataires techniques (Supabase pour la base de données, Vercel pour le site), avec accès chiffré (HTTPS), règles d'accès par rôle et journal des actions. Ces prestataires peuvent être situés hors du Maroc.</p>
+      <p>Les données sont hébergées chez des prestataires techniques, avec accès chiffré (HTTPS), règles d'accès par rôle et journal des actions. Ces prestataires peuvent être situés hors du Maroc.</p>
 
       <H>Vos droits</H>
       <p>Conformément à la loi n° 09-08, vous disposez d'un droit d'accès, de rectification et d'opposition pour des motifs légitimes, y compris pour retirer votre photo ou demander l'anonymisation de votre nom. Écrivez à <a className="text-neon underline" href={`mailto:${o.email}`}>{o.email}</a>. Vous pouvez aussi saisir la CNDP (Commission nationale de contrôle de la protection des données à caractère personnel, www.cndp.ma).</p>

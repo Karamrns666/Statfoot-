@@ -1,0 +1,38 @@
+## npm audit
+# npm audit report
+
+zod  <4.6.6
+Severity: high
+Zod can exhaust memory while validating oversized constrained collections - https://github.com/advisories/GHSA-mrhx-c7xc-m3w5
+fix available via `npm audit fix --force`
+Will install @imgly/background-removal@1.1.5, which is a breaking change
+node_modules/zod
+  @imgly/background-removal  >=1.2.0
+  Depends on vulnerable versions of zod
+  node_modules/@imgly/background-removal
+
+2 high severity vulnerabilities
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+## gitleaks
+Unable to find image 'zricethezav/gitleaks:v8.21.2' locally
+v8.21.2: Pulling from zricethezav/gitleaks
+3e97f466b634: Pulling fs layer
+94c7366c1c30: Pulling fs layer
+43aa3c0c54b2: Pulling fs layer
+4874c05f69ad: Pulling fs layer
+03242aded468: Download complete
+43aa3c0c54b2: Download complete
+94c7366c1c30: Download complete
+3e97f466b634: Download complete
+4874c05f69ad: Download complete
+94c7366c1c30: Pull complete
+43aa3c0c54b2: Pull complete
+3e97f466b634: Pull complete
+4874c05f69ad: Pull complete
+Digest: sha256:0e99e8821643ea5b235718642b93bb32486af9c8162c8b8731f7cbdc951a7f46
+Status: Downloaded newer image for zricethezav/gitleaks:v8.21.2
+[90m11:08AM[0m [32mINF[0m 1 commits scanned.
+[90m11:08AM[0m [32mINF[0m scan completed in 486ms
+[90m11:08AM[0m [32mINF[0m no leaks found

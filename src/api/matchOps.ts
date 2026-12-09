@@ -89,7 +89,9 @@ export async function saveLive(ls: LiveState) {
   const { id, ...rest } = ls
   return base44.entities.LiveState.update(id, { ...rest, version: (ls.version ?? 0) + 1 })
 }
-export const LOCK_TTL_MS = 60_000
+/** Verrou de saisie : entretenu toutes les 2 min (sans requête quand l'onglet est caché), valable 5 min */
+export const LOCK_TTL_MS = 5 * 60_000
+export const HEARTBEAT_MS = 2 * 60_000
 export function lockHolder(ls: LiveState | undefined, nowMs = Date.now()) {
   if (!ls?.lock_user_id || !ls.lock_heartbeat_at || nowMs - ls.lock_heartbeat_at > LOCK_TTL_MS) return null
   return { id: ls.lock_user_id, name: ls.lock_user_name ?? '' }
@@ -102,7 +104,8 @@ export async function takeLock(ls: LiveState, user: AdminUser, force = false) {
   return true
 }
 export async function heartbeat(ls: LiveState, user: AdminUser) {
-  if (ls.lock_user_id === user.id) await base44.entities.LiveState.update(ls.id, { lock_heartbeat_at: Date.now() })
+  const cur = store.all<LiveState>('LiveState').find((l) => l.id === ls.id) ?? ls
+  if (cur.lock_user_id === user.id && Date.now() - (cur.lock_heartbeat_at ?? 0) > 30_000) await base44.entities.LiveState.update(ls.id, { lock_heartbeat_at: Date.now() })
 }
 
 // ---------------------------------------------------------------------------

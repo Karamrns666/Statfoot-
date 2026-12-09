@@ -28,7 +28,7 @@ jobs:
           { echo "## tests"; npx vitest run; echo "exit=$?"; } >> ci-report.txt 2>&1
           { echo "## build"; npx vite build; echo "exit=$?"; } >> ci-report.txt 2>&1
           { echo "## csp (empreintes des scripts en ligne)"; node scripts/csp-check.mjs; echo "exit=$?"; } >> ci-report.txt 2>&1
-          { echo "## rendu serveur de l'accueil"; npx vite build --ssr src/entry-server.tsx --outDir dist-ssr > ssr-build.txt 2>&1 && node scripts/post-build.mjs && node scripts/ssr-smoke.mjs; echo "exit=$?"; tail -20 ssr-build.txt | grep -i error; } >> ci-report.txt 2>&1
+          { echo "## rendu serveur de l'accueil"; npx vite build --ssr src/entry-server.tsx --outDir dist-ssr > ssr-build.txt 2>&1 && KEEP_ASSETS_FROM=https://www.ardentia-foot.com node scripts/post-build.mjs && node scripts/ssr-smoke.mjs; echo "exit=$?"; tail -20 ssr-build.txt | grep -i error; } >> ci-report.txt 2>&1
           # build de test branché sur un faux Supabase local (http://localhost:54321) — jamais déployé
           npx vite build --mode e2e --outDir dist-e2e > /dev/null 2>&1 || true
           # note v2 : journées passées inchangées sur les vraies données (informatif)

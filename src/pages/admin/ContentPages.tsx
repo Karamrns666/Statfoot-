@@ -1,5 +1,5 @@
-import { lazy, Suspense, useState } from 'react'
-import { cloudEnabled } from '@/api/cloud'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { cloudEnabled, latestRows } from '@/api/cloud'
 import { store } from '@/api/localStore'
 import { AlertTriangle, Check, Link2, Plus, RotateCcw, Save, Send, Upload } from 'lucide-react'
 import { base44 } from '@/api/base44Client'
@@ -254,13 +254,22 @@ export function AuditPage() {
   const { db } = useData()
   const [entity, setEntity] = useState('')
   const [q, setQ] = useState('')
-  const rows = db.AuditLog.filter((a) => (!entity || a.entity === entity) && (!q || `${a.entity_label} ${a.author_email} ${a.action}`.toLowerCase().includes(q.toLowerCase()))).slice(0, 300)
+  // journal en ligne : jamais recopié dans le navigateur, lu à la demande (500 dernières entrées) ; en local : le store
+  const [remote, setRemote] = useState<typeof db.AuditLog | null>(null)
+  useEffect(() => {
+    if (!cloudEnabled) return
+    let alive = true
+    latestRows('AuditLog', 500).then((r) => { if (alive) setRemote(r.map((x) => x.data as unknown as (typeof db.AuditLog)[number])) }).catch(() => alive && setRemote([]))
+    return () => { alive = false }
+  }, [])
+  const log = remote ? [...remote, ...db.AuditLog.filter((a) => !remote.some((r) => r.id === a.id))].sort((a, b) => (b.created_date ?? '').localeCompare(a.created_date ?? '')) : db.AuditLog
+  const rows = log.filter((a) => (!entity || a.entity === entity) && (!q || `${a.entity_label} ${a.author_email} ${a.action}`.toLowerCase().includes(q.toLowerCase()))).slice(0, 300)
   const ACTION: Record<string, string> = { create: 'Création', update: 'Modification', delete: 'Suppression', bulk_create: 'Création en masse', login: 'Connexion' }
   return (
     <AdminPage title="Journal d'activité" subtitle="Chaque modification est tracée automatiquement">
       <div className="mb-3 flex flex-wrap gap-2">
         <Input className="h-9 sm:w-64" placeholder="Rechercher…" value={q} onChange={(e) => setQ(e.target.value)} />
-        <FilterSelect value={entity} onChange={setEntity} allLabel="Tous éléments" options={[...new Set(db.AuditLog.map((a) => a.entity).filter(Boolean))].map((e) => ({ value: e!, label: e! }))} />
+        <FilterSelect value={entity} onChange={setEntity} allLabel="Tous éléments" options={[...new Set(log.map((a) => a.entity).filter(Boolean))].map((e) => ({ value: e!, label: e! }))} />
       </div>
       <div className="glass rounded-2xl p-2">
         <Table>

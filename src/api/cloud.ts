@@ -11,10 +11,16 @@ import type { AdminRole, AdminUser, BaseEntity, EntityName } from '@/types/entit
 const URL_ = ((import.meta.env.VITE_SUPABASE_URL as string | undefined) ?? '').replace(/\/$/, '')
 const ANON = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) ?? ''
 export const cloudEnabled = !!(URL_ && ANON)
+/** adresse du projet et clé publique (« anon », publique par nature) : temps réel */
+export const supabaseUrl = URL_
+export const anonKey = ANON
 
 /** Entités jamais synchronisées (comptes : gérés par Supabase Auth). */
-const NOT_SYNCED = new Set<string>(['AdminUser'])
+const NOT_SYNCED = new Set<string>(['AdminUser', 'ClientError'])
 export const isSynced = (name: string) => !NOT_SYNCED.has(name)
+/** Entités jamais recopiées dans le navigateur : journal d'activité et erreurs du site (lus à la demande, par pages) */
+export const NOT_PULLED = ['AuditLog', 'ClientError']
+const notPulled = `entity=not.in.(${NOT_PULLED.join(',')})`
 
 // ---------------------------------------------------------------------------------------------------------
 //  Session
@@ -252,36 +258,54 @@ export async function publicPart(part: 'current' | 'history' | 'recent'): Promis
 /** Le serveur de données publiques existe-t-il ? (site en ligne ; pas en développement local) */
 export const hasPublicApi = () => typeof location !== 'undefined' && !/^(localhost|127\.)/.test(location.hostname)
 export async function pullRows(since?: string): Promise<CloudRow[]> {
-  const token = (await accessToken()) ?? ANON
   // chargement complet : les enregistrements supprimés sont inutiles (la copie locale est remplacée en entier)
-  const q = (offset: number) => `/rest/v1/entity_rows?select=entity,id,data,deleted,updated_at${since ? `&updated_at=gt.${encodeURIComponent(since)}` : '&deleted=is.false'}&order=updated_at.asc,entity.asc,id.asc&limit=1000&offset=${offset}`
-  // 1re page déjà demandée par index.html (visiteur, avant le chargement du JavaScript) : on la réutilise
-  const pre = (window as { __mblPrefetch?: { path: string; res: Promise<CloudRow[] | null> } }).__mblPrefetch
-  let first: CloudRow[] | null = null
-  if (pre && pre.path === q(0) && token === ANON) { (window as { __mblPrefetch?: unknown }).__mblPrefetch = undefined; first = await pre.res }
-  first ??= await call(q(0), { token }) as CloudRow[]
+  return restRows(since ? `updated_at=gt.${encodeURIComponent(since)}&${notPulled}` : `deleted=is.false&${notPulled}`)
+}
+/** Lignes de entity_rows correspondant au filtre PostgREST (pages de 1 000 demandées 4 par 4) */
+export async function restRows(filter: string, opts: { order?: string } = {}): Promise<CloudRow[]> {
+  const token = (await accessToken()) ?? ANON
+  const q = (offset: number) => `/rest/v1/entity_rows?select=entity,id,data,deleted,updated_at&${filter}&order=${opts.order ?? 'updated_at.asc,entity.asc,id.asc'}&limit=1000&offset=${offset}`
+  const first = await call(q(0), { token }) as CloudRow[]
   const out: CloudRow[] = [...first]
-  // pages suivantes demandées 4 par 4 en parallèle (au lieu d'une à la fois)
   for (let offset = 1000, more = first.length === 1000; more; offset += 4000) {
     const pages = await Promise.all([0, 1, 2, 3].map((k) => call(q(offset + k * 1000), { token }) as Promise<CloudRow[]>))
     for (const p of pages) { out.push(...p); if (p.length < 1000) { more = false; break } }
   }
   return out
 }
-export async function pushRows(rowsIn: { entity: string; id: string; data: unknown; deleted: boolean }[]) {
+/** Lignes d'un match (la fiche, ses événements, compositions, chrono, stats, votes, feuille… et leurs parties privées) */
+export const matchFilter = (id: string) => `or=(${encodeURIComponent(`id.eq.${id},data->>match_id.eq.${id},data->>ref_id.eq.${id}`)})`
+/** Une page de lignes d'une entité non recopiée (journal, erreurs) : les plus récentes d'abord */
+export async function latestRows(entity: string, limit = 200): Promise<CloudRow[]> {
+  const token = await accessToken()
+  if (!token) return []
+  return await call(`/rest/v1/entity_rows?select=entity,id,data,deleted,updated_at&entity=eq.${entity}&deleted=is.false&order=updated_at.desc&limit=${limit}`, { token }) as CloudRow[]
+}
+/** dernière partie publique envoyée par ligne : une écriture qui ne change que la partie privée (verrou de saisie)
+ *  n'envoie que la ligne privée */
+const sentPub = new Map<string, string>()
+export async function pushRows(rowsIn: { entity: string; id: string; data: unknown; deleted: boolean }[], opts: { privateKnown?: (entity: string, id: string) => boolean } = {}) {
   const token = await accessToken()
   if (!token) throw new Error('Non connecté')
   // champs privés (e-mails des admins / opérateurs, signatures, CIN, contacts, verrous, graines…) retirés de la ligne
   // publique et envoyés dans une ligne lisible seulement par un admin connecté
+  const sent: [string, string][] = []
   const rows = rowsIn.flatMap((r) => {
     if (r.entity === PRIVATE_ENTITY || r.entity === META.entity || !r.data || typeof r.data !== 'object') return [r]
     const { pub, priv } = splitPrivate(r.entity, r.data as Record<string, unknown>)
-    if (!writesPrivate(r.entity, priv)) return [{ ...r, data: pub }]
-    return [{ ...r, data: pub }, { entity: PRIVATE_ENTITY, id: privateId(r.entity, r.id), data: { id: privateId(r.entity, r.id), ref_entity: r.entity, ref_id: r.id, ...priv }, deleted: r.deleted }]
+    // partie privée jamais chargée sur cet écran (match centre : autres matchs) → on ne l'écrase pas
+    if (!writesPrivate(r.entity, priv) || (opts.privateKnown && !opts.privateKnown(r.entity, r.id))) return [{ ...r, data: pub }]
+    const k = `${r.entity}\u0000${r.id}`, json = JSON.stringify({ ...pub, updated_date: undefined })
+    const matchId = (pub as { match_id?: string }).match_id
+    const privRow = { entity: PRIVATE_ENTITY, id: privateId(r.entity, r.id), data: { id: privateId(r.entity, r.id), ref_entity: r.entity, ref_id: r.id, ...(matchId ? { match_id: matchId } : {}), ...priv }, deleted: r.deleted }
+    if (!r.deleted && sentPub.get(k) === json) return [privRow]
+    sent.push([k, json])
+    return [{ ...r, data: pub }, privRow]
   })
   for (let i = 0; i < rows.length; i += 400) {
     await call('/rest/v1/entity_rows?on_conflict=entity,id', { method: 'POST', token, headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(rows.slice(i, i + 400)) })
   }
+  for (const [k, j] of sent) sentPub.set(k, j)
 }
 export const META = { entity: '__meta', init: 'init', migrations: 'migrations' } as const
 

@@ -38,3 +38,11 @@ export async function recentRows(sinceIso) {
   const rows = await get(`entity_rows?select=entity,id,data,deleted,updated_at&updated_at=gt.${encodeURIComponent(sinceIso)}&order=updated_at.asc&limit=1000`)
   return rows.map((r) => (r.deleted ? (publicRow({ ...r, data: { id: r.id } })) : publicRow(r))).filter(Boolean)
 }
+
+/** Lignes publiques d'un match (fiche, événements, compositions, chrono, stats, votes) : toutes, ou seulement celles
+ *  changées depuis `sinceIso` (supprimées comprises) */
+export async function matchRows(id, sinceIso) {
+  const or = encodeURIComponent(`id.eq.${id},data->>match_id.eq.${id}`)
+  const rows = await get(`entity_rows?select=entity,id,data,deleted,updated_at&or=(${or})${sinceIso ? `&updated_at=gt.${encodeURIComponent(sinceIso)}` : '&deleted=is.false'}&order=updated_at.asc&limit=2000`)
+  return rows.map((r) => (r.deleted ? publicRow({ ...r, data: { id: r.id } }) : publicRow(r))).filter(Boolean)
+}

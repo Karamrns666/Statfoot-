@@ -1,8 +1,7 @@
 // Paramètres → exploitation du site en ligne (super-admin) : sauvegardes quotidiennes et erreurs remontées.
 import { useEffect, useState } from 'react'
 import { AlertTriangle, DatabaseBackup, Loader2, RotateCcw, ShieldCheck } from 'lucide-react'
-import { accessToken, cloudEnabled } from '@/api/cloud'
-import { useData } from '@/hooks/useData'
+import { accessToken, cloudEnabled, latestRows } from '@/api/cloud'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -69,12 +68,18 @@ export function BackupsCard({ superAdmin }: { superAdmin: boolean }) {
   )
 }
 
-type ErrRow = { id: string; created_date: string; message: string; url: string; ua: string; stack?: string }
+type ErrRow = { id: string; created_date: string; last_seen?: string; count?: number; message: string; url: string; ua: string; stack?: string }
+/** Erreurs du site : lues à la demande (jamais recopiées dans le navigateur), regroupées par erreur avec un compteur */
 export function ErrorsCard() {
-  const { db } = useData()
-  const list = ((db as unknown as Record<string, ErrRow[]>).ClientError ?? []).slice().sort((a, b) => b.created_date.localeCompare(a.created_date)).slice(0, 50)
+  const [list, setList] = useState<ErrRow[]>([])
+  useEffect(() => {
+    if (!cloudEnabled) return
+    let alive = true
+    latestRows('ClientError', 50).then((rows) => { if (alive) setList(rows.map((r) => r.data as unknown as ErrRow)) }).catch(() => null)
+    return () => { alive = false }
+  }, [])
   if (!cloudEnabled) return null
-  const day = list.filter((e) => Date.now() - Date.parse(e.created_date) < 864e5).length
+  const day = list.filter((e) => Date.now() - Date.parse(e.last_seen ?? e.created_date) < 864e5).reduce((a, e) => a + (e.count ?? 1), 0)
   return (
     <Card>
       <CardHeader><CardTitle className="flex items-center gap-2"><AlertTriangle className="size-4" />Erreurs du site {day > 0 && <span className="rounded-full bg-red-500 px-2 text-xs text-white">{day} en 24 h</span>}</CardTitle></CardHeader>
@@ -84,8 +89,8 @@ export function ErrorsCard() {
         <ul className="max-h-72 space-y-1.5 overflow-auto">
           {list.map((e) => (
             <li key={e.id} className="rounded-lg border border-white/10 p-2 text-xs">
-              <div className="font-semibold text-red-200">{e.message}</div>
-              <div className="text-muted-foreground">{fmtDateTime(e.created_date)} · {e.url.replace(/^https?:\/\/[^/]+/, '')} · {/iPhone|iPad/.test(e.ua) ? 'iPhone / iPad' : /Android/.test(e.ua) ? 'Android' : /Firefox/.test(e.ua) ? 'Firefox' : /Safari/.test(e.ua) && !/Chrome/.test(e.ua) ? 'Safari' : 'Chrome / autre'}</div>
+              <div className="font-semibold text-red-200">{e.message}{(e.count ?? 1) > 1 ? <span className="ml-1 rounded bg-red-500/20 px-1 text-[10px]">×{e.count}</span> : null}</div>
+              <div className="text-muted-foreground">{fmtDateTime(e.last_seen ?? e.created_date)} · {e.url.replace(/^https?:\/\/[^/]+/, '')} · {/iPhone|iPad/.test(e.ua) ? 'iPhone / iPad' : /Android/.test(e.ua) ? 'Android' : /Firefox/.test(e.ua) ? 'Firefox' : /Safari/.test(e.ua) && !/Chrome/.test(e.ua) ? 'Safari' : 'Chrome / autre'}</div>
             </li>
           ))}
         </ul>

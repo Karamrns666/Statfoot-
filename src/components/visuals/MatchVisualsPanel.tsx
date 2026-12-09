@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Check, Copy, Download, Image as ImageIcon, Loader2, RefreshCw, Smartphone } from 'lucide-react'
 import { base44 } from '@/api/base44Client'
 import { useData } from '@/hooks/useData'
-import { generateAndStoreVisuals, useVisualPreview, useVisualsConfig } from '@/hooks/useMatchVisuals'
+import { generateAndStoreVisuals, useVisualPreview, useVisualsConfig, visualKey } from '@/hooks/useMatchVisuals'
 import { downloadBlob, renderMatchPng, visualFileName } from '@/lib/visuals'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
@@ -19,7 +19,7 @@ export function MatchVisualsPanel({ match, compact }: { match: Match; compact?: 
   const [busy, setBusy] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
   const caption = res.plan?.caption ?? ''
-  const upToDate = match.visuals?.hash === res.plan?.hash
+  const upToDate = match.visuals?.key ? match.visuals.key === visualKey(match) : match.visuals?.hash === res.plan?.hash
 
   const download = async (kind: 'resultat' | 'mvp', story = false) => {
     setBusy(`${kind}${story}`)
@@ -53,7 +53,7 @@ export function MatchVisualsPanel({ match, compact }: { match: Match; compact?: 
       </div>
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
         <Button size="sm" variant="outline" onClick={regenerate} disabled={!!busy}>{busy === 'regen' ? <><Loader2 className="animate-spin" />Génération…</> : <><RefreshCw />Régénérer</>}</Button>
-        <span>{match.visuals ? (upToDate ? `Version ${match.visuals.version} à jour` : `Version ${match.visuals.version} — mise à jour automatique en cours…`) : 'Générés à la demande pour ce match.'}</span>
+        <span>{match.visuals ? (upToDate ? `Version ${match.visuals.version} à jour` : `Version ${match.visuals.version} — sera mise à jour automatiquement (hors match en cours)`) : 'Générés à la demande pour ce match.'}</span>
       </div>
       <div className="rounded-xl border border-white/10 bg-night-950/40 p-3">
         <div className="mb-2 flex items-center justify-between"><span className="text-sm font-semibold">Texte de publication (Instagram / LinkedIn)</span>

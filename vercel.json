@@ -40,6 +40,15 @@
   ],
   "headers": [
     {
+      "source": "/(version|assets-manifest)\\.json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, max-age=0"
+        }
+      ]
+    },
+    {
       "source": "/llms.txt",
       "headers": [
         {

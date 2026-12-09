@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { ensureScope, refreshOnOpen, scopeForPath, scopeSatisfied } from '@/api/cloudSync'
+import { useCloudState } from '@/hooks/useSync'
 import { migrateLocalFiles } from '@/api/migrateFiles'
 import { isSimActive } from '@/sim/simMode'
 import { SimBanner } from '@/components/sim/SimBanner'
@@ -76,11 +78,17 @@ export function AdminLayout() {
   const [open, setOpen] = useState(false)
   useEffect(() => { setOpen(false); document.title = 'Administration — Morocco Business League' }, [loc.pathname])
   // détourage automatique des photos joueurs (pas pendant la saisie d'un match en direct)
-  const inMatch = loc.pathname.startsWith('/admin/match-center/')
+  const inMatch = loc.pathname.startsWith('/admin/match-center') || /^\/admin\/matchs\/[^/]+\/saisie/.test(loc.pathname)
+  // données : match centre = seulement le match en cours ; autres pages = base complète (chargée une fois)
+  const sync = useCloudState()
+  const scope = scopeForPath(loc.pathname)
+  const scopeKey = scope.kind === 'full' ? 'full' : `match:${scope.id ?? ''}`
+  useEffect(() => { void ensureScope(scopeForPath(loc.pathname)); refreshOnOpen() }, [scopeKey, loc.pathname]) // eslint-disable-line react-hooks/exhaustive-deps
   const cut = useAutoCutouts(!!user && user.role !== 'operator' && !inMatch)
   useMigrateLocalFiles(!!user && user.role !== 'operator' && !inMatch)
-  // visuels réseaux sociaux : générés dès qu'un match passe « Terminé », régénérés après correction
-  useAutoVisuals(!!user && user.role !== 'operator')
+  // visuels réseaux sociaux : générés une fois le match validé (et si le score ou l'homme du match change), jamais
+  // pendant la saisie d'un match ni quand un match est en cours
+  useAutoVisuals(!!user && user.role !== 'operator' && !inMatch)
   if (loading) return <Spinner />
   if (!user) return <Navigate to={`/admin/login?next=${encodeURIComponent(loc.pathname)}`} replace />
   if (user.must_change_password) return <Navigate to="/admin/mot-de-passe" replace />
@@ -122,7 +130,7 @@ export function AdminLayout() {
               <button onClick={logout} className="flex size-11 items-center justify-center rounded-lg hover:bg-white/10" title="Déconnexion" aria-label="Déconnexion"><LogOut className="size-4" /></button>
             </div>
           </header>
-          <main className={cn('flex-1', live ? 'p-0' : 'p-3 sm:p-6')}><Outlet /></main>
+          <main className={cn('flex-1', live ? 'p-0' : 'p-3 sm:p-6')}>{sync.loadingScope || !scopeSatisfied(scope) ? <Spinner /> : <Outlet />}</main>
         </div>
       </div>
     </AdminScopeProvider>

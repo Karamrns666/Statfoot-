@@ -251,7 +251,7 @@ export interface Match extends BaseEntity {
   /** modèle du visuel homme du match : variante 1 ou 2 */
   visual_mvp_template?: 'mvp' | 'mvp2'
   /** visuels réseaux sociaux générés (cache, version dans l'URL) */
-  visuals?: { hash: string; version: number; resultat_url?: string; mvp_url?: string; generated_at: string }
+  visuals?: { hash: string; /** score + homme du match au moment de la génération */ key?: string; version: number; resultat_url?: string; mvp_url?: string; generated_at: string; format?: string }
   referee?: string
   assistant_referees?: string[]
   operator_user_id?: string

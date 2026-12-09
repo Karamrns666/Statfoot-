@@ -449,4 +449,14 @@ export async function renderStory(square: HTMLCanvasElement, templateUrl: string
   return c
 }
 
+/** Image légère pour l'affichage (≈ 200-400 Ko au lieu de 2,4 Mo en PNG) : WebP, ou JPEG si le navigateur ne sait pas
+ *  produire du WebP (Safari). Le PNG reste réservé au bouton « Télécharger ». */
+export async function canvasToCompact(c: HTMLCanvasElement): Promise<Blob> {
+  const enc = (type: string, q: number) => new Promise<Blob | null>((res) => c.toBlob(res, type, q))
+  const webp = await enc('image/webp', 0.84)
+  if (webp?.type === 'image/webp') return webp
+  const jpg = await enc('image/jpeg', 0.86)
+  if (jpg) return jpg
+  return canvasToPng(c)
+}
 export const canvasToPng = (c: HTMLCanvasElement) => new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('PNG impossible'))), 'image/png'))

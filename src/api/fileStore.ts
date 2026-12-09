@@ -71,3 +71,25 @@ export async function loadBlob(url: string): Promise<Blob> {
   }
   return (await fetch(url)).blob()
 }
+
+/** Nettoyage du stockage local des fichiers : les visuels (visuel-*), autrefois gardés pour toujours, sont supprimés
+ *  (ils sont dans le stockage en ligne) ; le reste est plafonné à 50 Mo et 1 jour pour les fichiers déjà en ligne. */
+export async function purgeLocalFiles(maxBytes = 50 * 1024 * 1024) {
+  if (typeof indexedDB === 'undefined') return
+  try {
+    const dbs = await (indexedDB as IDBFactory & { databases?: () => Promise<{ name?: string }[]> }).databases?.()
+    if (dbs && !dbs.some((d) => d.name === DB)) return // rien n'a jamais été rangé ici
+    const db = await open()
+    const entries = await new Promise<{ key: string; size: number; created: number }[]>((res, rej) => {
+      const out: { key: string; size: number; created: number }[] = []
+      const q = db.transaction(STORE, 'readonly').objectStore(STORE).openCursor()
+      q.onsuccess = () => { const c = q.result; if (!c) return res(out); const v = c.value as { blob?: Blob; created?: number }; out.push({ key: String(c.key), size: v?.blob?.size ?? 0, created: v?.created ?? 0 }); c.continue() }
+      q.onerror = () => rej(q.error)
+    })
+    const drop = new Set(entries.filter((e) => e.key.startsWith('visuel-')).map((e) => e.key))
+    let total = entries.filter((e) => !drop.has(e.key)).reduce((a, e) => a + e.size, 0)
+    for (const e of entries.filter((x) => !drop.has(x.key)).sort((a, b) => a.created - b.created)) { if (total <= maxBytes) break; drop.add(e.key); total -= e.size }
+    if (!drop.size) return
+    await new Promise<void>((res, rej) => { const tx = db.transaction(STORE, 'readwrite'); for (const k of drop) tx.objectStore(STORE).delete(k); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error) })
+  } catch { /* stockage indisponible */ }
+}

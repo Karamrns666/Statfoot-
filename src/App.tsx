@@ -2,6 +2,7 @@ import { lazy, Suspense, useLayoutEffect } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { PublicLayout } from '@/components/layout/PublicLayout'
 import { AnalyticsRoute, ConsentBanner } from '@/components/layout/Analytics'
+import { ChunkErrorBoundary, NewVersionBanner } from '@/components/layout/NewVersion'
 import { Spinner } from '@/components/league/Bits'
 import { useData } from '@/hooks/useData'
 import type { Area } from '@/lib/permissions'
@@ -77,6 +78,8 @@ export default function App() {
   useLayoutEffect(() => { if (ready) document.getElementById('app-shell')?.remove() }, [ready])
   if (!ready) return document.getElementById('app-shell') ? null : <Spinner />
   return (
+    <ChunkErrorBoundary>
+    <NewVersionBanner />
     <Suspense fallback={<Spinner />}>
       <AnalyticsRoute />
       <ConsentBanner />
@@ -158,5 +161,6 @@ export default function App() {
         </Route>
       </Routes>
     </Suspense>
+    </ChunkErrorBoundary>
   )
 }

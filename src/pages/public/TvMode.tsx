@@ -10,6 +10,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Maximize, Minimize, Pause, Play, RotateCw, X } from 'lucide-react'
 import { useData, useLookup } from '@/hooks/useData'
+import { useWatchMatches } from '@/hooks/useSync'
 import { useNow } from '@/hooks/useNow'
 import { TeamLogo } from '@/components/league/Identity'
 import { QrCode, pitchSlug } from '@/components/league/QrCode'
@@ -42,6 +43,8 @@ export default function TvMode() {
     if (live.length) return live
     return sel.filter((m) => wallDay(m.date) === today).sort((a, b) => (a.date ?? '').localeCompare(b.date ?? ''))
   }, [db.Match, terrain, today])
+  // matchs affichés : suivis en temps réel (un abonnement par match), sans relecture toutes les 4 s
+  useWatchMatches(matches.filter((m) => m.status !== 'finished').map((m) => m.id))
 
   const [selected, setSelected] = useState<string | null>(null)
   const [rotate, setRotate] = useState(readPref)

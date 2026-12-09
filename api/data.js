@@ -1,10 +1,12 @@
 // /api/data?part=current|history|recent — données PUBLIQUES de la ligue, servies par le réseau Vercel (cache CDN) :
 //  • current : saison active + réglages (tout ce qu'il faut pour les pages de la saison) ;
 //  • history : saisons précédentes (historique, ancienneté), chargées en parallèle ;
+//  • match   : un match (id) — ses lignes changées depuis `since` (suivi en direct : TV, page publique), ou toutes ;
+//    `v` (repère envoyé par le temps réel) donne une adresse commune à tous les écrans pour le même changement ;
 //  • recent  : changements des 3 dernières minutes (supprimés compris) — suivi en direct des visiteurs sans interroger
 //    la base depuis le navigateur ; réponse partagée par tous (cache 3 s).
 // Cache : réponse servie tout de suite depuis le CDN, rafraîchie en arrière-plan (stale-while-revalidate).
-import { allRows, configured, recentRows } from './_lib/leagueRows.js'
+import { allRows, configured, matchRows, recentRows } from './_lib/leagueRows.js'
 
 const HIST = new Set(['Competition', 'Match', 'Team', 'Group', 'Division'])
 const BY_MATCH = new Set(['MatchEvent', 'Lineup', 'MatchTeamStats', 'MotmVote', 'LiveState'])
@@ -28,11 +30,16 @@ export function splitSeasons(rows) {
 
 export default async function handler(req, res) {
   const part = String(req.query?.part || '')
-  if (!['current', 'history', 'recent'].includes(part)) { res.status(404).json({ error: 'introuvable' }); return }
+  if (!['current', 'history', 'recent', 'match'].includes(part)) { res.status(404).json({ error: 'introuvable' }); return }
+  const id = String(req.query?.id || ''), since = String(req.query?.since || '')
+  if (part === 'match' && (!/^[A-Za-z0-9_-]{1,80}$/.test(id) || (since && !/^\d{4}-\d\d-\d\dT[\d:.]+(Z|[+-]\d\d:?\d\d)?$/.test(since)))) { res.status(400).json({ error: 'paramètres invalides' }); return }
   if (!configured()) { res.status(503).json({ error: 'données indisponibles' }); return }
   try {
     let out
-    if (part === 'recent') {
+    if (part === 'match') {
+      out = await matchRows(id, since || null)
+      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=2, stale-while-revalidate=5')
+    } else if (part === 'recent') {
       out = await recentRows(new Date(Date.now() - 180_000).toISOString())
       res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=3, stale-while-revalidate=5')
     } else {

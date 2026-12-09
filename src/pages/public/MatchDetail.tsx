@@ -5,6 +5,7 @@ import { ForfeitBadge } from '@/components/match/ForfeitBadge'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, CalendarDays, MapPin, Star, Vote, ArrowRightLeft, Share2, ShieldAlert, User, Hand, Image as ImageIcon, Play } from 'lucide-react'
 import { useData, useLookup } from '@/hooks/useData'
+import { useWatchMatches } from '@/hooks/useSync'
 import { useNow } from '@/hooks/useNow'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { RANK_PENDING, rankLabel, useCompetitionRanking } from '@/hooks/useRanking'
@@ -39,6 +40,8 @@ export default function MatchDetail() {
   const [share, setShare] = useState(false)
   const m = db.Match.find((x) => x.id === id)
   const events = useMemo(() => db.MatchEvent.filter((e) => e.match_id === id), [db.MatchEvent, id])
+  // match en direct (ou qui commence dans les 12 h) : suivi en temps réel, un seul abonnement
+  useWatchMatches([m && (m.status === 'live' || (m.status === 'scheduled' && Math.abs(Date.parse(m.date ?? '') - now) < 12 * 3600_000)) ? m.id : undefined])
   { const h = m && L.team.get(m.home_team_id)?.name, a = m && L.team.get(m.away_team_id)?.name
     usePageMeta(m ? `${h} – ${a}${m.status === 'finished' ? ` ${m.home_score ?? ''}-${m.away_score ?? ''}` : ''}${m.number ? ` (${m.number})` : ''}` : undefined, m ? `Match ${m.number ?? ''} de la Morocco Business League : ${h} contre ${a}. Score, buteurs, compositions et statistiques.` : undefined) }
   if (!m) return <EmptyState title="Match introuvable"><Link to="/matchs" className="text-neon">Retour aux matchs</Link></EmptyState>

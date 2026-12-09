@@ -7,12 +7,18 @@ import { DataProvider } from '@/hooks/useData'
 import { SeasonProvider } from '@/hooks/useSeason'
 import { AuthProvider } from '@/hooks/useAuth'
 import { Toaster } from '@/components/ui/toast'
-import { registerFileWorker } from '@/api/fileStore'
+import { purgeLocalFiles, registerFileWorker } from '@/api/fileStore'
+import { cloudEnabled } from '@/api/cloud'
+import { installVersionWatch } from '@/lib/appVersion'
 
 import { installErrorReport } from '@/lib/errorReport'
 installErrorReport()
-// sert les images importées (photos, posters) depuis IndexedDB
-void registerFileWorker()
+installVersionWatch()
+// images importées gardées dans ce navigateur (mode local, anciens imports d'un admin) : servies depuis IndexedDB.
+// Site en ligne : seulement dans l'administration ; les visiteurs n'en ont jamais.
+if (!cloudEnabled || location.pathname.startsWith('/admin')) void registerFileWorker()
+// ancien stockage permanent des visuels (jusqu'à 300 Mo sur certains téléphones) : nettoyé une fois le site affiché
+if (cloudEnabled) setTimeout(() => void purgeLocalFiles(), 8000)
 // image introuvable (ex. fichier importé sur un autre appareil) : on la masque plutôt que d'afficher l'icône cassée
 addEventListener('error', (e) => { const t = e.target; if (t instanceof HTMLImageElement) t.style.visibility = 'hidden' }, true)
 addEventListener('load', (e) => { const t = e.target; if (t instanceof HTMLImageElement && t.style.visibility === 'hidden') t.style.visibility = '' }, true)

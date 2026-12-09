@@ -11,10 +11,11 @@ import {
   ArrowLeft, Pause, Play, Undo2, Sun, Moon, Lock, Hand, Flag, RotateCcw, Pencil, Trash2, Check, CloudOff, Cloud, Plus, ClipboardList, AlertTriangle, ArrowRightLeft, ExternalLink,
 } from 'lucide-react'
 import { base44 } from '@/api/base44Client'
-import { addAction, closeMatch, getOrCreateLive, heartbeat, lockHolder, outbox, removeEvent, reopenMatch, saveLive, takeLock, updateEvent } from '@/api/matchOps'
+import { HEARTBEAT_MS, addAction, closeMatch, getOrCreateLive, heartbeat, lockHolder, outbox, removeEvent, reopenMatch, saveLive, takeLock, updateEvent } from '@/api/matchOps'
 import { useData, useLookup } from '@/hooks/useData'
 import { useAuth } from '@/hooks/useAuth'
 import { useNow } from '@/hooks/useNow'
+import { useCloudState, useWatchMatches } from '@/hooks/useSync'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
@@ -83,7 +84,11 @@ export default function MatchCenter() {
   const events = useMemo(() => sortEvents(db.MatchEvent.filter((e) => e.match_id === id)), [db.MatchEvent, id])
   const [flow, setFlow] = useState<Flow | null>(null)
   const [bright, setBright] = useState(false)
-  const [pending, setPending] = useState(outbox.size())
+  const [localPending, setPending] = useState(outbox.size())
+  // temps réel : un seul abonnement pour ce match (autre opérateur, corrections depuis un autre écran)
+  useWatchMatches([id])
+  const sync = useCloudState()
+  const pending = localPending + sync.pending
   const [online, setOnline] = useState(typeof navigator === 'undefined' ? true : navigator.onLine)
   const [undo, setUndo] = useState<{ id: string; label: string; until: number } | null>(null)
   const [tab, setTab] = useState('input')
@@ -94,7 +99,15 @@ export default function MatchCenter() {
   const holder = lockHolder(ls, now)
   const isMine = !!user && holder?.id === user.id
   useEffect(() => { if (ls && user && can(user, 'match_center') && !holder && (user.role !== 'operator' || !m?.operator_user_id || m.operator_user_id === user.id)) takeLock(ls, user) }, [ls?.id, holder?.id, user?.id]) // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (!ls || !user || !isMine) return; const t = setInterval(() => heartbeat(ls, user), 20_000); return () => clearInterval(t) }, [ls?.id, isMine, user]) // eslint-disable-line react-hooks/exhaustive-deps
+  // verrou entretenu toutes les 2 min (seulement la partie privée, quelques centaines d'octets), jamais onglet caché ;
+  // au retour sur l'onglet, tout de suite
+  useEffect(() => {
+    if (!ls || !user || !isMine) return
+    const beat = () => { if (!document.hidden) void heartbeat(ls, user) }
+    const t = setInterval(beat, HEARTBEAT_MS)
+    document.addEventListener('visibilitychange', beat)
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', beat) }
+  }, [ls?.id, isMine, user]) // eslint-disable-line react-hooks/exhaustive-deps
   const canWrite = !!user && can(user, 'match_center') && isMine && m?.status !== 'finished'
   // --- réseau, file, écran allumé ---------------------------------------------
   useEffect(() => outbox.subscribe(setPending), [])

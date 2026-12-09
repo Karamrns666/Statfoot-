@@ -1,0 +1,6 @@
+[2.2s] match centre utilisable en 2190 ms
+[60.0s] phase repos
+[180.0s] phase saisie
+[420.0s] phase repos
+[480.0s] phase onglet caché (opérateur)
+[600.0s] phase rechargement

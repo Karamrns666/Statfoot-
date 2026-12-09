@@ -1,0 +1,23 @@
+MatchEvent             8393 lignes   2832.4 Ko bruts   185.9 Ko br
+Player                  485 lignes    488.0 Ko bruts   105.6 Ko br
+Rulebook                  5 lignes    214.9 Ko bruts    15.0 Ko br
+Lineup                  306 lignes    154.6 Ko bruts    12.2 Ko br
+Match                   160 lignes    123.0 Ko bruts     7.4 Ko br
+MatchTeamStats          138 lignes     55.5 Ko bruts     4.5 Ko br
+Team                     37 lignes     23.2 Ko bruts     3.1 Ko br
+LiveState                39 lignes     19.7 Ko bruts     2.8 Ko br
+XPRule                   50 lignes     11.9 Ko bruts     0.9 Ko br
+Draw                      3 lignes     11.2 Ko bruts     1.0 Ko br
+Club                     29 lignes      5.4 Ko bruts     0.9 Ko br
+Award                     8 lignes      3.4 Ko bruts     0.5 Ko br
+Competition               2 lignes      1.8 Ko bruts     0.6 Ko br
+Page                      1 lignes      1.4 Ko bruts     0.8 Ko br
+Settings                  1 lignes      0.8 Ko bruts     0.4 Ko br
+Season                    2 lignes      0.8 Ko bruts     0.3 Ko br
+Division                  2 lignes      0.5 Ko bruts     0.2 Ko br
+CaptainTeam               2 lignes      0.4 Ko bruts     0.2 Ko br
+Venue                     1 lignes      0.3 Ko bruts     0.2 Ko br
+MotmVote                  1 lignes      0.3 Ko bruts     0.2 Ko br
+__meta                    2 lignes      0.3 Ko bruts     0.1 Ko br
+TOTAL 9667 lignes 3949.8 Ko bruts · 596.1 Ko gzip · 340.2 Ko br
+matchs terminés 153 · événements par match (moyenne) 54.9 · taille moyenne d'un événement 346 o

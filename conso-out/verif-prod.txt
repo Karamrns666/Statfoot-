@@ -1,0 +1,10 @@
+version.json : 200 · application/json; charset=utf-8 · cache « no-store, max-age=0 » · {"id":"2f89d5b1a5a4","at":"2026-12-09T18:18:13.830Z"}
+assets-manifest.json : 200 · 74 fichiers de la version en ligne · 62 fichiers de versions précédentes gardés
+ancien fichier index-DNQ_4Trn.js : 200 · application/javascript; charset=utf-8
+/assets/core-ABCDEFGH.js : 404 · text/plain; charset=utf-8
+/assets/MatchCenter-zzzzzzzz.js : 404 · text/plain; charset=utf-8
+/assets/inexistant.css : 404 · text/plain; charset=utf-8
+/api/data?part=match (match terminé, toutes ses lignes) : 200 · 43.2 Ko compressés · 97 lignes
+/api/data?part=match&since=maintenant : 200 · 2 octets · []
+paramètres invalides refusés : 400
+/api/data?part=current : 2255.4 Ko compressés

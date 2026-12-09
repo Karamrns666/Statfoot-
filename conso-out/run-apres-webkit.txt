@@ -1,0 +1,140 @@
+[2.2s] match centre utilisable en 2190 ms
+[60.0s] phase repos
+[180.0s] phase saisie
+[420.0s] phase repos
+[480.0s] phase onglet caché (opérateur)
+[600.0s] phase rechargement
+{
+  "label": "apres",
+  "device": "webkit",
+  "minutes": 10,
+  "actions": 18,
+  "ready_ms": 2190,
+  "ready_warm_ms": 12144,
+  "operateur": {
+    "chargement_ko": 917.6,
+    "chargement_detail": {
+      "page": 28.3,
+      "code": 494.8,
+      "images": 353.7,
+      "autre": 1.6,
+      "donnees": 39.2
+    },
+    "rechargement_detail": {
+      "page": 28.3,
+      "code": 494.9,
+      "images": 524.8,
+      "donnees": 37.7
+    },
+    "repos_donnees_ko_min": 0.9,
+    "saisie_donnees_ko_par_action": 3,
+    "requetes_chargement": 29,
+    "repos_ko_min": 0.9,
+    "saisie_ko_par_action": 3,
+    "onglet_cache_requetes": 0,
+    "onglet_cache_trames_ws": 0,
+    "onglet_cache_ko": 0,
+    "retour_ko": 7.1,
+    "rechargement_ko": 1085.7,
+    "total_ko": 2071.2,
+    "requetes_total": 86,
+    "stockage": {
+      "localStorage": 806,
+      "lsKeys": 4,
+      "quotaUsage": 38113
+    }
+  },
+  "public": {
+    "chargement_ko": 3271.6,
+    "repos_ko_min": 31.4,
+    "repos_donnees_ko_min": 31.4,
+    "saisie_donnees_ko": 28.5,
+    "saisie_ko": 28.5,
+    "total_ko": 3424.7,
+    "requetes": 53,
+    "latence_ms": [
+      30799,
+      240,
+      240,
+      159,
+      120,
+      120,
+      179,
+      179,
+      128,
+      231,
+      231,
+      165,
+      114,
+      129,
+      129,
+      185,
+      185,
+      99,
+      160,
+      160,
+      203,
+      103,
+      147,
+      147,
+      173,
+      173,
+      124,
+      196,
+      196
+    ]
+  },
+  "tv": {
+    "chargement_ko": 1693.3,
+    "repos_ko_min": 31.4,
+    "repos_donnees_ko_min": 31.4,
+    "saisie_donnees_ko": 27.7,
+    "saisie_ko": 27.7,
+    "total_ko": 1845.4,
+    "requetes": 45,
+    "latence_ms": [
+      32139,
+      224,
+      224,
+      222,
+      161,
+      161,
+      184,
+      184,
+      116,
+      156,
+      156,
+      160,
+      97,
+      113,
+      113,
+      174,
+      174,
+      86,
+      166,
+      166,
+      178,
+      85,
+      196,
+      196,
+      186,
+      186,
+      99,
+      186,
+      186
+    ]
+  },
+  "serveur": {
+    "requetes_supabase": 128,
+    "abonnements": [
+      "realtime:match-mx8xeq0uj6aj44nt",
+      "realtime:match-mx8xeq0uj6aj44nt",
+      "realtime:match-mx8xeq0uj6aj44nt",
+      "realtime:match-mx8xeq0uj6aj44nt",
+      "realtime:match-mx8xeq0uj6aj44nt"
+    ],
+    "envois_images": 0,
+    "octets_images": 0,
+    "diffusions": 23
+  }
+}

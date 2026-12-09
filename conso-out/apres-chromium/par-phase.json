@@ -1,0 +1,63 @@
+{
+  "op": {
+    "by": {
+      "chargement": 693036,
+      "repos": 3615,
+      "saisie": 61455,
+      "retour": 7726,
+      "rechargement": 53863
+    },
+    "req": {
+      "chargement": 28,
+      "repos": 1,
+      "saisie": 21,
+      "retour": 4,
+      "rechargement": 27
+    },
+    "ws": {
+      "chargement": 9,
+      "repos": 21,
+      "saisie": 38,
+      "retour": 5,
+      "rechargement": 6
+    }
+  },
+  "public": {
+    "by": {
+      "chargement": 2638213,
+      "repos": 73399,
+      "saisie": 31807,
+      "rechargement": 165
+    },
+    "req": {
+      "chargement": 28,
+      "repos": 4,
+      "saisie": 22
+    },
+    "ws": {
+      "chargement": 6,
+      "repos": 24,
+      "saisie": 40,
+      "rechargement": 2
+    }
+  },
+  "tv": {
+    "by": {
+      "chargement": 1020331,
+      "repos": 73575,
+      "saisie": 31125,
+      "rechargement": 165
+    },
+    "req": {
+      "chargement": 19,
+      "repos": 5,
+      "saisie": 22
+    },
+    "ws": {
+      "chargement": 6,
+      "repos": 24,
+      "saisie": 40,
+      "rechargement": 2
+    }
+  }
+}

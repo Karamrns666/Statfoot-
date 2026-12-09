@@ -1,0 +1,25 @@
+                                                              | apres Android Chrome 4G | apres iPhone Safari | avant Android Chrome 4G | avant iPhone Safari
+Match centre utilisable (ms)                                  | 3906                    | 2190                | 5132                    | 2563               
+Chargement (cache vide) Ko — total                            | 676.8                   | 917.6               | 6872.8                  | 9269               
+   dont données                                               | 40                      | 39.2                | 1645.8                  | 1883.9             
+   dont code (mis en cache 1 an)                              | 428.9                   | 494.8               | 548.3                   | 646.8              
+   dont images                                                | 186.3                   | 353.7               | 4657.1                  | 6708.5             
+Requêtes au chargement                                        | 28                      | 29                  | 91                      | 182                
+Rechargement (cache plein) Ko                                 | 52.6                    | 1085.7              | 1262.9                  | 2331.4             
+   dont données                                               | 38.8                    | 37.7                | 1235.7                  | 1232.5             
+Au repos Ko/min (tout)                                        | 0.9                     | 0.9                 | 281.6                   | 380.1              
+Au repos Ko/min (données)                                     | 0.9                     | 0.9                 | 42.1                    | 62.8               
+Par action saisie Ko (données)                                | 3.1                     | 3                   | 3.5                     | 0                  
+Onglet caché 60 s : requêtes                                  | 0                       | 0                   | 14                      | 3                  
+Stockage localStorage Ko                                      | 1                       | 1                   | 6099                    | 6126               
+Visuels envoyés pendant la mesure (Ko)                        | 0                       | 0                   | 104208                  | 154955             
+Un match complet (60 min, 55 évts + autant de possessions) Mo | 1.05                    | 1.27                | 125.35                  | 182.65             
+Une soirée de 4 matchs Mo                                     | 2.36                    | 5.57                | 484.98                  | 710.26             
+Page publique : chargement Ko                                 | 2576.4                  | 3271.6              | 2662.6                  | 4039.5             
+Page publique : repos Ko/min (données)                        | 18.1                    | 31.4                | 67.2                    | 809.9              
+Page publique : délai d’affichage (médiane ms)                | 387                     | 165                 | 3094                    | 2315               
+Mode TV : repos Ko/min (données)                              | 18.2                    | 31.4                | 32.9                    | 807.6              
+Mode TV : délai d’affichage (médiane ms)                      | 275                     | 174                 | 3162                    | 1591               
+Abonnements temps réel                                        | 5                       | 5                   | 0                       | 0                  
+
+(hypothèses : match de 60 min, 54.9 événements par match d'après les vraies données, autant de changements de possession)

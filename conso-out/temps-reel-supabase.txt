@@ -1,0 +1,3 @@
+connexion + adhésion : 528 ms
+diffusion par websocket : OK en 9 ms
+diffusion par requête HTTP : statut 202 · OK reçue en 56 ms

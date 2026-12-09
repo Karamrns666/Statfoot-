@@ -1,0 +1,96 @@
+[36mvite v8.3.5 [32mbuilding client environment for e2e...[36m[39m
+transforming...
+✓ 4193 modules transformed.
+rendering chunks...
+computing gzip size...
+dist-webkit/index.html                                           155.30 kB │ gzip:    28.40 kB
+dist-webkit/assets/ort.bundle.min-OfoG_cy9.mjs                   399.90 kB
+dist-webkit/assets/ort.webgpu.bundle.min-CEayb2S6.mjs            399.92 kB
+dist-webkit/assets/ort-wasm-simd-threaded.jsep-D5Jk56-t.wasm  23,914.39 kB │ gzip: 5,743.61 kB
+dist-webkit/assets/core-B_J1zcCu.css                             149.16 kB │ gzip:    25.81 kB
+dist-webkit/assets/Teams-BaxcJJhf.js                               0.55 kB │ gzip:     0.39 kB
+dist-webkit/assets/index-DVGotMUK.js                               0.69 kB │ gzip:     0.41 kB
+dist-webkit/assets/InferiorityBar-BjlzB8vd.js                      0.87 kB │ gzip:     0.53 kB
+dist-webkit/assets/rolldown-runtime-COiEfhsA.js                    1.11 kB │ gzip:     0.62 kB
+dist-webkit/assets/zip-8WnhVv8B.js                                 1.46 kB │ gzip:     0.64 kB
+dist-webkit/assets/Announcements-BC-UHUzV.js                       1.97 kB │ gzip:     1.03 kB
+dist-webkit/assets/pdf-CoW9Gmv2.js                                 2.03 kB │ gzip:     1.00 kB
+dist-webkit/assets/History-CEgjD_u5.js                             2.24 kB │ gzip:     1.08 kB
+dist-webkit/assets/Badges-ihI1S6LX.js                              2.69 kB │ gzip:     1.27 kB
+dist-webkit/assets/PlayerDisciplineCard-Cdfi-U5j.js                3.56 kB │ gzip:     1.31 kB
+dist-webkit/assets/Glossary-DwZGWKQ3.js                            3.63 kB │ gzip:     1.47 kB
+dist-webkit/assets/Login-F4W1Wqyt.js                               3.97 kB │ gzip:     1.66 kB
+dist-webkit/assets/Standings-CVionib4.js                           4.02 kB │ gzip:     1.92 kB
+dist-webkit/assets/seed-DIjYd0aO.js                                4.11 kB │ gzip:     1.86 kB
+dist-webkit/assets/TeamOfRound-Bb4VvJPM.js                         4.36 kB │ gzip:     1.83 kB
+dist-webkit/assets/TeamOfWeekAdmin-B2WWXoJC.js                     4.40 kB │ gzip:     2.04 kB
+dist-webkit/assets/Captains-DEWFr_3E.js                            5.09 kB │ gzip:     1.77 kB
+dist-webkit/assets/MatchVisualsPanel-C7ENjx0C.js                   5.27 kB │ gzip:     1.95 kB
+dist-webkit/assets/MatchSheetPrint-CXehsw71.js                     5.42 kB │ gzip:     2.01 kB
+dist-webkit/assets/WeeklyVisualsAdmin-CchtRutB.js                  5.67 kB │ gzip:     2.55 kB
+dist-webkit/assets/Privacy-D3fInAY1.js                             5.74 kB │ gzip:     2.39 kB
+dist-webkit/assets/Stats-B7m-PY0C.js                               5.82 kB │ gzip:     2.11 kB
+dist-webkit/assets/MatchCenterProgram-Dijc36st.js                  5.93 kB │ gzip:     2.33 kB
+dist-webkit/assets/RefereesAdmin-Cg8PLb-L.js                       5.98 kB │ gzip:     2.30 kB
+dist-webkit/assets/CloudAdmins-DSr29Pbo.js                         6.43 kB │ gzip:     2.39 kB
+dist-webkit/assets/EntityCrud-DInbfd_7.js                          6.43 kB │ gzip:     2.49 kB
+dist-webkit/assets/SeasonLinkControl-aptbIADw.js                   6.57 kB │ gzip:     2.52 kB
+dist-webkit/assets/VisualsAdmin-axkwx6OS.js                        7.14 kB │ gzip:     3.04 kB
+dist-webkit/assets/Discipline-CK08Rdl1.js                          7.39 kB │ gzip:     2.46 kB
+dist-webkit/assets/Dashboard-CSW38kXU.js                           7.94 kB │ gzip:     2.71 kB
+dist-webkit/assets/Matches-DwhSPoNt.js                             8.10 kB │ gzip:     3.19 kB
+dist-webkit/assets/Groups-BT0sRLa5.js                              8.24 kB │ gzip:     2.90 kB
+dist-webkit/assets/StandingsAdjustAdmin-DTihe3O9.js                8.47 kB │ gzip:     3.14 kB
+dist-webkit/assets/QuickEntry-gmigqkK3.js                          8.75 kB │ gzip:     3.25 kB
+dist-webkit/assets/AccountPages-sZw7DS49.js                        9.11 kB │ gzip:     2.94 kB
+dist-webkit/assets/Planning-C6nCNVqy.js                            9.43 kB │ gzip:     3.50 kB
+dist-webkit/assets/XPRules-BC9_EK3N.js                             9.80 kB │ gzip:     3.58 kB
+dist-webkit/assets/AdminLayout-BQVGpIMa.js                        10.06 kB │ gzip:     3.79 kB
+dist-webkit/assets/Rules-pGE2Q9zi.js                              10.34 kB │ gzip:     3.78 kB
+dist-webkit/assets/Players-wXJl2B7f.js                            11.39 kB │ gzip:     4.11 kB
+dist-webkit/assets/SimulationAdmin-BUIHE2p3.js                    11.64 kB │ gzip:     3.92 kB
+dist-webkit/assets/MatchSheet-DPI2mNBq.js                         13.59 kB │ gzip:     4.36 kB
+dist-webkit/assets/Awards-D-lvWvpQ.js                             13.62 kB │ gzip:     4.02 kB
+dist-webkit/assets/MatchesAdmin-D8DNgEGk.js                       13.85 kB │ gzip:     4.65 kB
+dist-webkit/assets/CaptainsAdmin-Cj1J3gQ2.js                      13.90 kB │ gzip:     4.64 kB
+dist-webkit/assets/TvMode-RlDRSNwz.js                             14.96 kB │ gzip:     5.39 kB
+dist-webkit/assets/DrawSwiss-C9m1k_0L.js                          20.57 kB │ gzip:     6.57 kB
+dist-webkit/assets/PreseasonAdmin-q4Hs7rnf.js                     21.49 kB │ gzip:     6.82 kB
+dist-webkit/assets/simulation-B738pHTM.js                         21.63 kB │ gzip:     9.12 kB
+dist-webkit/assets/PlayersAdmin-DC51P_HB.js                       21.74 kB │ gzip:     7.29 kB
+dist-webkit/assets/TeamDetail-zImE6P29.js                         24.53 kB │ gzip:     8.14 kB
+dist-webkit/assets/PlayerDetail-BPHHfDc2.js                       24.95 kB │ gzip:     8.40 kB
+dist-webkit/assets/DisciplineAdmin-CoQJtcdd.js                    27.02 kB │ gzip:     7.77 kB
+dist-webkit/assets/SportPages-DE_wyC_m.js                         27.26 kB │ gzip:     9.27 kB
+dist-webkit/assets/purify.es-Dqk5qvad.js                          29.02 kB │ gzip:    11.45 kB
+dist-webkit/assets/MatchDetail-WnEgVh-V.js                        32.94 kB │ gzip:     9.32 kB
+dist-webkit/assets/ContentPages-BHiVhgVk.js                       34.01 kB │ gzip:    11.13 kB
+dist-webkit/assets/AdminMisc-3mhxrEdN.js                          36.67 kB │ gzip:    12.80 kB
+dist-webkit/assets/MatchCenter-BnSrFEHV.js                        63.39 kB │ gzip:    18.27 kB
+dist-webkit/assets/dist-BhTgwbcc.js                               82.04 kB │ gzip:    22.23 kB
+dist-webkit/assets/Media-rXe1Tby3.js                             123.93 kB │ gzip:    37.83 kB
+dist-webkit/assets/index.es-DURSrW_Y.js                          151.43 kB │ gzip:    48.92 kB
+dist-webkit/assets/migrations-CuRx-6kZ.js                        197.93 kB │ gzip:    57.18 kB
+dist-webkit/assets/html2canvas-BTnHhQlH.js                       199.40 kB │ gzip:    46.74 kB
+dist-webkit/assets/theme-D3M0lnAR.js                             358.11 kB │ gzip:   103.81 kB
+dist-webkit/assets/ort.bundle.min-DvllMUge.js                    389.56 kB │ gzip:   104.77 kB
+dist-webkit/assets/ort.webgpu.bundle.min-DbYdiaim.js             389.58 kB │ gzip:   104.78 kB
+dist-webkit/assets/jspdf.plugin.autotable-CB17jBVU.js            429.18 kB │ gzip:   138.96 kB
+dist-webkit/assets/core-D8Es2G2H.js                            1,056.43 kB │ gzip:   341.52 kB
+
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/api/cloud.ts is dynamically imported by src/api/fileStore.ts but also statically imported by src/api/auth.ts, src/api/cloudSync.ts, src/api/migrateFiles.ts, src/api/seed/generate.ts, src/api/session.ts, ..., dynamic import will not move module into another chunk.
+[39m
+[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/api/fileStore.ts is dynamically imported by src/hooks/useMatchVisuals.ts but also statically imported by src/api/cloudSync.ts, src/api/integrations.ts, src/api/migrateFiles.ts, src/components/admin/MediaDropzone.tsx, src/components/admin/TeamMediaManager.tsx, ..., dynamic import will not move module into another chunk.
+[39m
+[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/hooks/useBakedPhoto.ts is dynamically imported by src/lib/exportImage.ts but also statically imported by src/components/players/PlayerCard.tsx, dynamic import will not move module into another chunk.
+[39m
+[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/lib/imageCdn.ts is dynamically imported by src/lib/exportImage.ts but also statically imported by src/components/league/Identity.tsx, src/components/teamweek/TeamOfWeekPitch.tsx, src/pages/public/Home.tsx, dynamic import will not move module into another chunk.
+[39m
+[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/pages/public/Preseason.tsx is dynamically imported by src/App.tsx, src/main.tsx but also statically imported by src/pages/public/Home.tsx, src/pages/public/Standings.tsx, src/pages/public/TeamDetail.tsx, dynamic import will not move module into another chunk.
+[39m
+[32m✓ built in 1.46s[39m

@@ -59,7 +59,8 @@ test('match centre : un abonnement temps réel, pas de relecture toutes les 4 s,
   const rest = reqs.filter((r) => /entity_rows/.test(r.url))
   // toute la base : la requête sans filtre d'entité ni de match
   expect(rest.filter((r) => /deleted=is\.false/.test(r.url) && !/entity=|or=|data-/.test(decodeURIComponent(r.url))).length, 'aucun téléchargement de toute la base').toBe(0)
-  expect(rest.filter((r) => r.at > t0 && r.method === 'GET').length, 'aucune relecture au repos').toBe(0)
+  // au plus la relecture unique faite à l'ouverture du canal temps réel ; plus rien ensuite (avant : une toutes les 4 s)
+  expect(rest.filter((r) => r.at > t0 && r.method === 'GET').length, 'aucune relecture au repos').toBeLessThanOrEqual(1)
   await ctx.close()
 })
 

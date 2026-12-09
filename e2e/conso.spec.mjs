@@ -12,7 +12,7 @@ const SITE = 4190, SUPA = 54321
 const BASE = `http://mbl.localhost:${SITE}`, CTRL = `http://localhost:${SITE}`
 let srv, MATCH
 test.describe.configure({ mode: 'serial' })
-test.skip(({ browserName }, info) => browserName !== 'chromium' || info.project.name !== 'chromium-mobile', 'banc local : Chromium téléphone')
+test.skip(({ browserName, isMobile }) => browserName !== 'chromium' || !isMobile, 'banc local : Chromium téléphone')
 test.skip(() => !fs.existsSync('dist-e2e/index.html'), 'build de test absent')
 
 const stats = async () => (await fetch(`${CTRL}/__mock/stats`)).json()
@@ -38,9 +38,11 @@ const hide = (page, hidden) => page.evaluate((h) => {
   document.dispatchEvent(new Event('visibilitychange'))
 }, hidden)
 
-test.beforeAll(async () => {
-  srv = spawn('node', ['e2e/mock/server.mjs', '--dist', 'dist-e2e', '--api', 'api', '--site', String(SITE), '--supa', String(SUPA)], { cwd: process.cwd().replace(/\/e2e$/, ''), stdio: 'pipe' })
-  await new Promise((ok, ko) => { srv.stdout.on('data', (d) => /banc prêt/.test(String(d)) && ok()); srv.on('exit', ko); setTimeout(ok, 8000) })
+test.beforeAll(async ({}, info) => {
+  if (info.project.name !== 'chromium-mobile' || !fs.existsSync('dist-e2e/index.html')) return
+  const log = fs.openSync('test-results/banc-serveur.txt', 'w')
+  srv = spawn('node', ['e2e/mock/server.mjs', '--dist', 'dist-e2e', '--api', 'api', '--site', String(SITE), '--supa', String(SUPA)], { cwd: process.cwd().replace(/\/e2e$/, ''), stdio: ['ignore', 'pipe', log] })
+  await new Promise((ok, ko) => { srv.stdout.on('data', (d) => { fs.writeSync(log, String(d)); if (/banc prêt/.test(String(d))) ok() }); srv.on('exit', (c) => ko(new Error(`banc arrêté (${c})`))); setTimeout(ok, 15000) })
   MATCH = (await stats()).matchId
 })
 test.afterAll(() => srv?.kill())

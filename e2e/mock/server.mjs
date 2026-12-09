@@ -298,7 +298,10 @@ const site = http.createServer(async (req, res) => {
   }
   const ext = path.extname(f)
   const immutable = p.startsWith('/assets/') || p.startsWith('/fonts/')
-  return send(req, res, 200, fs.readFileSync(f), { 'content-type': TYPES[ext] ?? 'application/octet-stream', 'cache-control': immutable ? 'public, max-age=31536000, immutable' : 'public, max-age=0, must-revalidate', 'x-enc': /\.(js|mjs|css|html|json|svg|txt|wasm)$/.test(ext) ? 'static' : undefined, 'x-file': f })
+  // comme Vercel : fichiers statiques avec ETag (rechargement → 304 sans contenu)
+  const st = fs.statSync(f), etag = `"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}"`
+  if (req.headers['if-none-match'] === etag) { res.writeHead(304, { etag }); return res.end() }
+  return send(req, res, 200, fs.readFileSync(f), { 'content-type': TYPES[ext] ?? 'application/octet-stream', 'cache-control': immutable ? 'public, max-age=31536000, immutable' : 'public, max-age=0, must-revalidate', etag, 'x-enc': /\.(js|mjs|css|html|json|svg|txt|wasm)$/.test(ext) ? 'static' : undefined, 'x-file': f })
 })
 
 supa.listen(SUPA, () => site.listen(SITE, () => console.log(`banc prêt : site :${SITE} · supabase :${SUPA} · match ${matchId} · ${rows.size} lignes`)))

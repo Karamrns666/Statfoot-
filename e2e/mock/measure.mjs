@@ -24,10 +24,14 @@ const browser = await engine.launch()
 
 // ---- comptage ---------------------------------------------------------------------------------------------------
 function meter(name) {
-  const m = { name, phase: 'chargement', by: {}, req: {}, ws: {}, list: [], hidden: { req: 0, ws: 0 }, posted: new Map(), seen: new Map() }
+  const m = { name, phase: 'chargement', by: {}, cat: {}, req: {}, ws: {}, list: [], hidden: { req: 0, ws: 0 }, posted: new Map(), seen: new Map() }
   m.add = (kind, bytes, info) => {
     const p = m.phase
     m.by[p] = (m.by[p] ?? 0) + bytes
+    // catégories : données (base, /api, temps réel), code (/assets, polices), images (logos, photos, modèles, envois)
+    const u = info?.url ?? ''
+    const c = kind === 'ws' || /entity_rows|\/api\/|\/rest\/|\/auth\/|realtime|version\.json/.test(u) ? 'donnees' : /\/assets\/|\/fonts\//.test(u) ? 'code' : /\.(png|jpe?g|webp|svg|gif|avif)|\/storage\/|\/logos\/|\/templates\/|\/media\/|\/brand\//.test(u) ? 'images' : /\/admin|\/matchs|\/tv/.test(u) ? 'page' : 'autre'
+    m.cat[p] ??= {}; m.cat[p][c] = (m.cat[p][c] ?? 0) + bytes
     if (kind === 'http') m.req[p] = (m.req[p] ?? 0) + 1; else m.ws[p] = (m.ws[p] ?? 0) + 1
     if (p === 'onglet caché' && info?.out !== false) m.hidden[kind === 'http' ? 'req' : 'ws']++
     if (kind === 'http') m.list.push({ t: Date.now() - T0, p, bytes, ...info })
@@ -160,13 +164,17 @@ const mock = await (await fetch(`${CTRL}/__mock/stats`)).json()
 
 // ---- rapport -------------------------------------------------------------------------------------------------------
 const kb = (b) => Math.round((b ?? 0) / 102.4) / 10
+const catOf = (m, ph, c) => m.cat[ph]?.[c] ?? 0
+const idleData = (m) => (catOf(m, 'repos', 'donnees') /  ((S(180) - S(60)) + (S(480) - S(420)) + (S(600) - S(540) - 3000)) * 60_000)
 const idleMin = (m) => ((m.by.repos ?? 0) / ((S(180) - S(60)) + (S(480) - S(420)) + (S(600) - S(540) - 3000)) * 60_000)
 const perEvent = (op.by.saisie ?? 0) / Math.max(1, done) - idleMin(op) * (S(240) / 60_000) / Math.max(1, done)
+const perEventData = Math.max(0, catOf(op, 'saisie', 'donnees') / Math.max(1, done) - idleData(op) * (S(240) / 60_000) / Math.max(1, done))
+const cats = (m, ph) => Object.fromEntries(Object.entries(m.cat[ph] ?? {}).map(([k, v]) => [k, kb(v)]))
 const summary = {
   label: LABEL, device: DEVICE, minutes: 10 * K, actions: done, ready_ms: ready, ready_warm_ms: readyWarm,
-  operateur: { chargement_ko: kb(op.by.chargement), requetes_chargement: op.req.chargement ?? 0, repos_ko_min: kb(idleMin(op)), saisie_ko_par_action: kb(perEvent), onglet_cache_requetes: op.hidden.req, onglet_cache_trames_ws: op.hidden.ws, onglet_cache_ko: kb(op.by['onglet caché']), retour_ko: kb(op.by.retour), rechargement_ko: kb(op.by.rechargement), total_ko: kb(Object.values(op.by).reduce((a, b) => a + b, 0)), requetes_total: Object.values(op.req).reduce((a, b) => a + b, 0), stockage: storage },
-  public: { chargement_ko: kb(vis.by.chargement), repos_ko_min: kb(idleMin(vis)), saisie_ko: kb(vis.by.saisie), total_ko: kb(Object.values(vis.by).reduce((a, b) => a + b, 0)), requetes: Object.values(vis.req).reduce((a, b) => a + b, 0), latence_ms: [...vis.seen.values()] },
-  tv: { chargement_ko: kb(tv.by.chargement), repos_ko_min: kb(idleMin(tv)), saisie_ko: kb(tv.by.saisie), total_ko: kb(Object.values(tv.by).reduce((a, b) => a + b, 0)), requetes: Object.values(tv.req).reduce((a, b) => a + b, 0), latence_ms: [...tv.seen.values()] },
+  operateur: { chargement_ko: kb(op.by.chargement), chargement_detail: cats(op, 'chargement'), rechargement_detail: cats(op, 'rechargement'), repos_donnees_ko_min: kb(idleData(op)), saisie_donnees_ko_par_action: kb(perEventData), requetes_chargement: op.req.chargement ?? 0, repos_ko_min: kb(idleMin(op)), saisie_ko_par_action: kb(perEvent), onglet_cache_requetes: op.hidden.req, onglet_cache_trames_ws: op.hidden.ws, onglet_cache_ko: kb(op.by['onglet caché']), retour_ko: kb(op.by.retour), rechargement_ko: kb(op.by.rechargement), total_ko: kb(Object.values(op.by).reduce((a, b) => a + b, 0)), requetes_total: Object.values(op.req).reduce((a, b) => a + b, 0), stockage: storage },
+  public: { chargement_ko: kb(vis.by.chargement), repos_ko_min: kb(idleMin(vis)), repos_donnees_ko_min: kb(idleData(vis)), saisie_donnees_ko: kb(catOf(vis, 'saisie', 'donnees')), saisie_ko: kb(vis.by.saisie), total_ko: kb(Object.values(vis.by).reduce((a, b) => a + b, 0)), requetes: Object.values(vis.req).reduce((a, b) => a + b, 0), latence_ms: [...vis.seen.values()] },
+  tv: { chargement_ko: kb(tv.by.chargement), repos_ko_min: kb(idleMin(tv)), repos_donnees_ko_min: kb(idleData(tv)), saisie_donnees_ko: kb(catOf(tv, 'saisie', 'donnees')), saisie_ko: kb(tv.by.saisie), total_ko: kb(Object.values(tv.by).reduce((a, b) => a + b, 0)), requetes: Object.values(tv.req).reduce((a, b) => a + b, 0), latence_ms: [...tv.seen.values()] },
   serveur: { requetes_supabase: mock.rest.length, abonnements: mock.joins.map((j) => j.topic), envois_images: mock.uploads.length, octets_images: mock.uploads.reduce((a, u) => a + u.bytes, 0), diffusions: mock.broadcasts + mock.restBroadcasts },
 }
 fs.writeFileSync(`${OUT}/resume.json`, JSON.stringify(summary, null, 2))

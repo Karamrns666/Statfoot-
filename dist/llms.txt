@@ -1,0 +1,21 @@
+# Morocco Business League
+
+> 1ère ligue de football inter-entreprises au Maroc (football à 6), organisée par Ardentia. Résultats, classements, statistiques et fiches des joueurs et des équipes, mis à jour après chaque match.
+
+Site : https://www.ardentia-foot.com — en français. Les pages publiques sont lisibles sans compte ; l'espace /admin est réservé à l'organisation. Aucune donnée personnelle (date de naissance, téléphone, e-mail, pièces) n'est publiée.
+
+## Pages principales
+
+- [Accueil](https://www.ardentia-foot.com/): actualité de la saison, derniers résultats, classement de la pré-saison
+- [Matchs](https://www.ardentia-foot.com/matchs): calendrier et résultats, fiche de chaque match (buteurs, cartons, compositions)
+- [Classement](https://www.ardentia-foot.com/classement): classement de la phase en cours (MASTER / CHALLENGER)
+- [Équipes](https://www.ardentia-foot.com/equipes): les entreprises engagées et leurs effectifs
+- [Joueurs](https://www.ardentia-foot.com/joueurs): cartes des joueurs, classement XP, Top 25 IPG
+- [Statistiques](https://www.ardentia-foot.com/statistiques): buteurs, passeurs, gardiens, tirs
+- [Trophées](https://www.ardentia-foot.com/trophees): récompenses de la saison
+- [Règlement](https://www.ardentia-foot.com/reglement): règlement officiel de la compétition
+- [Glossaire](https://www.ardentia-foot.com/glossaire): définitions et formules (XP, note de match, IPG, badges)
+
+## Informations
+
+- [Confidentialité](https://www.ardentia-foot.com/confidentialite): données publiées et protection des données (loi 09-08)

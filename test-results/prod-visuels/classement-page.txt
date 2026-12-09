@@ -1,0 +1,21 @@
+1 Cobco 3 +16 9
+2 BMCI 3 +7 9
+3 CAC 4 +7 8
+4 Marjane Market 3 +4 7
+5 Atelier Vert Rabat 4 +1 7
+6 Attijariwafa bank 3 +6 6
+7 Crédit Agricole Du Maroc 4 +5 6
+8 Michoc 3 +4 6
+9 Distra 3 +2 6
+10 Taqeef (Midea) 4 +4 5
+11 Pare-Brise Express 4 +2 5
+12 Arrow ECS 4 0 5
+13 Mega Post Tension 4 0 4
+14 G3C 4 -1 4
+15 Wafasalaf 3 -3 4
+16 Pharmaprom 3 -5 3
+17 Atelier Vert Casa 4 -9 3
+18 L'Heure Joyeuse 4 -11 3
+19 CTR 4 -5 2
+20 ALD Automotive 3 -6 1
+21 JTI 3 -18 0

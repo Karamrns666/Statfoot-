@@ -40,6 +40,7 @@ const hide = (page, hidden) => page.evaluate((h) => {
 
 test.beforeAll(async ({}, info) => {
   if (info.project.name !== 'chromium-mobile' || !fs.existsSync('dist-e2e/index.html')) return
+  fs.mkdirSync('test-results', { recursive: true })
   const log = fs.openSync('test-results/banc-serveur.txt', 'w')
   srv = spawn('node', ['e2e/mock/server.mjs', '--dist', 'dist-e2e', '--api', 'api', '--site', String(SITE), '--supa', String(SUPA)], { cwd: process.cwd().replace(/\/e2e$/, ''), stdio: ['ignore', 'pipe', log] })
   await new Promise((ok, ko) => { srv.stdout.on('data', (d) => { fs.writeSync(log, String(d)); if (/banc prêt/.test(String(d))) ok() }); srv.on('exit', (c) => ko(new Error(`banc arrêté (${c})`))); setTimeout(ok, 15000) })

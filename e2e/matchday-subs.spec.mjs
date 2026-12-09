@@ -39,7 +39,8 @@ test('match complet avec allers-retours de remplacements', async ({ page }) => {
   // attendre la sortie de la page de connexion (sinon la redirection vers /admin interrompt la navigation suivante)
   await page.waitForURL((u) => /\/admin/.test(u.pathname) && !/login/.test(u.pathname))
   await page.waitForLoadState('load')
-  await page.goto(`/admin/match-center/${ids.id}`)
+  // WebKit : une redirection interne vers /admin peut encore arriver juste après → on réessaie la navigation
+  for (let i = 0; i < 3; i++) { try { await page.goto(`/admin/match-center/${ids.id}`); break } catch (e) { if (i === 2 || !/interrupted/.test(e.message)) throw e; await page.waitForTimeout(1000) } }
   await page.getByRole('button', { name: "Coup d'envoi" }).click()
   const dlg = page.getByRole('dialog')
   const homePanel = page.locator('.glass').filter({ has: page.getByRole('button', { name: 'Entrer en jeu' }) }).first()

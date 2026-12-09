@@ -8,7 +8,7 @@ import { test, expect } from '@playwright/test'
 import { spawn } from 'node:child_process'
 import fs from 'node:fs'
 
-const SITE = 4190, SUPA = 54321
+const SITE = 4280, SUPA = 54321
 const BASE = `http://mbl.localhost:${SITE}`, CTRL = `http://localhost:${SITE}`
 let srv, MATCH
 test.describe.configure({ mode: 'serial' })

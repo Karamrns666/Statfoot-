@@ -82,6 +82,12 @@ test('calendriers aller simple puis récompenses du mois', async ({ page }, info
     const set = (n, v) => localStorage.setItem(K + n, JSON.stringify(v))
     const now = new Date().toISOString()
     const players = get('Player'), events = get('MatchEvent')
+    // effectifs de démonstration : 3 joueurs par équipe s'il n'y en a pas
+    for (const c of get('Competition').filter((x) => x.id === 'e2e_master' || x.id === 'e2e_challenger')) for (const t of c.team_ids) {
+      if (players.some((p) => p.team_id === t)) continue
+      for (const [k, fn] of [['1', 'Yassine'], ['2', 'Karim'], ['3', 'Omar']]) players.push({ id: `e2e_p_${t}_${k}`, first_name: fn, last_name: `Test ${k}`, number: Number(k) + 6, position: k === '1' ? 'FW' : 'MF', team_id: t, season_ids: ['season_2026'], status: 'active', created_date: now, updated_date: now })
+    }
+    set('Player', players)
     const scorer = (team, k) => players.filter((p) => p.team_id === team)[k % 3]?.id
     const ms = get('Match').map((m) => {
       if ((m.competition_id !== 'e2e_master' && m.competition_id !== 'e2e_challenger') || m.round > 2) return m

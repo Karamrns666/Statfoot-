@@ -31,15 +31,17 @@ export default function Awards() {
   const eff = useEffectiveSeason()
   const seasonId = scopeSeasonId ?? eff?.id ?? null
   const sections = useSections(seasonId)
-  const [key, setKey] = useSectionState()
-  const sec = sections[key]
   const tabParam = new URLSearchParams(typeof location === 'undefined' ? '' : location.search).get('onglet')
+  // championnats commencés : MASTER par défaut ; lien « Récompenses du mois » : jamais sur la pré-saison
+  const [key0, setKey] = useSectionState(sections.master.available ? 'master' : 'preseason')
+  const key = tabParam === 'mois' && (key0 === 'preseason' || key0 === 'tournament') && sections.master.available ? 'master' : key0
+  const sec = sections[key]
   // récompenses du mois : séparées MASTER / CHALLENGER (la pré-saison n'en a pas)
   const monthlyOn = sec.key === 'master' || sec.key === 'challenger'
   return (
     <div>
       <PageHeader title="Les Trophées" subtitle="Classements mis à jour automatiquement après chaque match" />
-      <SectionPicker sections={sections} value={key} onChange={setKey} />
+      <SectionPicker sections={sections} value={key} onChange={(k) => { if (tabParam) history.replaceState(history.state, '', location.pathname); setKey(k) }} />
       {!sec.available ? <SectionPending section={sec} seasonId={seasonId} /> : (
         <Tabs defaultValue={tabParam === 'mois' && monthlyOn ? 'monthly' : 'race'}>
           <TabsList><TabsTrigger value="race">Course aux trophées</TabsTrigger>{monthlyOn && <TabsTrigger value="monthly">Récompenses du mois</TabsTrigger>}<TabsTrigger value="rewards">Meilleure performance</TabsTrigger><TabsTrigger value="stats">Statistiques</TabsTrigger><TabsTrigger value="palmares">Palmarès</TabsTrigger></TabsList>

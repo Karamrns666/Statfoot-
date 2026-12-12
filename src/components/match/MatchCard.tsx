@@ -25,7 +25,7 @@ export function MatchCard({ match, compact = false }: { match: Match; compact?: 
       <div className="mb-3 flex items-center justify-between gap-2 text-xs">
         <div className="flex items-center gap-2 min-w-0">
           <CompetitionBadge competition={comp} />
-          <span className="truncate text-muted-foreground">{match.number ? <b className="text-foreground/80">{match.number} · </b> : null}{match.stage && match.stage !== 'league_phase' && match.stage !== 'cup' ? STAGE_LABELS[match.stage] : `J${match.round}`}</span>
+          <span className="truncate text-muted-foreground">{match.number ? <b className="text-foreground/80">{match.number} · </b> : null}{match.stage && match.stage !== 'league_phase' && match.stage !== 'league' && match.stage !== 'cup' ? STAGE_LABELS[match.stage] : `J${match.round}`}</span>
         </div>
         {live ? <LiveBadge match={match} /> : <span className={cn('text-muted-foreground', match.status === 'postponed' && 'text-amber-300 font-semibold')}>{done ? STATUS_LABEL.finished : match.status === 'scheduled' ? fmtRelativeDay(match.date) : STATUS_LABEL[match.status]}</span>}
       </div>

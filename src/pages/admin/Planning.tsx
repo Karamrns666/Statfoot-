@@ -40,7 +40,14 @@ export default function Planning() {
   const [edit, setEdit] = useState<Match | null>(null)
   const ofDay = ms.filter((m) => m.date && wallDay(m.date) === day)
   const slots = [...new Set([...DEFAULT_SLOTS, ...extra, ...ofDay.map((m) => wallTime(m.date))])].sort()
-  const tbd = ms.filter((m) => !m.date || !m.pitch).sort((a, b) => (a.number ?? '').localeCompare(b.number ?? '', 'fr', { numeric: true }))
+  const tbdAll = ms.filter((m) => !m.date || !m.pitch).sort((a, b) => (a.planned_date ?? '').localeCompare(b.planned_date ?? '') || (a.number ?? '').localeCompare(b.number ?? '', 'fr', { numeric: true }))
+  // championnats : beaucoup de matchs à placer → filtre par journée (compétition + J), par défaut la semaine affichée
+  const tbdKey = (m: Match) => `${m.competition_id}|${m.round ?? 0}`
+  const tbdGroups = [...new Map(tbdAll.map((m) => [tbdKey(m), m])).values()]
+  const weekOf = (d: string) => { const x = new Date(`${d}T12:00:00Z`); x.setUTCDate(x.getUTCDate() - ((x.getUTCDay() + 6) % 7)); return x.toISOString().slice(0, 10) }
+  const [tbdSel, setTbdSel] = useState('')
+  const inWeek = tbdAll.filter((m) => m.planned_date && weekOf(m.planned_date) === weekOf(day))
+  const tbd = tbdSel === 'tout' ? tbdAll : tbdSel ? tbdAll.filter((m) => tbdKey(m) === tbdSel) : inWeek.length ? inWeek : tbdAll
   const at = (slot: string, pitch: string) => ofDay.find((m) => wallTime(m.date) === slot && m.pitch === pitch)
   const noPitch = ofDay.filter((m) => !m.pitch)
   const movable = (m: Match) => m.status === 'scheduled' || m.status === 'postponed'
@@ -105,8 +112,15 @@ export default function Planning() {
           </CardContent></Card>
 
           <Card {...dropZone('tbd', null, null)} className={cn(over === 'tbd' && 'border-neon')}><CardContent className="space-y-2 pt-4">
-            <h2 className="font-display text-lg font-black uppercase">{TBD} <span className="text-muted-foreground">({tbd.length})</span></h2>
-            <p className="text-xs text-muted-foreground">Glissez ces matchs dans la grille. Un match non publié peut revenir ici. <Link to="/admin/pre-saison" className="text-neon">Publier une journée</Link> quand tous ses matchs sont placés.</p>
+            <h2 className="font-display text-lg font-black uppercase">{TBD} <span className="text-muted-foreground">({tbd.length}{tbd.length !== tbdAll.length ? ` / ${tbdAll.length}` : ''})</span></h2>
+            {tbdGroups.length > 1 && (
+              <select aria-label="Journée à placer" value={tbdSel} onChange={(e) => setTbdSel(e.target.value)} className={sel}>
+                <option value="">{inWeek.length ? 'Semaine affichée' : 'Tous'}</option>
+                <option value="tout">Tous les matchs à placer</option>
+                {tbdGroups.map((m) => <option key={tbdKey(m)} value={tbdKey(m)}>{L.competition.get(m.competition_id)?.name} · J{m.round}{m.planned_date ? ` · sem. du ${fmtDay(`${m.planned_date}T12:00:00Z`)}` : ''}</option>)}
+              </select>
+            )}
+            <p className="text-xs text-muted-foreground">Glissez ces matchs dans la grille. Un match non publié peut revenir ici. Publier une journée quand tous ses matchs sont placés : <Link to="/admin/pre-saison" className="text-neon">pré-saison</Link> · <Link to="/admin/tirage" className="text-neon">championnats</Link>.</p>
             {tbd.length ? tbd.map(card) : <p className="py-4 text-center text-sm text-muted-foreground">Tous les matchs ont un horaire.</p>}
           </CardContent></Card>
         </div>
@@ -126,7 +140,7 @@ function PlanCard({ m, name, dragging, movable, onStart, onEnd, onOpen }: { m: M
       onClick={onOpen} aria-label={`${m.number ?? ''} ${name(m.home_team_id)} contre ${name(m.away_team_id)} — modifier l’horaire`}
       className={cn('w-full cursor-grab rounded-xl border bg-night-900/80 p-2 text-left text-sm shadow-sm transition hover:border-neon/60 active:cursor-grabbing', m.published === false ? 'border-dashed border-amber-300/50' : 'border-white/15', dragging && 'opacity-40', !movable && 'cursor-not-allowed opacity-70')}
     >
-      <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground"><b className="num text-foreground">{m.number ?? '—'}</b>{comp?.name} · {m.round && m.round > 4 && comp?.format === 'swiss' ? 'Rattrapage' : `J${m.round}`}{m.published === false && <Badge variant="warning" className="ml-auto px-1.5 py-0 text-[10px]">Non publié</Badge>}</div>
+      <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground"><b className="num text-foreground">{m.number ?? '—'}</b>{comp?.name} · {m.round && m.round > 4 && comp?.format === 'swiss' ? 'Rattrapage' : `J${m.round}`}{!m.date && m.planned_date ? ` · sem. ${fmtDay(`${m.planned_date}T12:00:00Z`)}` : ''}{m.published === false && <Badge variant="warning" className="ml-auto px-1.5 py-0 text-[10px]">Non publié</Badge>}</div>
       <div className="mt-1 flex min-w-0 items-center gap-1.5 font-semibold"><TeamLogo team={L.team.get(m.home_team_id)} size="xs" /><span className="truncate">{name(m.home_team_id)}</span></div>
       <div className="flex min-w-0 items-center gap-1.5 font-semibold"><TeamLogo team={L.team.get(m.away_team_id)} size="xs" /><span className="truncate">{name(m.away_team_id)}</span></div>
     </button>

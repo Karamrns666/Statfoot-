@@ -5,6 +5,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { isPreseasonComp } from '@/hooks/usePreseason'
+import { ChampionshipCalendar } from '@/components/admin/ChampionshipCalendar'
+import { teamSeasonId } from '@/lib/clubs'
 import { phaseName } from '@/lib/competitionNames'
 import { Check, Lock, Maximize2, RotateCcw, Search, Send, Shuffle, Sparkles, Split, X } from 'lucide-react'
 import { base44 } from '@/api/base44Client'
@@ -28,7 +30,6 @@ import { fmtDateTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { Competition, Draw } from '@/types/entities'
 
-const PER_TEAM = [3, 4, 5, 6]
 
 export default function DrawSwiss() {
   const { db } = useData()
@@ -49,14 +50,28 @@ export default function DrawSwiss() {
               </button>
             ))}
           </div>
+          <ChampionshipCalendar seasonId={seasonId} />
           {comp && (isPreseasonComp(comp)
             ? <Card><CardContent className="flex flex-wrap items-center gap-3 pt-5 text-sm"><Sparkles className="size-5 text-neon" /><span className="flex-1">« {comp.name} » se joue en système suisse : tirage de la J1, journées appariées par points, rattrapage, clôture et répartition se font sur la page Pré-saison.</span><Button asChild><Link to="/admin/pre-saison">Ouvrir la pré-saison</Link></Button></CardContent></Card>
-            : <DrawPanel key={comp.id} comp={comp} />)}
+            : comp.phase === 'gold' || comp.phase === 'silver' ? <OtherFormat key={comp.id} comp={comp} /> : <DrawPanel key={comp.id} comp={comp} />)}
           {selection && !isPreseasonComp(selection) && <DivisionsPanel selection={selection} />}
           <DrawHistory />
         </div>
       )}
     </AdminPage>
+  )
+}
+
+/** Championnat (MASTER / CHALLENGER) : le calendrier aller simple se crée dans la carte ci-dessus ; tirage libre en option */
+function OtherFormat({ comp }: { comp: Competition }) {
+  const { db } = useData()
+  const [open, setOpen] = useState(false)
+  if (db.Match.some((m) => m.competition_id === comp.id) && !db.Draw.some((d) => d.competition_id === comp.id)) return null
+  return open ? <DrawPanel comp={comp} /> : (
+    <Card><CardContent className="flex flex-wrap items-center gap-3 pt-5 text-sm">
+      <span className="flex-1">« {comp.name} » : le calendrier en aller simple se crée avec la carte « Calendriers des championnats ». Autre format (nombre de matchs réduit, tirage avec cérémonie) :</span>
+      <Button variant="outline" onClick={() => setOpen(true)}>Autre format (tirage)</Button>
+    </CardContent></Card>
   )
 }
 
@@ -83,7 +98,9 @@ function DrawPanel({ comp }: { comp: Competition }) {
   const [pitches, setPitches] = useState(comp.default_pitch ? comp.default_pitch : 'Terrain 1, Terrain 2')
   const [ceremony, setCeremony] = useState(false)
   const max = maxRoundsFor(teams.length)
-  const all = useMemo(() => db.Team.filter((t) => t.status !== 'inactive').sort((a, b) => a.name.localeCompare(b.name)), [db.Team])
+  // équipes de LA saison de la compétition seulement : chaque saison a ses propres fiches d'équipes (reliées au même
+  // club), d'où des noms en double si on mélange les saisons
+  const all = useMemo(() => [...new Map(db.Team.filter((t) => t.status !== 'inactive' && teamSeasonId(t, db.Competition) === comp.season_id).map((t) => [t.id, t])).values()].sort((a, b) => a.name.localeCompare(b.name)), [db.Team, db.Competition, comp.season_id])
   const shown = all.filter((t) => !q || t.name.toLowerCase().includes(q.toLowerCase()))
   const toggle = (id: string) => setTeams((x) => (x.includes(id) ? x.filter((y) => y !== id) : [...x, id]))
 
@@ -92,7 +109,7 @@ function DrawPanel({ comp }: { comp: Competition }) {
     if (perTeam > max) { toast.error(`Avec ${teams.length} équipes, ${max} matchs par équipe au maximum`); return }
     if (existing.length) { toast.error('Des matchs existent déjà pour cette compétition : supprimez-les dans Admin → Matchs avant un nouveau tirage'); return }
     const seed = Math.floor(Math.random() * 1e9)
-    const fixtures = selectionFixtures(teams, perTeam, seededRng(seed), lastSeasonRound + 1).map((f) => ({ ...f, revealed: false }))
+    const fixtures = selectionFixtures(teams, perTeam, seededRng(seed), comp.phase === 'gold' || comp.phase === 'silver' ? 1 : lastSeasonRound + 1).map((f) => ({ ...f, revealed: false }))
     await base44.entities.Competition.update(comp.id, { team_ids: teams, rounds: [...new Set(fixtures.map((f) => f.round))] })
     await base44.entities.Draw.create({ season_id: comp.season_id, competition_id: comp.id, type: 'selection', pots: [{ pot: 1, team_ids: teams }], matches_per_team: perTeam, fixtures, revealed_count: 0, status: 'revealing', performed_by: user?.email, seed })
     toast.success(`${fixtures.length} affiches tirées au sort — lancez la cérémonie ou publiez directement`)
@@ -109,7 +126,7 @@ function DrawPanel({ comp }: { comp: Competition }) {
       const day = addDays(start, rounds.indexOf(f.round) * 7)
       const minutes = hh * 60 + mm + slot * slotMin
       const date = new Date(`${day}T${String(Math.floor(minutes / 60) % 24).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}:00`).toISOString()
-      return { season_id: comp.season_id, competition_id: comp.id, round: f.round, stage: comp.phase === 'league_phase' ? 'league_phase' as const : 'cup' as const, date, pitch: pitchList[idx % Math.max(1, pitchList.length)] ?? comp.default_pitch, home_team_id: f.home_team_id, away_team_id: f.away_team_id, status: 'scheduled' as const, published: true, half_duration_min: comp.half_duration_min ?? 15 }
+      return { season_id: comp.season_id, competition_id: comp.id, round: f.round, stage: comp.phase === 'league_phase' ? 'league_phase' as const : comp.phase === 'gold' || comp.phase === 'silver' ? 'league' as const : 'cup' as const, date, pitch: pitchList[idx % Math.max(1, pitchList.length)] ?? comp.default_pitch, home_team_id: f.home_team_id, away_team_id: f.away_team_id, status: 'scheduled' as const, published: true, half_duration_min: comp.half_duration_min ?? 15 }
     }))
     await base44.entities.Draw.update(d.id, { status: 'published', revealed_count: fx.length, fixtures: fx.map((f) => ({ ...f, revealed: true })) })
     await base44.entities.Competition.update(comp.id, { status: 'active' })
@@ -151,7 +168,7 @@ function DrawPanel({ comp }: { comp: Competition }) {
               <div>
                 <Label>Matchs par équipe</Label>
                 <div className="mt-1.5 flex gap-2">
-                  {PER_TEAM.map((n) => <Button key={n} type="button" variant={perTeam === n ? 'default' : 'outline'} disabled={n > max} onClick={() => setPerTeam(n)} className="w-14 font-display text-lg">{n}</Button>)}
+                  {Array.from({ length: Math.max(0, max - 2) }, (_, i) => i + 3).map((n) => <Button key={n} type="button" variant={perTeam === n ? 'default' : 'outline'} onClick={() => setPerTeam(n)} className="w-12 font-display text-lg">{n}</Button>)}
                 </div>
                 <p className="mt-1.5 text-xs text-muted-foreground">{teams.length % 2 ? `Nombre impair d’équipes : une équipe est exemptée à chaque journée (elle joue ${perTeam - 1} ou ${perTeam} matchs).` : `${(teams.length / 2) * perTeam} matchs au total, ${teams.length / 2} par journée, ${perTeam} journées.`} Jamais deux fois la même affiche, domicile/extérieur équilibré.</p>
               </div>

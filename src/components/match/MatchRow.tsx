@@ -18,7 +18,7 @@ export function MatchRow({ match, favorites, onToggleFavorite }: { match: Match;
   const comp = L.competition.get(match.competition_id)
   const live = match.status === 'live', done = match.status === 'finished'
   const hs = match.home_score ?? 0, as = match.away_score ?? 0
-  const stage = match.stage && match.stage !== 'league_phase' && match.stage !== 'cup' ? STAGE_LABELS[match.stage] : comp?.name
+  const stage = match.stage && match.stage !== 'league_phase' && match.stage !== 'league' && match.stage !== 'cup' ? STAGE_LABELS[match.stage] : comp?.name
   return (
     <div className={cn('glass group relative flex items-stretch overflow-hidden rounded-2xl transition hover:border-neon/40 focus-within:border-neon/60', live && 'border-red-500/50')}>
       <Link to={`/matchs/${match.id}`} className="absolute inset-0 z-0 rounded-2xl" aria-label={`${home?.name ?? '?'} contre ${away?.name ?? '?'} — voir le match`} />

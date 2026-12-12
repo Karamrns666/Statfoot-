@@ -6,6 +6,7 @@ import type { Match, Position, TeamOfWeek } from '@/types/entities'
 import { REGLEMENT } from './reglement'
 import { allPlayerLogs, type PlayerMatchLine } from './badges'
 import { isPlayed } from './standings'
+import { roundTier } from './rounds'
 import { computePlayerXP, type PlayerXP, type XPData } from './xp'
 
 // ---------------------------------------------------------------------------
@@ -35,11 +36,19 @@ export function formationXY(f: Formation) {
 export type Period = { type: 'round'; round: number } | { type: 'month'; month: string } | { type: 'season' }
 export const inPeriod = (m: Match, p: Period) => p.type === 'season' || (p.type === 'round' ? (m.round ?? 0) === p.round : (m.date ?? '').startsWith(p.month))
 
-export function periodMatches(data: Pick<XPData, 'matches'>, seasonId: string, p: Period, competitionId?: string | null) {
-  return data.matches.filter((m) => m.season_id === seasonId && isPlayed(m) && inPeriod(m, p) && (!competitionId || m.competition_id === competitionId))
+/** Phase en cours de la saison (pré-saison 0, championnats 1, phase finale 2) : les journées sans compétition précisée
+ *  sont celles de cette phase (MASTER J3 et CHALLENGER J3 ensemble, jamais mêlées à la J3 de la pré-saison) */
+export function currentTier(data: Pick<XPData, 'matches'>, seasonId: string) {
+  return Math.max(0, ...data.matches.filter((m) => m.season_id === seasonId && isPlayed(m)).map(roundTier))
 }
-export const seasonRounds = (data: Pick<XPData, 'matches'>, seasonId: string, competitionId?: string | null) =>
-  [...new Set(data.matches.filter((m) => m.season_id === seasonId && isPlayed(m) && (!competitionId || m.competition_id === competitionId)).map((m) => m.round ?? 0))].sort((a, b) => a - b)
+export function periodMatches(data: Pick<XPData, 'matches'>, seasonId: string, p: Period, competitionId?: string | null) {
+  const tier = p.type === 'round' && !competitionId ? currentTier(data, seasonId) : null
+  return data.matches.filter((m) => m.season_id === seasonId && isPlayed(m) && inPeriod(m, p) && (!competitionId || m.competition_id === competitionId) && (tier == null || roundTier(m) === tier))
+}
+export const seasonRounds = (data: Pick<XPData, 'matches'>, seasonId: string, competitionId?: string | null) => {
+  const tier = competitionId ? null : currentTier(data, seasonId)
+  return [...new Set(data.matches.filter((m) => m.season_id === seasonId && isPlayed(m) && (!competitionId || m.competition_id === competitionId) && (tier == null || roundTier(m) === tier)).map((m) => m.round ?? 0))].sort((a, b) => a - b)
+}
 export const seasonMonths = (data: Pick<XPData, 'matches'>, seasonId: string, competitionId?: string | null) =>
   [...new Set(data.matches.filter((m) => m.season_id === seasonId && isPlayed(m) && (!competitionId || m.competition_id === competitionId)).map((m) => (m.date ?? '').slice(0, 7)).filter(Boolean))].sort()
 

@@ -1,6 +1,6 @@
 import { wallDay } from '@/lib/matchTime'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { CalendarX, Star } from 'lucide-react'
 import { format, startOfWeek, addDays as addDaysFns, isSameDay } from 'date-fns'
 import { fr } from 'date-fns/locale'
@@ -16,6 +16,9 @@ import { AddToCalendar } from '@/components/match/AddToCalendar'
 import { NextMatchBanner } from '@/components/match/NextMatchBanner'
 import { STAGE_LABELS } from '@/lib/schedule'
 import { isKnockout } from '@/lib/standings'
+import { parseRoundId, roundId, roundTier } from '@/lib/rounds'
+import { restingTeam } from '@/lib/championship'
+import { TeamLogo } from '@/components/league/Identity'
 import { cn } from '@/lib/utils'
 import type { Match } from '@/types/entities'
 
@@ -46,24 +49,34 @@ export default function Matches() {
   const { fav, toggle } = useFavorites()
 
   const base = useMemo(() => db.Match.filter((m) => m.published !== false && (!sid || m.season_id === sid)).sort((a, b) => (a.date ?? '').localeCompare(b.date ?? '')), [db.Match, sid])
+  const comp = sp.get('competition') ?? ''
+  // journées repérées par phase + numéro : la pré-saison et les championnats ont chacun leur J1
   const rounds = useMemo(() => {
-    const g = new Map<number, Match[]>()
-    for (const m of base) { const r = m.round ?? 0; if (!g.has(r)) g.set(r, []); g.get(r)!.push(m) }
-    return [...g.entries()].sort((a, b) => a[0] - b[0]).map(([round, ms]) => ({ round, date: ms[0]?.date, live: ms.some((m) => m.status === 'live'), done: ms.every((m) => m.status === 'finished' || m.status === 'cancelled'), label: ms.find((m) => m.stage && isKnockout(m))?.stage }))
-  }, [base])
+    const g = new Map<string, Match[]>()
+    for (const m of base) { if (comp && m.competition_id !== comp) continue; const r = roundId(m); if (!g.has(r)) g.set(r, []); g.get(r)!.push(m) }
+    const tiers = new Set([...g.keys()].map((k) => parseRoundId(k).tier))
+    return [...g.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([id, ms]) => {
+      const { tier, round } = parseRoundId(id)
+      return { id, round, tier, prefix: tiers.size > 1 && tier === 0 ? 'PS ' : '', date: ms.map((m) => m.date ?? m.planned_date).filter(Boolean).sort()[0], live: ms.some((m) => m.status === 'live'), done: ms.every((m) => m.status === 'finished' || m.status === 'cancelled'), label: ms.find((m) => m.stage && isKnockout(m))?.stage }
+    })
+  }, [base, comp])
   // journée par défaut : celle du direct, sinon la prochaine à jouer, sinon la dernière
-  const defaultRound = (rounds.find((r) => r.live) ?? rounds.find((r) => !r.done) ?? rounds.at(-1))?.round
+  const defaultRound = (rounds.find((r) => r.live) ?? rounds.find((r) => !r.done) ?? rounds.at(-1))?.id
   const roundParam = sp.get('journee')
-  const round = roundParam === 'toutes' ? null : roundParam ? Number(roundParam) : defaultRound ?? null
+  // ancien lien « ?journee=3 » : journée 3 de la phase la plus récente
+  const legacy = roundParam && /^\d+$/.test(roundParam) ? [...rounds].reverse().find((r) => r.round === Number(roundParam))?.id : undefined
+  const round = roundParam === 'toutes' ? null : legacy ?? (roundParam && rounds.some((r) => r.id === roundParam) ? roundParam : defaultRound ?? null)
   const tab = (sp.get('statut') ?? 'tous') as Tab
   const team = sp.get('equipe') ?? ''
   const day = sp.get('jour') ?? ''
-  const comp = sp.get('competition') ?? ''
   const pitch = sp.get('terrain') ?? ''
   const seasonComps = db.Competition.filter((c) => c.season_id === sid).sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
   const pitches = [...new Set(base.map((m) => m.pitch).filter(Boolean) as string[])].sort()
 
-  const inRound = base.filter((m) => round == null || (m.round ?? 0) === round)
+  const inRound = base.filter((m) => round == null || roundId(m) === round)
+  const multiTier = new Set(base.map(roundTier)).size > 1
+  // championnat à nombre impair d'équipes (MASTER) : l'équipe au repos de la journée
+  const resting = round == null || parseRoundId(round).tier !== 1 ? [] : seasonComps.filter((c) => (c.phase === 'gold' || c.phase === 'silver') && (!comp || c.id === comp)).map((c) => ({ comp: c, team: restingTeam(c, base, parseRoundId(round).round) })).filter((x) => x.team)
   const liveCount = base.filter((m) => m.status === 'live').length
   const filtered = inRound.filter((m) =>
     (tab === 'tous' || (tab === 'direct' && m.status === 'live') || (tab === 'a-venir' && (m.status === 'scheduled' || m.status === 'postponed')) || (tab === 'termines' && m.status === 'finished') || (tab === 'favoris' && (fav.has(m.home_team_id) || fav.has(m.away_team_id)))) &&
@@ -80,7 +93,7 @@ export default function Matches() {
   const groups = useMemo(() => {
     const g = new Map<string, Match[]>()
     for (const m of filtered) {
-      const r = m.stage && isKnockout(m) ? STAGE_LABELS[m.stage] : `Journée ${m.round}`
+      const r = m.stage && isKnockout(m) ? STAGE_LABELS[m.stage] : `${multiTier && roundTier(m) === 0 ? 'Pré-saison · ' : ''}Journée ${m.round}`
       const k = `${m.date ? cap(format(new Date(m.date), 'EEE d MMM', { locale: fr })) : 'Date à fixer'} · ${r}`
       if (!g.has(k)) g.set(k, []); g.get(k)!.push(m)
     }
@@ -109,9 +122,9 @@ export default function Matches() {
           <div className="font-display text-lg font-black leading-none">Toutes</div><div className="mt-0.5 text-[11px] opacity-80">{base.length} matchs</div>
         </button>
         {rounds.map((r) => (
-          <button key={r.round} role="tab" aria-selected={round === r.round} aria-current={round === r.round} onClick={() => set('journee', String(r.round))} className={cn('relative shrink-0 cursor-pointer rounded-xl border px-4 py-2 text-left transition', round === r.round ? 'border-neon bg-neon text-night-950' : 'border-white/10 bg-white/[.03] text-muted-foreground hover:text-white')}>
+          <button key={r.id} role="tab" aria-selected={round === r.id} aria-current={round === r.id} onClick={() => set('journee', r.id)} className={cn('relative shrink-0 cursor-pointer rounded-xl border px-4 py-2 text-left transition', round === r.id ? 'border-neon bg-neon text-night-950' : 'border-white/10 bg-white/[.03] text-muted-foreground hover:text-white')}>
             {r.live && <span className="absolute right-1.5 top-1.5 size-2 rounded-full bg-red-500 animate-pulse-live" />}
-            <div className="font-display text-lg font-black leading-none">{r.label ? STAGE_LABELS[r.label] : `J${r.round}`}</div>
+            <div className="font-display text-lg font-black leading-none">{r.label ? STAGE_LABELS[r.label] : `${r.prefix}J${r.round}`}</div>
             <div className="mt-0.5 whitespace-nowrap text-[11px] opacity-80">{r.date ? format(new Date(r.date), 'd MMM', { locale: fr }) : '—'}</div>
           </button>
         ))}
@@ -142,6 +155,15 @@ export default function Matches() {
         {pitches.length > 1 && <FilterSelect label="Terrain" value={pitch} onChange={(v) => set('terrain', v)} allLabel="Terrain : tous" options={pitches.map((x) => ({ value: x, label: x }))} className="rounded-full sm:w-40" />}
       </div>
 
+      {resting.length > 0 && (
+        <div className="mb-4 flex flex-wrap gap-2" aria-label="Équipe au repos">
+          {resting.map(({ comp: c, team: t }) => (
+            <Link key={c.id} to={`/equipes/${t}`} className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[.04] px-3 py-1.5 text-sm">
+              <TeamLogo team={L.team.get(t!)} size="xs" /><span className="text-muted-foreground">Au repos{seasonComps.filter((x) => x.phase === 'gold' || x.phase === 'silver').length > 1 ? ` (${c.name})` : ''} :</span><b>{L.team.get(t!)?.name}</b>
+            </Link>
+          ))}
+        </div>
+      )}
       {nextMatch && <NextMatchBanner match={nextMatch} />}
       {upcomingFiltered.length > 0 && (
         <div className="mb-4 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">

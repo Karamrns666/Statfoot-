@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button'
 import { TeamOfWeekPitch, fmtRating, ratingColor } from '@/components/teamweek/TeamOfWeekPitch'
 import { TeamOfWeekShare } from '@/components/teamweek/TeamOfWeekShare'
 import { RewardsList } from '@/components/teamweek/RewardsList'
-import { seasonRounds } from '@/lib/rewards'
+import { periodMatches, seasonRounds } from '@/lib/rewards'
 import { fmtDate, playerName } from '@/lib/format'
 
 export default function TeamOfWeekPage() {
@@ -27,7 +27,7 @@ export default function TeamOfWeekPage() {
   const round = rounds.at(-1)
   const result = useTeamOfWeek(sid, round, comp || null)
   const [share, setShare] = useState(false)
-  const roundDate = db.Match.find((m) => m.season_id === sid && m.round === round)?.date
+  const roundDate = sid && round ? periodMatches(league, sid, { type: 'round', round }, comp || null)[0]?.date : undefined
 
   if (!sid || !rounds.length || !result) {
     return <div><PageHeader title="Équipe type" subtitle={season?.name} /><SeasonNotStarted what="Les équipes types" /></div>

@@ -2,6 +2,7 @@
 //  XP — barème MBL. Fonctions PURES, recalcul intégral depuis les événements de match.
 //  Source unique pour : fiche joueur, Trophées, accueil (podium, top gardiens), admin, Match Center (XP en direct).
 // ============================================================================
+import { roundId } from './rounds'
 import { phaseName } from './competitionNames'
 import type {
   Competition, Lineup, Match, MatchEvent, MonthlyAward, Player, Season, Settings, Suspension, Team, XPKey, XPRule,
@@ -91,7 +92,8 @@ export interface XPScope {
   excludeFromRoundKey?: string | null
 }
 
-export const roundKey = (m: Pick<Match, 'season_id' | 'round'>) => `${m.season_id}#${String(m.round ?? 0).padStart(3, '0')}`
+/** « saison#phase-journée » : chronologique même quand les championnats renumérotent leurs journées à partir de J1 */
+export const roundKey = (m: Pick<Match, 'season_id' | 'round' | 'stage'>) => `${m.season_id}#${roundId(m)}`
 
 export function matchInScope(m: Match, comps: Map<string, Competition>, s: XPScope) {
   if (s.seasonId && m.season_id !== s.seasonId) return false

@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { toast } from '@/components/ui/toast'
 import { TeamOfWeekPitch, fmtRating } from '@/components/teamweek/TeamOfWeekPitch'
-import { SIX_A_SIDE, formationXY, periodMatches, seasonRounds } from '@/lib/rewards'
+import { SIX_A_SIDE, currentTier, formationXY, periodMatches, seasonRounds } from '@/lib/rewards'
 import { playerName } from '@/lib/format'
 import type { Position } from '@/types/entities'
 
@@ -28,7 +28,8 @@ export default function TeamOfWeekAdmin() {
   const [round, setRound] = useState<number | undefined>()
   const r = round && rounds.includes(round) ? round : rounds.at(-1)
   const current = useTeamOfWeek(seasonId, r, comp || null)
-  const saved = db.TeamOfWeek.find((t) => t.season_id === seasonId && t.round === r && (t.competition_id ?? '') === comp)
+  const tier = comp ? null : currentTier(league, seasonId)
+  const saved = db.TeamOfWeek.find((t) => t.season_id === seasonId && t.round === r && (t.competition_id ?? '') === comp && (tier == null || (t.tier ?? 0) === tier))
   const [slots, setSlots] = useState<{ position: Position; player_id: string }[]>([])
   useEffect(() => {
     if (!current) return
@@ -67,7 +68,7 @@ export default function TeamOfWeekAdmin() {
     const clean = positions.map((position, i) => ({ position, player_id: slots[i]?.player_id ?? '' }))
     if (clean.some((s) => !s.player_id)) { toast.error('Choisissez les 6 joueurs : 1 gardien et 5 joueurs de champ.'); return }
     if (new Set(clean.map((s) => s.player_id)).size !== clean.length) { toast.error('Un joueur ne peut apparaître qu’une fois.'); return }
-    const row = { season_id: seasonId, round: r!, competition_id: comp || null, slots: clean, chosen_by: user?.email }
+    const row = { season_id: seasonId, round: r!, competition_id: comp || null, ...(tier == null ? {} : { tier }), slots: clean, chosen_by: user?.email }
     if (saved) await base44.entities.TeamOfWeek.update(saved.id, row); else await base44.entities.TeamOfWeek.create(row)
     toast.success(`Équipe type de la journée ${r} enregistrée`)
   }

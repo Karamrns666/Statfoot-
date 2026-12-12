@@ -1,3 +1,4 @@
+import { parseRoundId, roundId } from '@/lib/rounds'
 import { useMemo, type ReactNode } from 'react'
 import { Billboard, type BillboardPoster, type BillboardSlide } from '@/components/home/Billboard'
 import { billboardLayout, oneVideo } from '@/lib/billboard'
@@ -58,8 +59,10 @@ export default function Home() {
     const ms = db.Match.filter((m) => m.season_id === sid && m.published !== false)
     const live = ms.filter((m) => m.status === 'live')
     const played = ms.filter(isPlayed)
-    const lr = Math.max(0, ...played.map((m) => m.round ?? 0))
-    const lastRound = played.filter((m) => m.round === lr).sort((a, b) => (a.competition_id + a.date).localeCompare(b.competition_id + b.date))
+    // dernière journée jouée (phase puis numéro : les championnats repartent de J1 après la pré-saison)
+    const lid = played.map(roundId).sort().at(-1)
+    const lr = lid ? parseRoundId(lid).round : 0
+    const lastRound = played.filter((m) => roundId(m) === lid).sort((a, b) => (a.competition_id + a.date).localeCompare(b.competition_id + b.date))
     const next = ms.filter((m) => m.status === 'scheduled').sort((a, b) => (a.date ?? '').localeCompare(b.date ?? '')).slice(0, 4)
     return { lastRound: { round: lr, matches: lastRound }, live, next }
   }, [db.Match, sid])

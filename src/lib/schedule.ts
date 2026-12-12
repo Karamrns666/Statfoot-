@@ -81,10 +81,10 @@ export function addDays(date: string, days: number) {
 //  Tableau final
 // ---------------------------------------------------------------------------
 export const STAGE_LABELS: Record<MatchStage, string> = {
-  league_phase: 'Phase de ligue', cup: 'Cup', group: 'Phase de groupes', round_of_16: 'Huitièmes', quarter: 'Quarts de finale',
+  league_phase: 'Phase de ligue', league: 'Championnat', cup: 'Cup', group: 'Phase de groupes', round_of_16: 'Huitièmes', quarter: 'Quarts de finale',
   semi: 'Demi-finales', third_place: 'Petite finale', final: 'Finale',
 }
-export const STAGE_SHORT: Record<MatchStage, string> = { league_phase: 'L', cup: 'C', group: 'G', round_of_16: 'R16', quarter: 'QF', semi: 'SF', third_place: '3P', final: 'F' }
+export const STAGE_SHORT: Record<MatchStage, string> = { league_phase: 'L', league: 'CH', cup: 'C', group: 'G', round_of_16: 'R16', quarter: 'QF', semi: 'SF', third_place: '3P', final: 'F' }
 
 export interface BracketMatchDraft {
   stage: MatchStage; bracket_slot: string; home_source: BracketSource; away_source: BracketSource

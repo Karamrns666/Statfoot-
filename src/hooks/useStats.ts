@@ -3,7 +3,7 @@ import { useData } from './useData'
 import { useSeason } from './useSeason'
 import { computePlayerXP, computeTeamStats, raceWithEvolution, type LeagueData, type RaceKey, type XPScope } from '@/lib/stats'
 import { allPlayerLogs, cardMaterial, playerBadges, unlockedByRarity, type BadgeState, type BadgeTier, type PlayerMatchLine } from '@/lib/badges'
-import { teamOfWeek } from '@/lib/rewards'
+import { currentTier, teamOfWeek } from '@/lib/rewards'
 
 /** Saison "effective" : la saison sélectionnée, ou la saison active si "Toutes saisons". */
 export function useEffectiveSeason() {
@@ -75,7 +75,8 @@ export function useTeamOfWeek(seasonId: string | null | undefined, round: number
   const { league, db } = useData()
   return useMemo(() => {
     if (!seasonId || !round) return null
-    const override = db.TeamOfWeek.find((t) => t.season_id === seasonId && t.round === round && (t.competition_id ?? '') === (competitionId ?? '')) ?? null
+    const tier = competitionId ? null : currentTier(league, seasonId)
+    const override = db.TeamOfWeek.find((t) => t.season_id === seasonId && t.round === round && (t.competition_id ?? '') === (competitionId ?? '') && (tier == null || (t.tier ?? 0) === tier)) ?? null
     return teamOfWeek(league, seasonId, round, { competitionId, override, logs: seasonLogs(league, seasonId) })
   }, [league, db.TeamOfWeek, seasonId, round, competitionId])
 }

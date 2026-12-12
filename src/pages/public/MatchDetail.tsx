@@ -69,7 +69,7 @@ export default function MatchDetail() {
         <div className="relative">
           <div className="mb-5 flex flex-wrap items-center justify-center gap-2 text-sm">
             <CompetitionBadge competition={comp} />
-            <span className="text-muted-foreground">{m.stage && !['league_phase', 'cup'].includes(m.stage) ? STAGE_LABELS[m.stage] : `Journée ${m.round}`}</span>
+            <span className="text-muted-foreground">{m.stage && !['league_phase', 'league', 'cup'].includes(m.stage) ? STAGE_LABELS[m.stage] : `Journée ${m.round}`}</span>
             {live ? <span className="inline-flex items-center gap-2"><span className="rounded bg-red-500 px-2 py-0.5 text-xs font-black uppercase tracking-wider text-white">En direct</span><LiveBadge match={m} /></span>
               : <span className={cn('rounded-full px-2 py-0.5 text-xs font-bold uppercase', m.status === 'finished' ? 'bg-white/10' : m.status === 'postponed' || m.status === 'cancelled' ? 'bg-amber-400/15 text-amber-300' : 'bg-neon/10 text-neon')}>{STATUS_LABEL[m.status]}</span>}
           </div>

@@ -11,7 +11,7 @@ export interface BaseEntity {
 /** 6 contre 6 : pas de postes. GK = gardien, FIELD = joueur de champ. Les seuls rôles affichés sont Gardien et Capitaine. */
 export type Position = 'GK' | 'FIELD'
 export type MatchStatus = 'scheduled' | 'live' | 'finished' | 'postponed' | 'cancelled'
-export type MatchStage = 'league_phase' | 'cup' | 'group' | 'round_of_16' | 'quarter' | 'semi' | 'third_place' | 'final'
+export type MatchStage = 'league_phase' | 'league' | 'cup' | 'group' | 'round_of_16' | 'quarter' | 'semi' | 'third_place' | 'final'
 export type Period = '1H' | '2H' | 'ET1' | 'ET2' | 'PENS'
 export type CompetitionPhase = 'league_phase' | 'gold' | 'silver' | 'knockout' | 'groups' | 'other'
 export type AdminRole = 'super_admin' | 'admin' | 'operator'
@@ -52,6 +52,8 @@ export interface Competition extends BaseEntity {
   split?: { gold_to: number; silver_from: number; gold_name?: string; silver_name?: string }
   /** division issue de la phase de sélection */
   parent_id?: string
+  /** championnat aller simple : calendrier généré (graine rejouable, date de départ, décalage) */
+  calendar?: { seed: number; start: string; offset_weeks: number; created_at: string; created_by?: string; matches: number }
   /** Art. 17.3 : ordre fixé par tirage au sort par Ardentia (égalité parfaite) */
   draw_order?: string[]
   /** pré-saison en système suisse (compétition phase « league_phase », format « swiss ») */
@@ -247,6 +249,8 @@ export interface Match extends BaseEntity {
   number?: string
   /** pré-saison : « Pourquoi ce match ? » (Tirage au sort, Même total de points…) et modification manuelle */
   pairing_reason?: string
+  /** championnat : semaine prévue de la journée (date de référence, avant que l'admin fixe l'horaire dans le Planning) */
+  planned_date?: string
   pairing_manual?: { motif: string; by?: string; at: string }
   /** modèle du visuel homme du match : variante 1 ou 2 */
   visual_mvp_template?: 'mvp' | 'mvp2'
@@ -485,6 +489,8 @@ export interface TeamOfWeek extends BaseEntity {
   season_id: string
   round: number
   competition_id?: string | null
+  /** sans compétition : phase de la journée (0 pré-saison, 1 championnats) — les championnats renumérotent à J1 */
+  tier?: number
   slots: { position: Position; player_id: string }[]
   note?: string
   chosen_by?: string

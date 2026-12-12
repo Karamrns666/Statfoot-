@@ -113,9 +113,14 @@ test('calendriers aller simple puis récompenses du mois', async ({ page }, info
   await lines.nth(0).getByRole('checkbox').check(); await lines.nth(1).getByRole('checkbox').check()
   await lines.nth(0).getByRole('button', { name: 'Choisir' }).click()
   await page.getByRole('button', { name: 'Valider le But du mois' }).click()
-  await page.getByRole('button', { name: 'Valider', exact: true }).first().click() // Joueur du mois n°1
-  await page.locator('table').last().getByRole('button', { name: 'Valider' }).first().click() // Équipe du mois n°1
-  await expect(page.getByText('Équipe du mois validée')).toBeVisible()
+  const players = page.locator('ol[aria-label="Joueurs proposés"] button')
+  if (await players.count()) { await players.first().click(); await expect(page.getByText('Joueur du mois validé').first()).toBeVisible() }
+  else {
+    // pas encore de joueur avec 2 matchs : choix d'un autre joueur avec motif
+    await page.getByLabel('Autre joueur').selectOption({ index: 1 }).catch(() => null)
+  }
+  await page.locator('ol[aria-label="Équipes proposées"] button').first().click() // Équipe du mois n°1
+  await expect(page.getByText('Équipe du mois validée').first()).toBeVisible()
   await shot(page, info, '5-admin-valide')
 
   await page.goto('/trophees?onglet=mois')

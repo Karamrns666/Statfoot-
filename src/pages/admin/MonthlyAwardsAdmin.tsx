@@ -211,20 +211,17 @@ function PlayerOfMonth({ comp, month, seasonId }: { comp: Competition; month: st
         <CardDescription>Proposition : XP gagnés dans le mois, puis IPG du mois ; au moins {MIN_MATCHES_PLAYER_OF_MONTH} matchs joués dans le mois.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[560px] text-sm">
-            <thead><tr className="text-left text-[11px] uppercase tracking-wide text-muted-foreground"><th className="py-1">#</th><th>Joueur</th><th className="text-center">Matchs</th><th className="text-center">XP</th><th className="text-center">IPG</th><th className="text-center">Buts</th><th className="text-center">Passes</th><th className="text-center">Note moy.</th><th className="text-center">HdM</th><th /></tr></thead>
-            <tbody>{top.map((r, i) => (
-              <tr key={r.player_id} className={cn('border-t border-white/5', cur?.player_id === r.player_id && cur.validated_at && 'bg-win/10')}>
-                <td className="num py-1.5">{i + 1}</td>
-                <td><span className="flex items-center gap-2"><PlayerAvatar player={L.player.get(r.player_id)} team={L.team.get(r.team_id)} size={28} /><span className="truncate">{playerName(L.player.get(r.player_id))}</span></span></td>
-                <td className="num text-center">{r.matches}</td><td className="num text-center font-bold">{r.xp}</td><td className="num text-center">{r.ipg ?? '—'}</td><td className="num text-center">{r.goals}</td><td className="num text-center">{r.assists}</td><td className="num text-center">{r.rating.toFixed(1)}</td><td className="num text-center">{r.motm}</td>
-                <td><Button size="sm" variant={i === 0 ? 'default' : 'outline'} onClick={() => validate(r.player_id)}>Valider</Button></td>
-              </tr>
-            ))}</tbody>
-          </table>
-          {!top.length && <p className="py-3 text-sm text-muted-foreground">Aucun joueur n’a encore {MIN_MATCHES_PLAYER_OF_MONTH} matchs ce mois-ci.</p>}
-        </div>
+        <ol className="space-y-1.5" aria-label="Joueurs proposés">
+          {top.map((r, i) => (
+            <li key={r.player_id} className={cn('flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-white/5 p-2 text-sm', cur?.player_id === r.player_id && cur.validated_at && 'border-win/40 bg-win/10')}>
+              <span className="num w-5 text-center text-muted-foreground">{i + 1}</span>
+              <PlayerAvatar player={L.player.get(r.player_id)} team={L.team.get(r.team_id)} size={32} />
+              <span className="min-w-0 flex-1"><b className="block truncate">{playerName(L.player.get(r.player_id))}</b><span className="num text-xs text-muted-foreground">{r.matches} matchs · <b className="text-foreground">{r.xp} XP</b> · IPG {r.ipg ?? '—'} · {r.goals} b · {r.assists} p · note {r.rating.toFixed(1)} · {r.motm} HdM</span></span>
+              <Button size="sm" variant={i === 0 ? 'default' : 'outline'} onClick={() => validate(r.player_id)} aria-label={`Valider ${playerName(L.player.get(r.player_id))} joueur du mois`}>Valider</Button>
+            </li>
+          ))}
+          {!top.length && <li className="py-3 text-sm text-muted-foreground">Aucun joueur n’a encore {MIN_MATCHES_PLAYER_OF_MONTH} matchs ce mois-ci.</li>}
+        </ol>
         <div className="flex flex-wrap items-end gap-2 border-t border-white/5 pt-3">
           <FilterSelect label="Autre joueur" value={other} onChange={setOther} allLabel="Choisir un autre joueur…" options={list.filter((r) => !top.some((t) => t.player_id === r.player_id)).map((r) => ({ value: r.player_id, label: `${playerName(L.player.get(r.player_id))} · ${r.matches} match(s) · ${r.xp} XP` }))} className="sm:w-72" />
           <Input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Motif (si ce n’est pas le n°1)" aria-label="Motif" className="h-10 w-full sm:w-64" />
@@ -255,17 +252,16 @@ function TeamOfMonth({ comp, month, seasonId }: { comp: Competition; month: stri
         <CardDescription>Proposition : points gagnés dans le mois, puis différence de buts, puis buts marqués.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
-        <table className="w-full text-sm">
-          <thead><tr className="text-left text-[11px] uppercase tracking-wide text-muted-foreground"><th className="py-1">#</th><th>Équipe</th><th className="text-center">J</th><th className="text-center">V-N-D</th><th className="text-center">Buts</th><th className="text-center">Diff.</th><th className="text-center">Pts</th><th /></tr></thead>
-          <tbody>{list.slice(0, 5).map((r, i) => (
-            <tr key={r.team_id} className={cn('border-t border-white/5', cur?.team_id === r.team_id && cur.validated_at && 'bg-win/10')}>
-              <td className="num py-1.5">{i + 1}</td>
-              <td><span className="flex items-center gap-2"><TeamLogo team={L.team.get(r.team_id)} size="xs" /><span className="truncate">{L.team.get(r.team_id)?.name}</span></span></td>
-              <td className="num text-center">{r.played}</td><td className="num text-center">{r.won}-{r.drawn}-{r.lost}</td><td className="num text-center">{r.gf}:{r.ga}</td><td className="num text-center">{r.diff > 0 ? `+${r.diff}` : r.diff}</td><td className="num text-center font-bold">{r.points}</td>
-              <td><Button size="sm" variant={i === 0 ? 'default' : 'outline'} onClick={() => validate(r.team_id)}>Valider</Button></td>
-            </tr>
-          ))}</tbody>
-        </table>
+        <ol className="space-y-1.5" aria-label="Équipes proposées">
+          {list.slice(0, 5).map((r, i) => (
+            <li key={r.team_id} className={cn('flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-white/5 p-2 text-sm', cur?.team_id === r.team_id && cur.validated_at && 'border-win/40 bg-win/10')}>
+              <span className="num w-5 text-center text-muted-foreground">{i + 1}</span>
+              <TeamLogo team={L.team.get(r.team_id)} size="sm" />
+              <span className="min-w-0 flex-1"><b className="block truncate">{L.team.get(r.team_id)?.name}</b><span className="num text-xs text-muted-foreground"><b className="text-foreground">{r.points} pts</b> · {r.won}-{r.drawn}-{r.lost} · buts {r.gf}:{r.ga} ({r.diff > 0 ? `+${r.diff}` : r.diff})</span></span>
+              <Button size="sm" variant={i === 0 ? 'default' : 'outline'} onClick={() => validate(r.team_id)} aria-label={`Valider ${L.team.get(r.team_id)?.name} équipe du mois`}>Valider</Button>
+            </li>
+          ))}
+        </ol>
         {list.length > 1 && <Input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Motif (si ce n’est pas le n°1)" aria-label="Motif" />}
       </CardContent>
     </Card>

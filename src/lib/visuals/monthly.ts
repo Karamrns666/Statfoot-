@@ -25,21 +25,28 @@ export function monthlyPlan(league: LeagueData, awards: MonthlyAward[], competit
   const pa = of('player')
   if (pa?.player_id && P.get(pa.player_id)) {
     const p = P.get(pa.player_id)!, t = T.get(p.team_id)
-    const r = playerOfMonthRanking(league, pa.season_id, competitionId, month).find((x) => x.player_id === p.id)
-    const entry: TopEntry = { player: p, team: t, value: r?.xp ?? 0, xp: r?.xp ?? 0, rank: 1, display: fmtXP(r?.xp ?? 0), name: upper(shortName(p)), detail: r ? `${r.goals} BUT${r.goals > 1 ? 'S' : ''} · ${r.assists} PASSE${r.assists > 1 ? 'S' : ''} · NOTE ${r.rating.toFixed(1)}` : undefined }
+    const ranking = playerOfMonthRanking(league, pa.season_id, competitionId, month)
+    const r = ranking.find((x) => x.player_id === p.id)
+    const mk = (x: typeof r, pl: typeof p, rank: number): TopEntry => ({ player: pl, team: T.get(pl.team_id), value: x?.xp ?? 0, xp: x?.xp ?? 0, rank, display: fmtXP(x?.xp ?? 0), name: upper(shortName(pl)), detail: x ? `${x.goals} BUT${x.goals > 1 ? 'S' : ''} · ${x.assists} PASSE${x.assists > 1 ? 'S' : ''} · NOTE ${x.rating.toFixed(1)}` : undefined })
+    const entry = mk(r, p, 1)
+    // 2e et 3e cartes du podium : les suivants du mois (éligibles)
+    const next = ranking.filter((x) => x.eligible && x.player_id !== p.id && P.get(x.player_id)).slice(0, 2).map((x, i) => mk(x, P.get(x.player_id)!, i + 2))
     out.push({ key: 'mois-joueur', label: `Joueur du mois · ${monthLabel(month)}`, aspect: '4 / 5', fileName: `mbl-${slug}-${month}-joueur-du-mois.png`,
       caption: [`🏅 JOUEUR DU MOIS | ${title} · ${monthLabel(month)}`, `${p.first_name} ${p.last_name} (${t?.name ?? ''})`, ...(r ? [`${r.matches} matchs · ${r.goals} but(s) · ${r.assists} passe(s) · note moyenne ${r.rating.toFixed(1)} · ${fmtXP(r.xp)}`] : []), '', TAGS].join('\n'),
-      render: (o) => renderTop10([entry], cfg, { title: 'JOUEUR DU MOIS', subtitle: `${title} · ${mo}`, showZones: o?.showZones }) })
+      render: (o) => renderTop10([entry, ...next], cfg, { title: 'JOUEUR DU MOIS', subtitle: `${title} · ${mo}`, showZones: o?.showZones }) })
   }
   const ga = of('goal')
   const g = ga?.event_id ? goalsOfMonth(league, competitionId, month).find((x) => x.event.id === ga.event_id) : undefined
   if (g && g.scorer_id && P.get(g.scorer_id)) {
     const p = P.get(g.scorer_id)!, t = T.get(g.team_id), opp = T.get(g.opponent_id)
-    const entry: TopEntry = { player: p, team: t, value: 1, xp: 0, rank: 1, display: fmtMinute(g.minute, g.added_minute) || 'BUT', name: upper(shortName(p)), detail: `CONTRE ${upper(opp?.short_name || opp?.name || '')} · ${g.final.for}-${g.final.against}` }
+    const mkG = (x: NonNullable<typeof g>, rank: number): TopEntry | null => { const pl = P.get(x.scorer_id ?? ''); if (!pl) return null; const o = T.get(x.opponent_id); return { player: pl, team: T.get(x.team_id), value: 1, xp: 0, rank, display: fmtMinute(x.minute, x.added_minute) || 'BUT', name: upper(shortName(pl)), detail: `CONTRE ${upper(o?.short_name || o?.name || '')} · ${x.final.for}-${x.final.against}` } }
+    const entry = mkG(g, 1)!
+    // 2e et 3e cartes : les autres buts nommés
+    const others = goalsOfMonth(league, competitionId, month).filter((x) => x.event.id !== g.event.id && ga?.nominees?.includes(x.event.id)).slice(0, 2).map((x, i) => mkG(x, i + 2)).filter(Boolean) as TopEntry[]
     const video = ga?.videos?.[g.event.id]
     out.push({ key: 'mois-but', label: `But du mois · ${monthLabel(month)}`, aspect: '4 / 5', fileName: `mbl-${slug}-${month}-but-du-mois.png`,
       caption: [`⚽ BUT DU MOIS | ${title} · ${monthLabel(month)}`, `${p.first_name} ${p.last_name} (${t?.name ?? ''}) contre ${opp?.name ?? ''} · ${fmtMinute(g.minute, g.added_minute)} · J${g.round} · score final ${g.final.for}-${g.final.against}${g.assist_id && P.get(g.assist_id) ? ` · passe de ${P.get(g.assist_id)!.first_name} ${P.get(g.assist_id)!.last_name}` : ''}`, ...(video ? [`🎥 ${video}`] : []), '', TAGS].join('\n'),
-      render: (o) => renderTop10([entry], cfg, { title: 'BUT DU MOIS', subtitle: `${title} · ${mo}`, showZones: o?.showZones, icon: 'ball' }) })
+      render: (o) => renderTop10([entry, ...others], cfg, { title: 'BUT DU MOIS', subtitle: `${title} · ${mo}`, showZones: o?.showZones, icon: 'ball' }) })
   }
   const ta = of('team')
   if (ta?.team_id) {

@@ -432,6 +432,19 @@ export interface MonthlyAward extends BaseEntity {
   team_id?: string
   event_id?: string
   designated_by?: string
+  /** championnat concerné (MASTER / CHALLENGER) — récompenses séparées par division ; absent sur les anciennes fiches */
+  competition_id?: string
+  /** But du mois : buts nommés (présélection) et vidéo de chacun (lien ou fichier, facultatif) */
+  nominees?: string[]
+  videos?: Record<string, string>
+  /** vote du public parmi les buts nommés (l'admin valide ensuite le vainqueur) */
+  vote?: { open_at?: string; close_at?: string }
+  /** l'admin a choisi un autre que la proposition automatique : motif */
+  reason?: string
+  /** proposition automatique au moment de la validation (id joueur / équipe) */
+  proposed_id?: string
+  /** désignation validée (sinon : présélection en cours, rien d'affiché sur le site) */
+  validated_at?: string
 }
 
 export type AwardCategory =

@@ -5,7 +5,7 @@ import { migrateLocalFiles } from '@/api/migrateFiles'
 import { isSimActive } from '@/sim/simMode'
 import { SimBanner } from '@/components/sim/SimBanner'
 import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { Image as ImageIcon, Gavel, Scale, Megaphone as Whistle, Swords, Sparkles, CalendarClock,
+import { CalendarHeart, Image as ImageIcon, Gavel, Scale, Megaphone as Whistle, Swords, Sparkles, CalendarClock,
   LayoutDashboard, CalendarRange, Trophy, Layers, Shield, Users, Grid3x3, Shuffle, CalendarDays, Radio, Zap, BarChart3, Award, Image, Upload,
   ScrollText, UserCog, Settings, BookOpen, LogOut, Menu, X, ExternalLink, QrCode, Star, Scissors, Loader2, FlaskConical } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
@@ -48,6 +48,7 @@ export const ADMIN_NAV: { group: string; items: { to: string; label: string; ico
     { to: '/admin/visuels-semaine', label: 'Visuels de la semaine', icon: CalendarRange, area: 'media' },
     { to: '/admin/xp', label: 'Règles XP', icon: Zap, area: 'xp' },
     { to: '/admin/trophees', label: 'Awards', icon: Award, area: 'awards' },
+    { to: '/admin/recompenses-du-mois', label: 'Récompenses du mois', icon: CalendarHeart, area: 'awards' },
     { to: '/admin/equipe-type', label: 'Équipe type', icon: Star, area: 'sport' },
     { to: '/admin/capitaines', label: 'Match des capitaines', icon: Swords, area: 'sport' },
     { to: '/admin/statistiques', label: 'Statistiques', icon: BarChart3, area: 'sport' },

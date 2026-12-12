@@ -1,3 +1,6 @@
+import { Trophy } from 'lucide-react'
+import { AWARD_TITLE, shownAward } from '@/components/awards/MonthlyAwards'
+import { monthLabel } from '@/lib/monthlyAwards'
 import { useMemo } from 'react'
 import { TrackOnce } from '@/components/layout/Analytics'
 import { usePageMeta } from '@/lib/pageMeta'
@@ -67,6 +70,7 @@ export default function TeamDetail() {
           </div>
         )}
         <ClubHistory team={team} />
+        <TeamMonthlyTitles teamId={team.id} />
       </TeamBanner>
       <TrackOnce event="view_team" k={team.id} params={{ team: team.name }} />
       <section className="flex flex-col items-center gap-4 sm:flex-row sm:items-end" aria-label="Carte de l'équipe">
@@ -142,4 +146,21 @@ function TeamRank({ teamId, competitionId }: { teamId: string; competitionId?: s
   const r = useCompetitionRanking(competitionId)
   if (!competitionId) return null
   return r.started ? <span className="font-semibold">{rankLabel(r.byTeam.get(teamId), true)}</span> : <span className="text-white/70">Rang – · {RANK_PENDING}</span>
+}
+
+/** Récompenses du mois de l'équipe (Équipe du mois) et de ses joueurs (Joueur / But du mois) */
+function TeamMonthlyTitles({ teamId }: { teamId: string }) {
+  const { db } = useData()
+  const L = useLookup()
+  const list = db.MonthlyAward.filter((a) => a.competition_id && shownAward(a) && a.team_id === teamId).sort((a, b) => b.month.localeCompare(a.month))
+  if (!list.length) return null
+  return (
+    <div className="mt-3 flex flex-wrap gap-1.5">
+      {list.map((a) => (
+        <span key={a.id} className="inline-flex items-center gap-1 rounded-full bg-award-gold/15 px-2.5 py-1 text-xs font-semibold text-award-gold">
+          <Trophy className="size-3.5" />{AWARD_TITLE[a.type]}{a.type !== 'team' && a.player_id ? ` (${playerName(L.player.get(a.player_id))})` : ''} · {monthLabel(a.month)}
+        </span>
+      ))}
+    </div>
+  )
 }

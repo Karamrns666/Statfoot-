@@ -34,6 +34,7 @@ import { useSeasonCompetitions, useRace, usePlayerXP, useTeamOfWeek, useTeamStat
 import { TeamOfWeekPitch } from '@/components/teamweek/TeamOfWeekPitch'
 import { RewardsList } from '@/components/teamweek/RewardsList'
 import { seasonRounds } from '@/lib/rewards'
+import { MonthlyAwardsSection, shownAward } from '@/components/awards/MonthlyAwards'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { MatchCard } from '@/components/match/MatchCard'
@@ -196,6 +197,14 @@ export default function Home() {
               <RewardsList seasonId={refSid} period={{ type: 'round', round: tow.round }} compact />
             </div>
           </div>
+        </section>
+      )}
+
+      {/* RÉCOMPENSES DU MOIS (MASTER / CHALLENGER) */}
+      {!archive && db.MonthlyAward.some((a) => shownAward(a) && comps.some((c) => c.id === a.competition_id)) && (
+        <section>
+          <SectionTitle title="Récompenses du mois" subtitle="But du mois, Joueur du mois et Équipe du mois de chaque championnat" accent="#E8B931" action={<Button asChild variant="ghost" size="sm"><Link to="/trophees?onglet=mois">Historique</Link></Button>} />
+          <MonthlyAwardsSection comps={comps} compact />
         </section>
       )}
 

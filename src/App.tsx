@@ -67,6 +67,7 @@ const A = {
   SheetPrint: lazy(() => import('@/pages/admin/MatchSheetPrint')),
   Visuels: lazy(() => import('@/pages/admin/VisualsAdmin')),
   TeamOfWeek: lazy(() => import('@/pages/admin/TeamOfWeekAdmin')),
+  Monthly: lazy(() => import('@/pages/admin/MonthlyAwardsAdmin')),
   Stats: named(misc, 'StatsAdmin'), Awards: named(misc, 'AwardsAdmin'), Import: named(misc, 'ImportCsv'), Broadcast: named(misc, 'Broadcast'),
   Media: named(content, 'MediaAdmin'), Rules: named(content, 'RulesEditor'), Settings: named(content, 'SettingsPage'), Admins: named(content, 'AdminsPage'), Audit: named(content, 'AuditPage'),
 }
@@ -116,6 +117,7 @@ export default function App() {
           <Route path="visuels" element={guard('media', <A.Visuels />)} />
           <Route path="visuels-semaine" element={guard('media', <A.WeeklyVisuals />)} />
           <Route path="equipe-type" element={guard('sport', <A.TeamOfWeek />)} />
+          <Route path="recompenses-du-mois" element={guard('awards', <A.Monthly />)} />
           <Route path="statistiques" element={guard('sport', <A.Stats />)} />
           <Route path="trophees" element={guard('awards', <A.Awards />)} />
           <Route path="capitaines" element={guard('sport', <A.Captains />)} />

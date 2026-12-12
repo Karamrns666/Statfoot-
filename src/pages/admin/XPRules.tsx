@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { RefreshCw, RotateCcw, Save, Gavel, CalendarHeart, Trash2 } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { RefreshCw, RotateCcw, Save, Gavel, CalendarHeart } from 'lucide-react'
 import { base44 } from '@/api/base44Client'
 import { useData, useLookup } from '@/hooks/useData'
 import { useAdminScope } from '@/hooks/useAdminScope'
@@ -9,10 +10,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
-import { FilterSelect } from '@/components/league/FilterSelect'
 import { toast } from '@/components/ui/toast'
 import { computePlayerXP, isPlayed, teamRankBefore, xpConfig, XP_DEFAULTS, XP_KEYS, XP_LABELS, MULTIPLIER_KEYS } from '@/lib/stats'
-import { fmtMinute } from '@/lib/matchEngine'
 import { fmtDate, playerName } from '@/lib/format'
 import type { XPKey } from '@/types/entities'
 
@@ -127,50 +126,13 @@ function SuspensionsSection({ seasonId, perMatch }: { seasonId: string; perMatch
 }
 
 function MonthlySection({ seasonId }: { seasonId: string }) {
-  const { db, league } = useData()
-  const L = useLookup()
-  const { user } = useAuth()
-  const months = [...new Set(db.Match.filter((m) => m.season_id === seasonId && isPlayed(m)).map((m) => m.date!.slice(0, 7)))].sort()
-  const [month, setMonth] = useState(months.at(-1) ?? '')
-  const inMonth = db.Match.filter((m) => m.season_id === seasonId && isPlayed(m) && m.date?.startsWith(month))
-  const goals = db.MatchEvent.filter((e) => e.type === 'goal' && inMonth.some((m) => m.id === e.match_id))
-  const monthXP = useMemo(() => [...computePlayerXP({ ...league, matches: inMonth, suspensions: [], monthlyAwards: [] }, { seasonId }).values()].filter((s) => s.matches > 0).sort((a, b) => b.xp - a.xp), [league, inMonth, seasonId])
-  const [goal, setGoal] = useState('')
-  const [player, setPlayer] = useState('')
-  const [team, setTeam] = useState('')
-  const current = (type: 'player' | 'team' | 'goal') => db.MonthlyAward.find((a) => a.season_id === seasonId && a.month === month && a.type === type)
-  const designate = async (type: 'player' | 'team' | 'goal', data: { player_id?: string; team_id?: string; event_id?: string }) => {
-    const cur = current(type)
-    if (cur) await base44.entities.MonthlyAward.update(cur.id, { ...data, designated_by: user?.email })
-    else await base44.entities.MonthlyAward.create({ season_id: seasonId, month, type, ...data, designated_by: user?.email })
-    toast.success('Désignation enregistrée')
-  }
-  const label = (type: 'player' | 'team' | 'goal') => {
-    const c = current(type); if (!c) return <span className="text-muted-foreground">Non désigné</span>
-    const ev = c.event_id ? db.MatchEvent.find((e) => e.id === c.event_id) : undefined
-    return <span className="flex items-center gap-2"><b>{type === 'team' ? L.team.get(c.team_id!)?.name : playerName(L.player.get(c.player_id ?? ev?.player_id ?? ''))}</b><button onClick={() => base44.entities.MonthlyAward.delete(c.id)} className="text-red-400" title="Retirer"><Trash2 className="size-3.5" /></button></span>
-  }
-  const monthLabel = (m: string) => fmtDate(`${m}-01`, 'MMMM yyyy')
+  void seasonId
   return (
     <Card>
-      <CardHeader><CardTitle className="flex items-center gap-2"><CalendarHeart className="size-5 text-neon" />Bonus mensuels</CardTitle><CardDescription>But du mois, joueur du mois, équipe du mois</CardDescription></CardHeader>
-      <CardContent className="space-y-4">
-        <FilterSelect className="sm:w-full" value={month} onChange={setMonth} allLabel={null} options={months.map((m) => ({ value: m, label: monthLabel(m) }))} />
-        <div className="space-y-2 rounded-xl bg-white/5 p-3">
-          <div className="flex justify-between text-sm"><span className="font-semibold">But du mois</span>{label('goal')}</div>
-          <FilterSelect className="sm:w-full" value={goal} onChange={setGoal} allLabel="Choisir un but…" options={goals.map((g) => { const m = inMonth.find((x) => x.id === g.match_id)!; return { value: g.id, label: `${fmtDate(m.date, 'd MMM')} · ${playerName(L.player.get(g.player_id ?? ''))} · ${fmtMinute(g.minute, g.added_minute)}` } })} />
-          <Button size="sm" disabled={!goal} onClick={() => designate('goal', { event_id: goal, player_id: goals.find((g) => g.id === goal)?.player_id })}>Désigner le but du mois</Button>
-        </div>
-        <div className="space-y-2 rounded-xl bg-white/5 p-3">
-          <div className="flex justify-between text-sm"><span className="font-semibold">Joueur du mois</span>{label('player')}</div>
-          <FilterSelect className="sm:w-full" value={player} onChange={setPlayer} allLabel="Choisir un joueur…" options={monthXP.slice(0, 30).map((s) => ({ value: s.player_id, label: `${playerName(L.player.get(s.player_id))} · ${s.xp} XP ce mois` }))} />
-          <Button size="sm" disabled={!player} onClick={() => designate('player', { player_id: player })}>Désigner le joueur du mois</Button>
-        </div>
-        <div className="space-y-2 rounded-xl bg-white/5 p-3">
-          <div className="flex justify-between text-sm"><span className="font-semibold">Équipe du mois</span>{label('team')}</div>
-          <FilterSelect className="sm:w-full" value={team} onChange={setTeam} allLabel="Choisir une équipe…" options={[...new Set(inMonth.flatMap((m) => [m.home_team_id, m.away_team_id]))].map((t) => ({ value: t, label: L.team.get(t)?.name ?? t }))} />
-          <Button size="sm" disabled={!team} onClick={() => designate('team', { team_id: team })}>Désigner l'équipe du mois</Button>
-        </div>
+      <CardHeader><CardTitle className="flex items-center gap-2"><CalendarHeart className="size-5 text-neon" />Bonus mensuels</CardTitle><CardDescription>But du mois, joueur du mois, équipe du mois — séparés pour MASTER et CHALLENGER</CardDescription></CardHeader>
+      <CardContent className="space-y-2 text-sm">
+        <p className="text-muted-foreground">Les désignations se font désormais dans la page dédiée (liste de tous les buts du mois, propositions automatiques, vote du public). Les XP des règles ci-dessus s’appliquent à chaque récompense validée.</p>
+        <Button asChild size="sm"><Link to="/admin/recompenses-du-mois">Ouvrir les récompenses du mois</Link></Button>
       </CardContent>
     </Card>
   )

@@ -1,3 +1,4 @@
+import { shownAward } from '@/components/awards/MonthlyAwards'
 import { useRookie } from '@/hooks/useSeniority'
 import { TrackOnce } from '@/components/layout/Analytics'
 import { usePageMeta } from '@/lib/pageMeta'
@@ -98,8 +99,8 @@ export default function PlayerDetail() {
 
   // titres
   const titles = [
-    ...db.MonthlyAward.filter((a) => a.season_id === sid && ((a.type === 'player' && a.player_id === p.id) || (a.type === 'team' && a.team_id === p.team_id && log.some((l) => l.match.date?.startsWith(a.month))) || (a.type === 'goal' && db.MatchEvent.find((e) => e.id === a.event_id)?.player_id === p.id)))
-      .map((a) => ({ key: a.id, label: `${a.type === 'player' ? 'Joueur du mois' : a.type === 'team' ? 'Équipe du mois' : 'But du mois'} · ${monthLabel(a.month)}` })),
+    ...db.MonthlyAward.filter((a) => a.season_id === sid && shownAward(a) && ((a.type === 'player' && a.player_id === p.id) || (a.type === 'team' && a.team_id === p.team_id && log.some((l) => l.match.date?.startsWith(a.month))) || (a.type === 'goal' && db.MatchEvent.find((e) => e.id === a.event_id)?.player_id === p.id)))
+      .map((a) => ({ key: a.id, label: `${a.type === 'player' ? 'Joueur du mois' : a.type === 'team' ? 'Équipe du mois' : 'But du mois'} · ${monthLabel(a.month)}${a.competition_id ? ` · ${L.competition.get(a.competition_id)?.name ?? ''}` : ''}` })),
     ...db.Award.filter((a) => a.season_id === sid && a.player_id === p.id && a.status === 'published' && !a.not_awarded)
       .map((a) => ({ key: a.id, label: `${AWARD_LABELS[a.category]} · ${L.season.get(a.season_id)?.name ?? ''}` })),
   ]

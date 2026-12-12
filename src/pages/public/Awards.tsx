@@ -22,6 +22,7 @@ import type { Award, AwardCategory, Competition } from '@/types/entities'
 import type { XPScope } from '@/lib/xp'
 import { useSections, type Section } from '@/hooks/useSections'
 import { SectionPicker, SectionPending, useSectionState } from '@/components/league/SectionPicker'
+import { MonthlyAwardsSection } from '@/components/awards/MonthlyAwards'
 import { usePreseason } from '@/hooks/usePreseason'
 import { cn } from '@/lib/utils'
 
@@ -32,13 +33,17 @@ export default function Awards() {
   const sections = useSections(seasonId)
   const [key, setKey] = useSectionState()
   const sec = sections[key]
+  const tabParam = new URLSearchParams(typeof location === 'undefined' ? '' : location.search).get('onglet')
+  // récompenses du mois : séparées MASTER / CHALLENGER (la pré-saison n'en a pas)
+  const monthlyOn = sec.key === 'master' || sec.key === 'challenger'
   return (
     <div>
       <PageHeader title="Les Trophées" subtitle="Classements mis à jour automatiquement après chaque match" />
       <SectionPicker sections={sections} value={key} onChange={setKey} />
       {!sec.available ? <SectionPending section={sec} seasonId={seasonId} /> : (
-        <Tabs defaultValue="race">
-          <TabsList><TabsTrigger value="race">Course aux trophées</TabsTrigger><TabsTrigger value="rewards">Meilleure performance</TabsTrigger><TabsTrigger value="stats">Statistiques</TabsTrigger><TabsTrigger value="palmares">Palmarès</TabsTrigger></TabsList>
+        <Tabs defaultValue={tabParam === 'mois' && monthlyOn ? 'monthly' : 'race'}>
+          <TabsList><TabsTrigger value="race">Course aux trophées</TabsTrigger>{monthlyOn && <TabsTrigger value="monthly">Récompenses du mois</TabsTrigger>}<TabsTrigger value="rewards">Meilleure performance</TabsTrigger><TabsTrigger value="stats">Statistiques</TabsTrigger><TabsTrigger value="palmares">Palmarès</TabsTrigger></TabsList>
+          {monthlyOn && <TabsContent value="monthly"><MonthlyAwardsSection comps={sec.comps} /></TabsContent>}
           <TabsContent value="rewards">{seasonId ? <RewardsByPeriod seasonId={seasonId} comps={sec.key === 'master' || sec.key === 'challenger' ? sec.comps.filter((c) => c.phase !== 'league_phase') : sec.comps} /> : null}</TabsContent>
           <TabsContent value="race" className="space-y-10">
             <PlayerRace scope={sec.scope} raceKey="ballon_or" category="ballon_or" />

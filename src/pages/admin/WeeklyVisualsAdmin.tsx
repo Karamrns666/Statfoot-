@@ -17,6 +17,8 @@ import { downloadBlob, weeklyPlan, type WeeklyVisual } from '@/lib/visuals'
 import { canvasToPng } from '@/lib/visuals/render'
 import { makeZip } from '@/lib/visuals/zip'
 import { competitionTitle, playedRounds, type TopPeriod } from '@/lib/visuals/weekly'
+import { monthlyPlan } from '@/lib/visuals/monthly'
+import { monthLabel } from '@/lib/monthlyAwards'
 
 export default function WeeklyVisualsAdmin() {
   const { db, league } = useData()
@@ -75,8 +77,31 @@ export default function WeeklyVisualsAdmin() {
             ) : undefined} />)}
           </div>
         </div>
-      ) : <EmptyState title="Aucune journée jouée">Les visuels de la semaine apparaissent dès qu’une journée de PRÉ-SAISON, MASTER ou CHALLENGER est jouée dans la saison choisie.</EmptyState>}
+      ) : null}
+      <MonthlySection seasonId={seasonId} zones={zones} />
+      {comps.length ? null : <EmptyState title="Aucune journée jouée">Les visuels de la semaine apparaissent dès qu’une journée de PRÉ-SAISON, MASTER ou CHALLENGER est jouée dans la saison choisie.</EmptyState>}
     </AdminPage>
+  )
+}
+
+/** Récompenses du mois validées (Joueur, But, Équipe du mois) : visuels + textes de publication */
+function MonthlySection({ seasonId, zones }: { seasonId: string | null; zones: boolean }) {
+  const { db, league } = useData()
+  const cfg = useVisualsConfig()
+  const divs = db.Competition.filter((c) => c.season_id === seasonId && (c.phase === 'gold' || c.phase === 'silver'))
+  const keys = [...new Set(db.MonthlyAward.filter((a) => a.validated_at && divs.some((c) => c.id === a.competition_id)).map((a) => `${a.competition_id}|${a.month}`))].sort((a, b) => b.split('|')[1].localeCompare(a.split('|')[1]))
+  const [sel, setSel] = useState('')
+  const key = keys.includes(sel) ? sel : keys[0]
+  const plan = useMemo(() => { if (!key) return []; const [c, m] = key.split('|'); return monthlyPlan(league, db.MonthlyAward, c, m, cfg) }, [key, league, db.MonthlyAward, cfg])
+  if (!keys.length) return null
+  return (
+    <section className="mt-8 space-y-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <h2 className="font-display text-2xl font-black">Récompenses du mois</h2>
+        <FilterSelect value={key ?? ''} onChange={setSel} allLabel={null} options={keys.map((k) => { const [c, m] = k.split('|'); return { value: k, label: `${divs.find((d) => d.id === c)?.name ?? ''} · ${monthLabel(m)}` } })} />
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{plan.map((v) => <VisualTile key={`${v.key}-${zones}`} v={v} zones={zones} />)}</div>
+    </section>
   )
 }
 

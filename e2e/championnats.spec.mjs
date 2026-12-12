@@ -104,10 +104,10 @@ test('calendriers aller simple puis récompenses du mois', async ({ page }, info
   expect(await lines.count()).toBeGreaterThan(3)
   await expect(lines.first()).toContainText('contre ')
   await expect(lines.first()).toContainText('score final')
-  await expect(page.getByText('Contre son camp')).toHaveCount(0) // CSC non proposés par défaut
+  await expect(page.getByText('Contre son camp', { exact: true })).toHaveCount(0) // CSC non proposés par défaut
   await shot(page, info, '4-admin-buts-du-mois')
   await page.getByText('Afficher les buts contre son camp').click()
-  await expect(page.getByText('Contre son camp').first()).toBeVisible()
+  await expect(page.getByText('Contre son camp', { exact: true }).first()).toBeVisible()
   await page.getByText('Afficher les buts contre son camp').click()
   // nommer deux buts, choisir le premier, valider
   await lines.nth(0).getByRole('checkbox').check(); await lines.nth(1).getByRole('checkbox').check()

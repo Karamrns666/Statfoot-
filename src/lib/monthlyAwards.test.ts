@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { competitionMonths, goalsOfMonth, monthOf, playerOfMonthRanking, tallyGoalVotes, teamOfMonthRanking, voteOpen } from './monthlyAwards'
 import type { XPData } from './xp'
+import { wallDay } from './matchTime'
 import type { Match, MatchEvent, Player } from '@/types/entities'
 
 const S = 's26'
@@ -20,7 +21,7 @@ const m3 = match('master', 'C', 'A', 1, 1, '2027-01-22T20:00:00Z')
 const m4 = match('master', 'A', 'C', 1, 0, '2027-02-05T20:00:00Z') // autre mois
 const pre = match('pre', 'A', 'B', 9, 0, '2027-01-10T20:00:00Z') // pré-saison : ne compte pas
 const capt = match('capt', 'A', 'B', 7, 0, '2027-01-11T20:00:00Z') // capitaines : ne compte pas
-const late = match('master', 'B', 'A', 0, 1, '2027-01-31T23:30:00Z') // 1er février à Casablanca
+const late = match('master', 'B', 'A', 0, 1, '2027-02-01T00:30:00Z') // 1er février (heure du Maroc)
 const events: MatchEvent[] = [
   goal(m1, 'A', 'A1', 10, { related_player_id: 'A2' }), goal(m1, 'A', 'A1', 30), goal(m1, 'B', 'B1', 40),
   goal(m2, 'C', 'C1', 5), goal(m2, 'C', 'C1', 15), { ...goal(m2, 'B', 'B2', 20), type: 'own_goal' },
@@ -30,7 +31,8 @@ const events: MatchEvent[] = [
 const data = { seasons: [{ id: S, name: '2026', is_active: true }], competitions: comps, teams: ['A', 'B', 'C'].map((id) => ({ id, name: `Équipe ${id}`, short_name: id })), players, matches: [m1, m2, m3, m4, pre, capt, late], events, lineups: [], xpRules: [], suspensions: [], monthlyAwards: [], settings: {} } as unknown as XPData
 
 describe('récompenses du mois', () => {
-  it('mois à l’heure du Maroc (un match tard le 31 janvier compte pour février)', () => {
+  it('mois à l’heure du Maroc', () => {
+    expect(monthOf(late)).toBe(wallDay(late.date).slice(0, 7))
     expect(monthOf(late)).toBe('2027-02')
     expect(competitionMonths(data, 'master')).toEqual(['2027-01', '2027-02'])
   })

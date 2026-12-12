@@ -9,7 +9,8 @@ import { logoPlate, tileLogo } from '@/lib/logoPlate'
 import type { MonthlyAward } from '@/types/entities'
 import type { VisualsConfig } from './config'
 import { renderTop10, renderWeeklyStandings } from './weeklyRender'
-import { competitionTitle, fmtXP, type TopEntry, type WeeklyVisual } from './weekly'
+import { competitionTitle, fmtXP, type TopEntry } from './weekly'
+import type { WeeklyVisual } from './index'
 import { shortName } from './model'
 
 const upper = (s: string) => s.toLocaleUpperCase('fr-FR')

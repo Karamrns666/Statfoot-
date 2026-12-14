@@ -42,11 +42,15 @@ export default function Privacy() {
       <H>Cookies et stockage local</H>
       <p>En dehors de la mesure d'audience acceptée ci-dessus, le site n'utilise ni publicité ni traceur tiers. Le stockage local du navigateur sert uniquement au fonctionnement : données de la ligue mises en cache, choix de saison, annonces fermées, choix concernant les cookies, vote déjà effectué et, pour les administrateurs, la session de connexion.</p>
 
+      <H>Déclarations d'accident et de blessure</H>
+      <p>En cas d'accident ou de blessure pendant un match, une déclaration est établie pour l'assurance des joueurs inscrits (AtlantaSanad, Art. 2.10 du règlement) : nom, numéro de CIN, équipe, circonstances, partie du corps touchée, soins et transport, témoins, et éventuellement un certificat médical. Ces données de santé ne sont <strong>jamais publiées</strong> ni envoyées au site public : elles sont enregistrées chiffrées, consultables seulement par les super-administrateurs et les responsables accidents désignés, et transmises à l'assureur et à Ardentia uniquement sur action d'un administrateur. Chaque consultation, modification et envoi est inscrit dans un journal.</p>
+
       <H>Durées de conservation</H>
       <ul>
         <li>Résultats, statistiques et palmarès : conservés pour l'historique de la ligue.</li>
         <li>Pièces d'identité et justificatifs d'emploi : jusqu'à la fin de la saison concernée, puis supprimés au plus tard 12 mois après.</li>
         <li>Identifiants de vote : 12 mois.</li>
+        <li>Déclarations d'accident et leurs pièces jointes : durée réglée par Ardentia (par défaut 60 mois après la clôture du dossier), puis suppression.</li>
         <li>Journal des actions des administrateurs : 24 mois.</li>
         <li>Mesure d'audience (Google Analytics, si acceptée) : 14 mois ; choix concernant les cookies : 6 mois.</li>
       </ul>

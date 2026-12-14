@@ -3,6 +3,7 @@
 //  Toute la logique de calcul vient de src/lib/matchEngine.ts (même moteur que le public et le mode TV).
 // ============================================================================
 import { RefereeEvaluationForm, RefereePicker } from '@/components/admin/RefereeBits'
+import { AccidentStep } from '@/components/matchcenter/AccidentStep'
 import { saveMatchSheet } from '@/lib/matchSheet'
 import { ForfeitBadge } from '@/components/match/ForfeitBadge'
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -69,6 +70,7 @@ type Flow =
   | { kind: 'close' }
   | { kind: 'referee' }
   | { kind: 'evaluate' }
+  | { kind: 'accidents' }
   | { kind: 'shootout'; team: string }
 
 export default function MatchCenter() {
@@ -252,6 +254,7 @@ export default function MatchCenter() {
               {isPlaying(period) && !REGLEMENT.duration.effectiveTime && <AddedTime value={addedPlanned ?? 0} onChange={(v) => mutateLive((s) => setAddedTime(s, period as Period, v))} />}
             </div>
           )}
+          {m.status === 'finished' && user && can(user, 'match_center') && !(m.sheet as { accidents?: unknown } | undefined)?.accidents && <div className="mt-3 flex justify-center"><Button className="bg-amber-500 text-black hover:bg-amber-400" onClick={() => setFlow({ kind: 'accidents' })}><AlertTriangle />Étape obligatoire : accidents et blessures</Button></div>}
           {m.status === 'finished' && user && can(user, 'match_center') && <div className="mt-3 flex justify-center"><Button variant="outline" onClick={async () => { await reopenMatch(m, user); await mutateLive((s) => ({ ...s, period: '2H', running: false })); toast.info('Match rouvert — l’XP officiel est retiré jusqu’à la nouvelle clôture') }}><RotateCcw />Rouvrir le match</Button></div>}
         </section>
 
@@ -682,7 +685,12 @@ function FlowDialog({ flow, setFlow, match, events, act, ls, d }: { d: ReturnTyp
       break
     case 'evaluate':
       title = 'Évaluation de l’arbitre'
-      body = <RefereeEvaluationForm match={db.Match.find((x) => x.id === match.id) ?? match} onSaved={close} />
+      // étape suivante obligatoire : accidents et blessures
+      body = <RefereeEvaluationForm match={db.Match.find((x) => x.id === match.id) ?? match} onSaved={() => setFlow({ kind: 'accidents' })} />
+      break
+    case 'accidents':
+      title = 'Accidents et blessures'
+      body = <AccidentStep match={match} onDone={close} />
       break
     case 'close': {
       const items = closureChecklist({ ...match, home_score: scoreFromEvents(match, events).home, away_score: scoreFromEvents(match, events).away }, events, db.Lineup.filter((l) => l.match_id === match.id), { knockout: isKnockout(match) })
@@ -705,8 +713,8 @@ function FlowDialog({ flow, setFlow, match, events, act, ls, d }: { d: ReturnTyp
     }
   }
   return (
-    <Dialog open onOpenChange={(o) => !o && close()}>
-      <DialogContent className="max-w-lg"><DialogHeader><DialogTitle>{title}</DialogTitle></DialogHeader>{body}<DialogFooter><Button variant="ghost" onClick={close}>Annuler</Button></DialogFooter></DialogContent>
+    <Dialog open onOpenChange={(o) => { if (o) return; if (flow.kind === 'evaluate') setFlow({ kind: 'accidents' }); else if (flow.kind !== 'accidents') close() }}>
+      <DialogContent className="max-w-lg"><DialogHeader><DialogTitle>{title}</DialogTitle></DialogHeader>{body}{flow.kind !== 'accidents' && <DialogFooter><Button variant="ghost" onClick={flow.kind === 'evaluate' ? () => setFlow({ kind: 'accidents' }) : close}>{flow.kind === 'evaluate' ? 'Passer' : 'Annuler'}</Button></DialogFooter>}</DialogContent>
     </Dialog>
   )
 }

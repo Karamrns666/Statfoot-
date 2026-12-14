@@ -21,9 +21,19 @@ test('fin de match : accidents et blessures, puis page Accidents', async ({ page
     const K = 'statfoot:v1:'
     const get = (n) => JSON.parse(localStorage.getItem(K + n) || '[]')
     const set = (n, v) => localStorage.setItem(K + n, JSON.stringify(v))
-    const lus = get('Lineup'), players = get('Player')
-    const ms = get('Match').filter((m) => m.status === 'finished' && m.season_id === 'season_2026' && lus.some((l) => l.match_id === m.id && l.starter_ids?.length >= 3))
+    const players = get('Player')
+    let lus = get('Lineup')
+    const squad = (t) => players.filter((p) => p.team_id === t && p.status !== 'inactive')
+    // deux matchs terminés dont les deux équipes ont au moins 3 joueurs ; compositions créées si absentes
+    const ms = get('Match').filter((m) => m.status === 'finished' && squad(m.home_team_id).length >= 3 && squad(m.away_team_id).length >= 3)
     const [a, b] = ms
+    for (const m of [a, b]) for (const t of [m.home_team_id, m.away_team_id]) {
+      if (lus.some((l) => l.match_id === m.id && l.team_id === t && l.starter_ids?.length >= 3)) continue
+      const ids = squad(t).slice(0, 7).map((p) => p.id)
+      lus = lus.filter((l) => !(l.match_id === m.id && l.team_id === t))
+      lus.push({ id: `e2e_lu_${m.id}_${t}`, match_id: m.id, team_id: t, starter_ids: ids, present_ids: ids, goalkeeper_id: ids[0], captain_id: ids[0] })
+    }
+    set('Lineup', lus)
     const all = get('Match').map((m) => ([a.id, b.id].includes(m.id) ? { ...m, sheet: { ...(m.sheet ?? {}), accidents: undefined }, referee_name: 'Arbitre Test' } : m))
     set('Match', all)
     const lu = lus.find((l) => l.match_id === b.id && l.team_id === b.home_team_id)

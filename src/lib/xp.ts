@@ -26,7 +26,17 @@ export const XP_DEFAULTS: Record<XPKey, number> = {
   min_matches_awards: 1,
   // ⚠️ Coefficients d'importance (clean sheet × importance) : valeurs à confirmer par la ligue → neutres (×1) par défaut.
   importance_league_phase: 1, importance_gold: 1, importance_silver: 1, importance_knockout: 1,
+  mult_7_8: 1.5, mult_9plus: 1,
 }
+
+/**
+ * Barème v2 (MASTER, CHALLENGER) : seul le multiplicateur selon le rang de l'adversaire change, avec 4 paliers
+ * (×3, ×2, ×1,5, ×1). Le barème v1 (3 paliers ×2, ×1,5, ×1) reste celui de la pré-saison et des saisons passées.
+ * Toutes les autres valeurs (buts, gardiens, discipline…) sont communes aux deux barèmes.
+ */
+export const XP_V2_DEFAULTS: Partial<Record<XPKey, number>> = { mult_top3: 3, mult_4_6: 2, mult_7_8: 1.5, mult_9plus: 1 }
+export const XP_V2_KEYS: XPKey[] = ['mult_top3', 'mult_4_6', 'mult_7_8', 'mult_9plus']
+export type XPScale = 'v1' | 'v2'
 
 export const XP_LABELS: Record<XPKey, string> = {
   goal: 'But', assist: 'Passe décisive',
@@ -35,16 +45,40 @@ export const XP_LABELS: Record<XPKey, string> = {
   per_suspension_match: 'Par match de suspension', clean_sheet_gk: 'Clean sheet gardien (× importance)', save: 'Arrêt', penalty_saved: 'Penalty arrêté',
   shootout_saved: 'Tir au but arrêté', goal_conceded_gk: 'But encaissé (gardien)', motm: 'Homme du match', player_of_month: 'Joueur du mois', team_of_month: 'Équipe du mois',
   goal_of_month: 'But du mois', min_matches_awards: "Matchs minimum (Ballon d'or / Gant d'or)",
+  mult_7_8: 'Multiplicateur adversaire classé 7e–8e', mult_9plus: 'Multiplicateur adversaire classé 9e et +',
   importance_league_phase: 'Importance — phase de ligue', get importance_gold() { return `Importance — ${phaseName('gold')}` }, get importance_silver() { return `Importance — ${phaseName('silver')}` }, importance_knockout: 'Importance — phases finales',
 }
 export const XP_KEYS = Object.keys(XP_DEFAULTS) as XPKey[]
-export const MULTIPLIER_KEYS: XPKey[] = ['mult_top3', 'mult_4_6', 'mult_7plus', 'importance_league_phase', 'importance_gold', 'importance_silver', 'importance_knockout', 'min_matches_awards']
+export const MULTIPLIER_KEYS: XPKey[] = ['mult_top3', 'mult_4_6', 'mult_7plus', 'mult_7_8', 'mult_9plus', 'importance_league_phase', 'importance_gold', 'importance_silver', 'importance_knockout', 'min_matches_awards']
 
-export type XPConfig = Record<XPKey, number>
-export function xpConfig(rules: XPRule[], seasonId?: string | null): XPConfig {
-  const cfg = { ...XP_DEFAULTS }
-  for (const r of rules) if (!seasonId || r.season_id === seasonId) cfg[r.key] = r.value
+export type XPConfig = Record<XPKey, number> & { scale?: XPScale }
+/**
+ * Barème d'une saison. v1 : valeurs par défaut + lignes de la saison (identique au calcul d'avant le barème v2).
+ * v2 : la même chose, puis les 4 paliers du multiplicateur v2 (par défaut, puis réglés dans l'admin).
+ */
+export function xpConfig(rules: XPRule[], seasonId?: string | null, scale: XPScale = 'v1'): XPConfig {
+  const cfg: XPConfig = { ...XP_DEFAULTS, scale }
+  for (const r of rules) if ((!seasonId || r.season_id === seasonId) && r.scale !== 'v2') cfg[r.key] = r.value
+  if (scale === 'v2') {
+    Object.assign(cfg, XP_V2_DEFAULTS)
+    for (const r of rules) if ((!seasonId || r.season_id === seasonId) && r.scale === 'v2' && XP_V2_KEYS.includes(r.key)) cfg[r.key] = r.value
+  }
   return cfg
+}
+
+/**
+ * Barème d'un match : la PRÉ-SAISON (phase de ligue) est TOUJOURS en v1, même rouverte ou corrigée ; sinon la version
+ * figée sur le match, puis celle de la compétition ; un championnat créé par le générateur (MASTER / CHALLENGER) et les
+ * matchs « Championnat » sont en v2, ainsi que les phases finales d'une saison qui a un tel championnat.
+ */
+export function xpScaleOf(match: Pick<Match, 'stage' | 'competition_id' | 'season_id' | 'xp_scale'>, competitions: Pick<Competition, 'id' | 'phase' | 'season_id' | 'xp_scale' | 'calendar'>[]): XPScale {
+  const comp = competitions.find((c) => c.id === match.competition_id)
+  if (comp?.phase === 'league_phase' && !isKnockout(match)) return 'v1'
+  if (match.xp_scale) return match.xp_scale
+  if (comp?.xp_scale) return comp.xp_scale
+  if (comp?.calendar || match.stage === 'league') return 'v2'
+  if ((isKnockout(match) || comp?.phase === 'knockout') && competitions.some((c) => c.season_id === match.season_id && (c.calendar || c.xp_scale === 'v2'))) return 'v2'
+  return 'v1'
 }
 
 /** Multiplicateur selon le rang de l'adversaire avant le match (null = pas encore de classement → ×1). */
@@ -52,7 +86,9 @@ export function opponentMultiplier(rank: number | null | undefined, cfg: XPConfi
   if (!rank) return 1
   if (rank <= 3) return cfg.mult_top3
   if (rank <= 6) return cfg.mult_4_6
-  return cfg.mult_7plus
+  if (cfg.scale !== 'v2') return cfg.mult_7plus
+  if (rank <= 8) return cfg.mult_7_8
+  return cfg.mult_9plus
 }
 
 export function importanceOf(match: Pick<Match, 'stage'>, comp: Pick<Competition, 'phase'> | undefined, cfg: XPConfig) {
@@ -179,8 +215,11 @@ const line = (player_id: string, key: XPKey, cfg: XPConfig, count: number, mult:
  *   arrondi à l'entier sur chaque ligne.
  * `score` permet le calcul en direct (match non clôturé).
  */
-export function matchXPLines(data: XPData, match: Match, cfg: XPConfig, opts: { rankCache?: Map<string, Map<string, number>>; score?: { home: number; away: number } } = {}): XPLine[] {
+export function matchXPLines(data: XPData, match: Match, cfg0: XPConfig, opts: { rankCache?: Map<string, Map<string, number>>; score?: { home: number; away: number } } = {}): XPLine[] {
   const out: XPLine[] = []
+  // barème du match : v1 (pré-saison, figé) ou v2 (MASTER / CHALLENGER : nouveau multiplicateur)
+  const scale = xpScaleOf(match, data.competitions)
+  const cfg = (cfg0.scale ?? 'v1') === scale ? cfg0 : xpConfig(data.xpRules, match.season_id, scale)
   const evs = data.events.filter((e) => e.match_id === match.id)
   const rk = roundKey(match)
   const comp = data.competitions.find((c) => c.id === match.competition_id)

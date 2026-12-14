@@ -55,6 +55,7 @@ function ExampleTable({ lines, total }: { lines: XPLine[]; total: number }) {
 export function XPExplainer({ seasonId, className }: { seasonId?: string | null; className?: string }) {
   const { league } = useData()
   const cfg = useMemo(() => xpConfig(league.xpRules, seasonId), [league.xpRules, seasonId])
+  const cfg2 = useMemo(() => xpConfig(league.xpRules, seasonId, 'v2'), [league.xpRules, seasonId])
   const examples = useMemo(() => xpExamples(cfg), [cfg])
   // 1re journée notée en v2 (matchs datés à partir de V2_FROM dans la saison affichée)
   const v2Round = useMemo(() => { const r = league.matches.filter((m) => (!seasonId || m.season_id === seasonId) && (m.date ?? '').slice(0, 10) >= V2_FROM && m.round != null).map((m) => m.round!); return r.length ? Math.min(...r) : null }, [league.matches, seasonId])
@@ -80,9 +81,12 @@ export function XPExplainer({ seasonId, className }: { seasonId?: string | null;
           <Block title="Buts et passes">
             <Item label={XP_LABELS.goal} value={`${pts(cfg, 'goal')} × mult.`} />
             <Item label={XP_LABELS.assist} value={`${pts(cfg, 'assist')} × mult.`} />
-            <Item label="Adversaire classé 1er à 3e" value={mult(cfg.mult_top3)} note="classement avant la journée" />
-            <Item label="Adversaire classé 4e à 6e" value={mult(cfg.mult_4_6)} />
-            <Item label="Adversaire classé 7e et au-delà" value={mult(cfg.mult_7plus)} />
+            <li className="py-1.5 text-xs text-muted-foreground"><b className="text-white">Pré-saison : ancien barème. À partir de MASTER et CHALLENGER : nouveau barème.</b></li>
+            <Item label="Adversaire classé 1er à 3e" value={`${mult(cfg2.mult_top3)} (pré-saison ${mult(cfg.mult_top3)})`} note="rang de l’adversaire dans sa compétition avant la journée ; en J1, ordre de la répartition" />
+            <Item label="Adversaire classé 4e à 6e" value={`${mult(cfg2.mult_4_6)} (pré-saison ${mult(cfg.mult_4_6)})`} />
+            <Item label="Adversaire classé 7e à 8e" value={`${mult(cfg2.mult_7_8)} (pré-saison ${mult(cfg.mult_7plus)})`} />
+            <Item label="Adversaire classé 9e et au-delà" value={`${mult(cfg2.mult_9plus)} (pré-saison ${mult(cfg.mult_7plus)})`} note="MASTER : 9e à 11e ; CHALLENGER : 9e à 10e" />
+            <li className="py-1.5 text-xs text-muted-foreground">Exemple, nouveau barème : un but contre le 2e = {num(cfg2.goal * cfg2.mult_top3)} XP, contre le 5e = {num(cfg2.goal * cfg2.mult_4_6)} XP, contre le 7e = {num(cfg2.goal * cfg2.mult_7_8)} XP, contre le 10e = {num(cfg2.goal * cfg2.mult_9plus)} XP. Les XP des gardiens ne changent pas.</li>
             <Item label="Adversaire pas encore classé" value={mult(1)} note="avant le premier match de la compétition" />
           </Block>
           <Block title="Gardien">

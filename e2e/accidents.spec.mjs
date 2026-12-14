@@ -124,7 +124,7 @@ test('fin de match : accidents et blessures, puis page Accidents', async ({ page
   await expect(page.getByText(/Clôturé · superadmin@mbl\.ma/)).toBeVisible()
   await expect(page.getByText(/E-mail copié · /)).toBeVisible()
   await expect(page.getByText(/Envoyé depuis le site · /)).toBeVisible()
-  await page.getByRole('button', { name: 'Fermer' }).click()
+  await page.getByRole('button', { name: 'Fermer', exact: true }).first().click()
 
   // joueur SANS CIN : ligne à compléter, saisie, enregistrement dans la fiche
   await items.filter({ hasText: ids.p2 }).click()
@@ -138,7 +138,7 @@ test('fin de match : accidents et blessures, puis page Accidents', async ({ page
   await expect(page.getByText('E-mail copié').first()).toBeVisible()
   const saved = await page.evaluate((id) => JSON.parse(localStorage.getItem('statfoot:v1:Player')).find((p) => p.id === id).cin, ids.p2id)
   expect(saved).toBe('BB222222')
-  await page.getByRole('button', { name: 'Fermer' }).click()
+  await page.getByRole('button', { name: 'Fermer', exact: true }).first().click()
   await expect(items.filter({ hasText: ids.p1 })).toContainText('Clôturé')
   await expect(items.filter({ hasText: ids.p2 })).toContainText('E-mail prêt')
 

@@ -7,7 +7,7 @@ import { REGLEMENT } from './reglement'
 import { allPlayerLogs, type PlayerMatchLine } from './badges'
 import { isPlayed } from './standings'
 import { roundTier } from './rounds'
-import { computePlayerXP, type PlayerXP, type XPData } from './xp'
+import { computePlayerXP, xpScaleOf, type PlayerXP, type XPData } from './xp'
 
 // ---------------------------------------------------------------------------
 //  Disposition 6 contre 6 : 1 gardien + 5 joueurs de champ (pas de postes)
@@ -140,8 +140,14 @@ export function periodRewards(data: XPData, seasonId: string, p: Period, competi
   if (sc) out.push({ key: 'top_scorer', player_id: sc.player_id, team_id: sc.team_id, value: sc.goals, unit: sc.goals > 1 ? 'buts' : 'but', detail: pl(sc) })
   const as = [...x].filter((s) => s.assists > 0).sort((a, b) => b.assists - a.assists || b.goals - a.goals || a.matches - b.matches)[0]
   if (as) out.push({ key: 'top_assist', player_id: as.player_id, team_id: as.team_id, value: as.assists, unit: as.assists > 1 ? 'passes' : 'passe', detail: pl(as) })
+  // MASTER / CHALLENGER (barème v2) : Gant d'or de la période au taux d'arrêt ; pré-saison : inchangé (XP)
+  if (ms.every((m) => xpScaleOf(m, data.competitions) === 'v2')) {
+    const g = [...x].filter((s) => s.gk_matches > 0 && s.save_rate != null).sort((a, b) => b.save_rate! - a.save_rate! || b.stops - a.stops || a.conceded / a.gk_matches - b.conceded / b.gk_matches || b.clean_sheets - a.clean_sheets)[0]
+    if (g) out.push({ key: 'best_keeper', player_id: g.player_id, team_id: g.team_id, value: Math.round(g.save_rate! * 1000) / 10, unit: '% d’arrêts', detail: `${g.stops} arrêt${g.stops > 1 ? 's' : ''}, ${g.conceded} but${g.conceded > 1 ? 's' : ''} encaissé${g.conceded > 1 ? 's' : ''}, ${g.clean_sheets} clean sheet${g.clean_sheets > 1 ? 's' : ''} · ${g.xp} XP` })
+  } else {
   const gk = [...x].filter((s) => s.gk_matches > 0).sort((a, b) => b.xp - a.xp || b.clean_sheets - a.clean_sheets || b.saves - a.saves || a.conceded - b.conceded)[0]
   if (gk) out.push({ key: 'best_keeper', player_id: gk.player_id, team_id: gk.team_id, value: gk.saves, unit: 'arrêts', detail: `${gk.clean_sheets} clean sheet${gk.clean_sheets > 1 ? 's' : ''}, ${gk.conceded} but${gk.conceded > 1 ? 's' : ''} encaissé${gk.conceded > 1 ? 's' : ''} · ${gk.xp} XP` })
+  }
   // meilleure équipe : points sur la période, puis différence de buts, puis buts marqués
   const pw = REGLEMENT.points.win, pd = REGLEMENT.points.draw, plz = REGLEMENT.points.loss
   const t = new Map<string, { pts: number; gf: number; ga: number; w: number; d: number; l: number }>()

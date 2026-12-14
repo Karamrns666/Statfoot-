@@ -53,6 +53,8 @@ export interface Competition extends BaseEntity {
   /** division issue de la phase de sélection */
   parent_id?: string
   /** championnat aller simple : calendrier généré (graine rejouable, date de départ, décalage) */
+  /** barème XP de la compétition (par défaut : v1 pour la pré-saison, v2 pour un championnat MASTER / CHALLENGER) */
+  xp_scale?: 'v1' | 'v2'
   calendar?: { seed: number; start: string; offset_weeks: number; created_at: string; created_by?: string; matches: number }
   /** Art. 17.3 : ordre fixé par tirage au sort par Ardentia (égalité parfaite) */
   draw_order?: string[]
@@ -226,6 +228,8 @@ export interface Match extends BaseEntity {
   validated_at?: string
   validated_by?: string
   opponent_rank_snapshot?: { home_rank: number | null; away_rank: number | null }
+  /** barème XP utilisé (figé à la clôture) : v1 = pré-saison, v2 = MASTER / CHALLENGER et suivantes */
+  xp_scale?: 'v1' | 'v2'
   motm_player_id?: string
   motm_vote_closes_at?: string
   /** match reporté (intempéries…) : date initialement prévue et motif ; `date` = date où il a été joué */
@@ -349,7 +353,10 @@ export type XPKey =
   | 'goal_conceded_gk' | 'player_of_month' | 'team_of_month' | 'goal_of_month' | 'min_matches_awards'
   | 'importance_league_phase' | 'importance_gold' | 'importance_silver' | 'importance_knockout'
   | 'motm'
-export interface XPRule extends BaseEntity { season_id: string; key: XPKey; value: number }
+  /** barème v2 (MASTER, CHALLENGER et suivantes) : paliers 7e–8e et 9e et +, XP « taux d'arrêt » du gardien, minimum du Gant d'or */
+  | 'mult_7_8' | 'mult_9plus' | 'gk_save_rate' | 'gk_min_matches_glove'
+/** `scale: 'v2'` = valeur du barème v2 ; sans `scale` = barème v1 (pré-saison et saisons passées, figé) */
+export interface XPRule extends BaseEntity { season_id: string; key: XPKey; value: number; scale?: 'v2' }
 
 /** Art. 19 — affaire du conseil de discipline (seule la décision retenue est publiée, jamais le détail des votes). */
 export interface DisciplineCase extends BaseEntity {

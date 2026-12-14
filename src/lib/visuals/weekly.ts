@@ -3,7 +3,7 @@
 // Uniquement la journée et la compétition choisies. Le Match des capitaines n'est jamais lu (données séparées).
 import type { Competition, Player, Team } from '@/types/entities'
 import { isPlayed, competitionStandings, type StandingRow } from '@/lib/standings'
-import { computePlayerXP, matchXPLines, xpConfig, type XPData } from '@/lib/xp'
+import { computePlayerXP, fmtRate, gloveMin, matchXPLines, xpConfig, xpScaleOf, type XPData } from '@/lib/xp'
 import { keeperMatchStats } from '@/lib/matchEngine'
 import type { LeagueData } from '@/lib/stats'
 import { shortName } from './model'
@@ -98,7 +98,7 @@ export function keeperChanges(league: LeagueData, competitionId: string, round: 
 /** « journée » : uniquement la journée choisie ; « cumul » : de la 1re journée de la compétition à la journée choisie */
 export type TopPeriod = 'round' | 'cumul'
 
-const KEEPER_KEYS = new Set(['clean_sheet_gk', 'save', 'penalty_saved', 'shootout_saved', 'goal_conceded_gk'])
+const KEEPER_KEYS = new Set(['clean_sheet_gk', 'save', 'penalty_saved', 'shootout_saved', 'goal_conceded_gk', 'gk_save_rate'])
 
 /** Matchs joués pris en compte : la journée choisie, ou le cumul jusqu'à elle (même compétition). */
 export function topMatches(league: Pick<LeagueData, 'matches'>, competitionId: string, round: number, period: TopPeriod = 'round') {
@@ -114,13 +114,15 @@ export function topMatches(league: Pick<LeagueData, 'matches'>, competitionId: s
  */
 export function weeklyTop(league: LeagueData & XPData, competitionId: string, round: number, kind: TopKind, n = 10, period: TopPeriod = 'round'): TopEntry[] {
   const ms = topMatches(league, competitionId, round, period)
+  // MASTER / CHALLENGER (barème v2) : gardiens classés au taux d'arrêt (penalties arrêtés compris)
+  const v2 = ms.length > 0 && ms.every((m) => xpScaleOf(m, league.competitions) === 'v2')
   const P = new Map(league.players.map((p) => [p.id, p])), T = new Map(league.teams.map((t) => [t.id, t]))
   const xp = new Map<string, number>(), kxp = new Map<string, number>(), assists = new Map<string, number>(), saves = new Map<string, number>(), goals = new Map<string, number>()
   const add = (m: Map<string, number>, k: string, v: number) => m.set(k, (m.get(k) ?? 0) + v)
   const teamOf = new Map<string, string>()
   // gardiens : XP des matchs où le joueur a gardé le but (répartition du match centre : chaque gardien a ses propres
   // lignes XP, y compris en cas de changement de gardien), arrêts, buts encaissés pendant qu'il était dans les buts
-  const gkXP = new Map<string, number>(), conceded = new Map<string, number>(), cleanSheets = new Map<string, number>()
+  const gkXP = new Map<string, number>(), conceded = new Map<string, number>(), cleanSheets = new Map<string, number>(), gkMatches = new Map<string, number>()
   for (const m of ms) {
     const cfg = xpConfig(league.xpRules, m.season_id)
     const lines = matchXPLines(league, m, cfg)
@@ -132,7 +134,7 @@ export function weeklyTop(league: LeagueData & XPData, competitionId: string, ro
     for (const tid of [m.home_team_id, m.away_team_id]) {
       const lu = league.lineups.find((l) => l.match_id === m.id && l.team_id === tid)
       for (const k of keeperMatchStats(m, lu, evs, tid)) {
-        add(saves, k.player_id, k.saves); add(conceded, k.player_id, k.conceded); add(cleanSheets, k.player_id, k.clean_sheet ? 1 : 0)
+        add(saves, k.player_id, k.saves + (v2 ? k.penalties_saved : 0)); add(conceded, k.player_id, k.conceded); add(cleanSheets, k.player_id, k.clean_sheet ? 1 : 0); add(gkMatches, k.player_id, 1)
         add(gkXP, k.player_id, lines.filter((l) => l.player_id === k.player_id).reduce((a, l) => a + l.points, 0))
         teamOf.set(k.player_id, tid); if (!kxp.has(k.player_id)) kxp.set(k.player_id, 0)
       }
@@ -147,6 +149,12 @@ export function weeklyTop(league: LeagueData & XPData, competitionId: string, ro
     list = [...goals.entries()].filter(([pid, v]) => P.has(pid) && v > 0)
       .map(([pid, v]) => ({ pid, v, x: xp.get(pid) ?? 0, mj: st.get(pid)?.matches ?? 1, ot: st.get(pid)?.shot.on_target ?? 0, a: assists.get(pid) ?? 0, name: nameOf(pid) }))
       .sort((a, b) => b.v - a.v || a.mj - b.mj || b.ot - a.ot || b.a - a.a || a.name.localeCompare(b.name, 'fr'))
+  } else if (kind === 'keepers' && v2) {
+    // taux d'arrêt ; en cumul, minimum 3 matchs dans les buts (ou le nombre de journées jouées s'il est plus petit)
+    const rounds = new Set(ms.map((m) => m.round)).size, min = period === 'cumul' ? Math.min(gloveMin(league, ms[0]?.season_id), rounds) : 1
+    list = [...gkXP.keys()].filter((pid) => P.has(pid) && (gkMatches.get(pid) ?? 0) >= min && (saves.get(pid) ?? 0) + (conceded.get(pid) ?? 0) > 0)
+      .map((pid) => { const sv = saves.get(pid) ?? 0, c = conceded.get(pid) ?? 0; return { pid, v: sv / (sv + c), x: gkXP.get(pid) ?? 0, s: sv, c: c / (gkMatches.get(pid) ?? 1), cs: cleanSheets.get(pid) ?? 0, name: nameOf(pid) } })
+      .sort((a, b) => b.v - a.v || b.s - a.s || a.c - b.c || b.cs - a.cs || a.name.localeCompare(b.name, 'fr'))
   } else if (kind === 'keepers') {
     // gardiens ayant joué dans les buts, classés par XP (barème existant) ; XP négatifs après les positifs ;
     // départage : plus d'arrêts, moins de buts encaissés, plus de clean sheets, puis nom
@@ -169,6 +177,7 @@ export function weeklyTop(league: LeagueData & XPData, competitionId: string, ro
     const value = e.v
     if (kind === 'keepers') {
       const sv = saves.get(e.pid) ?? 0, cc = conceded.get(e.pid) ?? 0
+      if (v2) return { player: p, team, value: Math.round(value * 1000) / 10, xp: e.x, rank, name: shortName(p), display: fmtRate(value), saves: sv, detail: `${plural(sv, 'arrêt', 'arrêts')} · ${plural(cc, 'encaissé', 'encaissés')} · ${fmtXP(e.x)}` }
       return { player: p, team, value, xp: e.x, rank, name: shortName(p), display: fmtXP(value), saves: sv, detail: `${plural(sv, 'arrêt', 'arrêts')} · ${plural(cc, 'encaissé', 'encaissés')}` }
     }
     return { player: p, team, value, xp: e.x, rank, name: shortName(p), display: kind === 'xp' ? fmtXP(value) : `${value} ${Math.abs(value) > 1 ? many : one}` }

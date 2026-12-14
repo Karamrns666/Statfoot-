@@ -11,11 +11,20 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { toast } from '@/components/ui/toast'
-import { computePlayerXP, isPlayed, teamRankBefore, xpConfig, XP_DEFAULTS, XP_KEYS, XP_LABELS, MULTIPLIER_KEYS } from '@/lib/stats'
+import { computePlayerXP, isPlayed, teamRankBefore, xpConfig, xpScaleOf, XP_DEFAULTS, XP_V2_DEFAULTS, XP_LABELS, XP_LABELS_V1, MULTIPLIER_KEYS } from '@/lib/stats'
 import { fmtDate, playerName } from '@/lib/format'
 import type { XPKey } from '@/types/entities'
 
-const GROUPS: { title: string; keys: XPKey[] }[] = [
+// Barème v2 (MASTER, CHALLENGER et suivantes) : modifiable. Barème v1 (pré-saison, saisons passées) : figé, affiché pour mémoire.
+const GROUPS_V2: { title: string; keys: XPKey[] }[] = [
+  { title: 'Actions offensives', keys: ['goal', 'assist', 'mult_top3', 'mult_4_6', 'mult_7_8', 'mult_9plus'] },
+  { title: 'Résultat', keys: ['win', 'loss'] },
+  { title: 'Discipline', keys: ['yellow', 'double_yellow_total', 'red_direct', 'per_suspension_match'] },
+  { title: 'Gardien', keys: ['gk_save_rate', 'clean_sheet_gk', 'importance_league_phase', 'importance_gold', 'importance_silver', 'importance_knockout', 'penalty_saved', 'shootout_saved', 'gk_min_matches_glove'] },
+  { title: 'Homme du match', keys: ['motm'] },
+  { title: 'Bonus mensuels & trophées', keys: ['player_of_month', 'team_of_month', 'goal_of_month', 'min_matches_awards'] },
+]
+const GROUPS_V1: { title: string; keys: XPKey[] }[] = [
   { title: 'Actions offensives', keys: ['goal', 'assist', 'mult_top3', 'mult_4_6', 'mult_7plus'] },
   { title: 'Résultat', keys: ['win', 'loss'] },
   { title: 'Discipline', keys: ['yellow', 'double_yellow_total', 'red_direct', 'per_suspension_match'] },
@@ -23,66 +32,95 @@ const GROUPS: { title: string; keys: XPKey[] }[] = [
   { title: 'Homme du match', keys: ['motm'] },
   { title: 'Bonus mensuels & trophées', keys: ['player_of_month', 'team_of_month', 'goal_of_month', 'min_matches_awards'] },
 ]
+const V2_KEYS = [...new Set(GROUPS_V2.flatMap((g) => g.keys))]
+const NOTE: Partial<Record<XPKey, string>> = {
+  gk_save_rate: 'arrêts ÷ (arrêts + buts encaissés) × cette base × multiplicateur adversaire × importance ; remplace « arrêt » et « but encaissé »',
+  mult_9plus: 'en MASTER : 9e à 11e ; en CHALLENGER : 9e à 10e',
+  gk_min_matches_glove: 'les gardiens sous ce minimum sont listés à part, sous le classement',
+}
 
 export default function XPRules() {
   const { db, league } = useData()
   const { seasonId } = useAdminScope()
   const season = db.Season.find((s) => s.id === seasonId)
-  const cfg = xpConfig(db.XPRule, seasonId)
-  const [vals, setVals] = useState<Record<string, string>>(() => Object.fromEntries(XP_KEYS.map((k) => [k, String(cfg[k])])))
+  const cfg = xpConfig(db.XPRule, seasonId, 'v2')
+  const cfg1 = xpConfig(db.XPRule, seasonId)
+  const init = () => Object.fromEntries(V2_KEYS.map((k) => [k, String(cfg[k])]))
+  const [vals, setVals] = useState<Record<string, string>>(init)
   const [seasonSeen, setSeasonSeen] = useState(seasonId)
-  if (seasonSeen !== seasonId) { setSeasonSeen(seasonId); setVals(Object.fromEntries(XP_KEYS.map((k) => [k, String(cfg[k])]))) }
+  if (seasonSeen !== seasonId) { setSeasonSeen(seasonId); setVals(init()) }
   const save = async () => {
-    for (const k of XP_KEYS) {
+    for (const k of V2_KEYS) {
       const value = Number(vals[k])
       if (Number.isNaN(value)) { toast.error(`Valeur invalide : ${XP_LABELS[k]}`); return }
-      const row = db.XPRule.find((r) => r.season_id === seasonId && r.key === k)
-      if (row) { if (row.value !== value) await base44.entities.XPRule.update(row.id, { value }) }
-      else await base44.entities.XPRule.create({ season_id: seasonId, key: k, value })
     }
-    toast.success('Barème enregistré — XP recalculé partout')
+    // seules les lignes du barème v2 sont écrites : la pré-saison (v1) ne bouge jamais
+    let n = 0
+    for (const k of V2_KEYS) {
+      const value = Number(vals[k])
+      const row = db.XPRule.find((r) => r.season_id === seasonId && r.key === k && r.scale === 'v2')
+      if (row) { if (row.value !== value) { await base44.entities.XPRule.update(row.id, { value }); n++ } }
+      else if (value !== cfg[k]) { await base44.entities.XPRule.create({ season_id: seasonId, key: k, value, scale: 'v2' }); n++ }
+    }
+    toast.success(n ? `Barème v2 enregistré (${n} valeur(s)) — XP de MASTER / CHALLENGER recalculés partout` : 'Aucun changement')
   }
   const recalc = async () => {
-    // L'XP est toujours recalculé depuis les événements ; ici on refige le rang des adversaires (multiplicateur) des matchs validés.
-    const ms = db.Match.filter((m) => m.season_id === seasonId && isPlayed(m))
+    // L'XP est toujours recalculé depuis les événements ; ici on refige le rang des adversaires (multiplicateur) des matchs
+    // validés du barème v2 (MASTER / CHALLENGER). Les matchs de pré-saison (v1) ne sont jamais touchés.
+    const ms = db.Match.filter((m) => m.season_id === seasonId && isPlayed(m) && xpScaleOf(m, db.Competition) === 'v2')
     const cache = new Map()
     const unfrozen = { ...league, matches: league.matches.map((m) => ({ ...m, validated: false })) }
     let n = 0
     for (const m of ms.sort((a, b) => (a.round ?? 0) - (b.round ?? 0))) {
       const snap = { home_rank: teamRankBefore(unfrozen, m, m.home_team_id, cache), away_rank: teamRankBefore(unfrozen, m, m.away_team_id, cache) }
-      if (JSON.stringify(snap) !== JSON.stringify(m.opponent_rank_snapshot)) { await base44.entities.Match.update(m.id, { opponent_rank_snapshot: snap }); n++ }
+      if (JSON.stringify(snap) !== JSON.stringify(m.opponent_rank_snapshot) || m.xp_scale !== 'v2') { await base44.entities.Match.update(m.id, { opponent_rank_snapshot: snap, xp_scale: 'v2' }); n++ }
     }
     const total = [...computePlayerXP(league, { seasonId }).values()].reduce((a, s) => a + s.xp, 0)
-    toast.success(`Saison recalculée : ${ms.length} matchs, ${n} classement(s) adversaire mis à jour, ${total.toLocaleString('fr-FR')} XP au total`)
+    toast.success(`MASTER / CHALLENGER recalculés : ${ms.length} matchs, ${n} mis à jour, ${total.toLocaleString('fr-FR')} XP au total sur la saison`)
   }
+  const field = (k: XPKey, value: string, onChange?: (v: string) => void, label = XP_LABELS[k]) => (
+    <div key={k} className="flex items-center gap-3">
+      <label htmlFor={onChange ? `xp-${k}` : `xp1-${k}`} className="flex-1 text-sm">{label}{k.startsWith('importance') && onChange && <Badge variant="warning" className="ml-2">à confirmer</Badge>}{onChange && NOTE[k] && <span className="block text-xs text-muted-foreground">{NOTE[k]}</span>}</label>
+      <div className="relative w-28">
+        {MULTIPLIER_KEYS.includes(k) && k !== 'min_matches_awards' && k !== 'gk_min_matches_glove' && <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">×</span>}
+        <Input id={onChange ? `xp-${k}` : `xp1-${k}`} type="number" step="any" value={value} disabled={!onChange} readOnly={!onChange} onChange={(e) => onChange?.(e.target.value)} className={`h-9 text-right num text-base ${Number(value) < 0 ? 'text-sky-400' : Number(value) > 0 && !MULTIPLIER_KEYS.includes(k) ? 'text-neon' : ''}`} />
+      </div>
+    </div>
+  )
   return (
     <AdminPage title="Règles XP" subtitle={`Barème, suspensions et bonus mensuels · ${season?.name ?? ''}`}
       actions={<>
-        <Button variant="outline" onClick={recalc}><RefreshCw />Recalculer toute la saison</Button>
-        <Button variant="outline" onClick={() => setVals(Object.fromEntries(XP_KEYS.map((k) => [k, String(XP_DEFAULTS[k])])))}><RotateCcw />Valeurs par défaut</Button>
-        <Button onClick={save}><Save />Enregistrer le barème</Button>
+        <Button variant="outline" onClick={recalc}><RefreshCw />Recalculer MASTER / CHALLENGER</Button>
+        <Button variant="outline" onClick={() => setVals(Object.fromEntries(V2_KEYS.map((k) => [k, String({ ...XP_DEFAULTS, ...XP_V2_DEFAULTS }[k])])))}><RotateCcw />Valeurs par défaut</Button>
+        <Button onClick={save}><Save />Enregistrer le barème v2</Button>
       </>}>
+      <Card className="mb-4 border-neon/30"><CardContent className="pt-4 text-sm">
+        <b>Barème v2</b> : MASTER, CHALLENGER et compétitions suivantes (modifiable ci-dessous). <b>Barème v1</b> : pré-saison et saisons passées, <b>figé</b> (affiché plus bas pour mémoire). Le cumul d’un joueur = XP de pré-saison (v1) + XP de MASTER ou CHALLENGER (v2).
+      </CardContent></Card>
       <div className="grid gap-4 lg:grid-cols-2">
-        {GROUPS.map((g) => (
+        {GROUPS_V2.map((g) => (
           <Card key={g.title}>
             <CardHeader><CardTitle>{g.title}</CardTitle></CardHeader>
             <CardContent className="space-y-2">
-              {g.keys.map((k) => (
-                <div key={k} className="flex items-center gap-3">
-                  <label htmlFor={`xp-${k}`} className="flex-1 text-sm">{XP_LABELS[k]}{k.startsWith('importance') && <Badge variant="warning" className="ml-2">à confirmer</Badge>}</label>
-                  <div className="relative w-28">
-                    {MULTIPLIER_KEYS.includes(k) && k !== 'min_matches_awards' && <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">×</span>}
-                    <Input id={`xp-${k}`} type="number" step="any" value={vals[k]} onChange={(e) => setVals({ ...vals, [k]: e.target.value })} className={`h-9 text-right num text-base ${Number(vals[k]) < 0 ? 'text-sky-400' : Number(vals[k]) > 0 && !MULTIPLIER_KEYS.includes(k) ? 'text-neon' : ''}`} />
-                  </div>
-                </div>
-              ))}
+              {g.keys.map((k) => field(k, vals[k], (v) => setVals({ ...vals, [k]: v })))}
             </CardContent>
           </Card>
         ))}
       </div>
       <Card className="mt-4"><CardContent className="pt-4 text-xs text-muted-foreground">
-        <b className="text-white">Ordre d'application :</b> but et passe = valeur × multiplicateur selon le rang de l'adversaire avant la journée (rang figé à la clôture du match ; ×1 en J1 de phase de ligue ; ordre d'entrée en début de cup) · clean sheet = valeur × importance du match · autres actions = valeur · arrondi à l'entier sur chaque ligne. Un match gagné aux tirs au but compte comme un nul.
+        <b className="text-white">Ordre d'application (v2) :</b> but et passe = valeur × multiplicateur selon le rang de l'adversaire dans sa compétition avant la journée (rang figé à la clôture du match ; en J1, ordre de la répartition) · gardien = taux d’arrêt du match × base × multiplicateur adversaire × importance (aucun tir cadré subi : 0) · clean sheet = valeur × importance du match · autres actions = valeur · arrondi à l'entier sur chaque ligne. Un match gagné aux tirs au but compte comme un nul.
       </CardContent></Card>
+      <details className="mt-4 rounded-xl border border-white/10 p-3">
+        <summary className="cursor-pointer text-sm font-semibold">Barème v1 — pré-saison (figé, non modifiable)</summary>
+        <div className="mt-3 grid gap-4 lg:grid-cols-2">
+          {GROUPS_V1.map((g) => (
+            <Card key={g.title}>
+              <CardHeader><CardTitle className="text-base">{g.title}</CardTitle></CardHeader>
+              <CardContent className="space-y-2">{g.keys.map((k) => field(k, String(cfg1[k]), undefined, XP_LABELS_V1[k] ?? XP_LABELS[k]))}</CardContent>
+            </Card>
+          ))}
+        </div>
+      </details>
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
         <SuspensionsSection seasonId={seasonId} perMatch={cfg.per_suspension_match} />
         <MonthlySection seasonId={seasonId} />

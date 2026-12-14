@@ -154,11 +154,11 @@ export function computeAwards(data: LeagueData, scope: XPScope): AwardResult[] {
   const cfg = xpConfig(data.xpRules, scope.seasonId)
   const eligible = list.filter((s) => s.matches >= cfg.min_matches_awards).sort((a, b) => b.xp - a.xp || b.goals - a.goals || b.assists - a.assists || a.matches - b.matches)
   const res: AwardResult[] = []
-  const snap = (s: PlayerXP) => ({ matches: s.matches, goals: s.goals, assists: s.assists, xp: s.xp, clean_sheets: s.clean_sheets, saves: s.saves, conceded: s.conceded })
+  const snap = (s: PlayerXP) => ({ matches: s.matches, goals: s.goals, assists: s.assists, xp: s.xp, clean_sheets: s.clean_sheets, saves: s.saves, conceded: s.conceded, save_rate: s.save_rate })
   const push = (category: AwardCategory, w: PlayerXP | undefined, value: (s: PlayerXP) => number) =>
     res.push(w ? { category, player_id: w.player_id, team_id: w.team_id, value: value(w), not_awarded: false, snapshot: snap(w) } : { category, not_awarded: true })
   push('ballon_or', race(data, list, 'ballon_or', scope.seasonId)[0]?.item, (s) => s.xp)
-  push('golden_glove', race(data, list, 'golden_glove', scope.seasonId)[0]?.item, (s) => s.xp)
+  push('golden_glove', race(data, list, 'golden_glove', scope.seasonId)[0]?.item, (s) => Math.round((s.save_rate ?? 0) * 1000) / 10)
   push('top_scorer', race(data, list, 'top_scorer', scope.seasonId)[0]?.item, (s) => s.goals)
   push('top_assist', race(data, list, 'top_assist', scope.seasonId)[0]?.item, (s) => s.assists)
   push('player_of_tournament', eligible[0], (s) => s.xp)

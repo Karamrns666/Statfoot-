@@ -118,6 +118,8 @@ export async function closeMatch(data: LeagueData, match: Match, by: AdminUser |
   const patch: Partial<Match> = {
     status: 'finished', validated: true, validated_at: now(), validated_by: by?.email, home_score: s.home, away_score: s.away, home_ht_score: ht.home, away_ht_score: ht.away,
     opponent_rank_snapshot: { home_rank: teamRankBefore(unfrozen, match, match.home_team_id), away_rank: teamRankBefore(unfrozen, match, match.away_team_id) },
+    // barème XP figé sur le match (la pré-saison reste toujours en v1)
+    xp_scale: xpScaleOf(match, data.competitions),
     motm_vote_closes_at: new Date(Date.now() + (opts.voteMinutes ?? 15) * 60000).toISOString(),
     penalties: so.home.length + so.away.length > 0 || undefined, home_pens: so.home.length ? so.home_score : null, away_pens: so.away.length ? so.away_score : null,
     extra_time: evs.some((e) => e.period === 'ET1' || e.period === 'ET2') || match.extra_time,

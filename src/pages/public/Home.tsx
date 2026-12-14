@@ -42,7 +42,7 @@ import { StandingsTable } from '@/components/standings/StandingsTable'
 import { EmptyState, SectionTitle, CompetitionBadge } from '@/components/league/Bits'
 import { PlayerAvatar, PlayerLink, TeamLogo } from '@/components/league/Identity'
 import { TrophyBadge } from '@/components/awards/TrophyBadge'
-import { bestAttack, bestDefense, competitionStandings, kpis, isPlayed, race } from '@/lib/stats'
+import { bestAttack, bestDefense, competitionStandings, kpis, isPlayed, race, fmtRate } from '@/lib/stats'
 import { competitionZones } from '@/lib/zones'
 
 export default function Home() {
@@ -96,16 +96,16 @@ export default function Home() {
     out.push({ key: 'intro', kind: 'info', eyebrow: season?.name ?? 'Nouvelle saison', title: names.length > 1 ? names.join(' & ') : names[0] ?? 'Coup d’envoi', value: teamsInSeason.size || undefined, unit: teamsInSeason.size ? 'ÉQUIPES' : undefined, sub: `${teamsInSeason.size} entreprises engagées · calendrier, résultats et classements en direct.`, href: '/matchs', tone: 'white' })
     if (notStarted) return out
     const list = [...xpAll.values()]
-    const pushPlayer = (key: string, eyebrow: string, r: ReturnType<typeof race>[number] | undefined, value: number, unit: string, tone: BillboardSlide['tone']) => {
+    const pushPlayer = (key: string, eyebrow: string, r: ReturnType<typeof race>[number] | undefined, value: number, unit: string, tone: BillboardSlide['tone'], shown?: ReactNode) => {
       if (!r || !(value > 0)) return
       const p = L.player.get(r.item.player_id), t = team(r.item.team_id)
       if (!p) return
-      out.push({ key, kind: 'player', eyebrow, title: playerShort(p), value, unit, team: t, image: t?.logo_url, color: t?.primary_color, photo: sized(p.photo_url, 320), initials: initials(p), sub: t?.name, href: `/joueurs/${p.id}`, tone })
+      out.push({ key, kind: 'player', eyebrow, title: playerShort(p), value: shown ?? value, unit, team: t, image: t?.logo_url, color: t?.primary_color, photo: sized(p.photo_url, 320), initials: initials(p), sub: t?.name, href: `/joueurs/${p.id}`, tone })
     }
     const xp1 = race(league, list, 'xp', sid)[0]; pushPlayer('xp', 'Meilleur joueur · classement XP', xp1, xp1?.item.xp ?? 0, 'XP', 'orange')
     const sc = race(league, list, 'top_scorer', sid)[0]; pushPlayer('scorer', 'Meilleur buteur', sc, sc?.item.goals ?? 0, 'BUTS', 'orange')
     const as = race(league, list, 'top_assist', sid)[0]; pushPlayer('assist', 'Meilleur passeur', as, as?.item.assists ?? 0, 'PASSES', 'sky')
-    const gk = race(league, list, 'golden_glove', sid)[0]; pushPlayer('keeper', 'Meilleur gardien', gk, gk?.item.saves ?? 0, 'ARRÊTS', 'white')
+    const gk = race(league, list, 'golden_glove', sid)[0]; pushPlayer('keeper', 'Gant d’or · taux d’arrêt', gk, gk?.item.save_rate ?? 0, 'D’ARRÊTS', 'white', fmtRate(gk?.item.save_rate))
     const pushTeam = (key: string, eyebrow: string, id: string | undefined, value: ReactNode, unit: string, sub: string, tone: BillboardSlide['tone']) => {
       const t = team(id); if (!t) return
       out.push({ key, kind: 'team', eyebrow, title: t.name, value, unit, team: t, image: t.logo_url, color: t.primary_color, sub, href: `/equipes/${t.id}`, tone })
@@ -222,7 +222,7 @@ export default function Home() {
           </div>
         </div>
         <div className="lg:col-span-2">
-          <SectionTitle title={`Top gardiens${archive ? ` · ${archive.name.replace('Saison ', '')}` : ''}`} accent="#3b82f6" action={<TrophyBadge category="golden_glove" size={36} />} />
+          <SectionTitle title={`Top gardiens${archive ? ` · ${archive.name.replace('Saison ', '')}` : ''}`} subtitle="Classés au taux d’arrêt, minimum 3 matchs" accent="#3b82f6" action={<TrophyBadge category="golden_glove" size={36} />} />
           <Card>
             <CardContent className="divide-y divide-white/5 p-2 sm:p-3">
               {keepers.map((g, i) => {
@@ -236,10 +236,10 @@ export default function Home() {
                       <PlayerLink player={p} className="block truncate font-semibold" />
                       <div className="text-xs text-muted-foreground">{t?.name}</div>
                     </div>
-                    <div className="grid grid-cols-3 gap-3 text-center">
-                      <div><div className="num text-lg text-award-blue">{g.clean_sheets}</div><div className="text-[10px] uppercase text-muted-foreground">CS</div></div>
-                      <div><div className="num text-lg">{g.saves}</div><div className="text-[10px] uppercase text-muted-foreground"><Hand className="inline size-3" /> Arr.</div></div>
-                      <div><div className="num text-lg text-neon">{g.xp}</div><div className="text-[10px] uppercase text-muted-foreground">XP</div></div>
+                    <div className="grid grid-cols-[auto_auto_auto] items-end gap-3 text-center">
+                      <div><div className="num text-xs text-muted-foreground">{g.gk_matches} MJ · {g.clean_sheets} CS</div><div className="text-[10px] text-muted-foreground"><Hand className="inline size-3" /> {g.stops} arr. · {g.conceded} BC</div></div>
+                      <div><div className="num text-lg text-award-blue">{fmtRate(g.save_rate)}</div><div className="text-[10px] uppercase text-muted-foreground">Taux d’arrêt</div></div>
+                      <div><div className="num text-xs text-neon">{g.xp}</div><div className="text-[10px] uppercase text-muted-foreground">XP</div></div>
                     </div>
                   </div>
                 )

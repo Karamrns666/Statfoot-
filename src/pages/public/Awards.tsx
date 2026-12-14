@@ -16,7 +16,7 @@ import { FitName, PlayerAvatar, RoleBadge, TeamLogo } from '@/components/league/
 import { AWARD_STYLE, TrophyBadge } from '@/components/awards/TrophyBadge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { competitionStandings, race, AWARD_LABELS, type PlayerXP, type Ranked, type RaceKey, type StandingRow } from '@/lib/stats'
+import { competitionStandings, fmtRate, gloveMin, gloveUnranked, race, AWARD_LABELS, type PlayerXP, type Ranked, type RaceKey, type StandingRow } from '@/lib/stats'
 import { playerName } from '@/lib/format'
 import type { Award, AwardCategory, Competition } from '@/types/entities'
 import type { XPScope } from '@/lib/xp'
@@ -62,7 +62,8 @@ export default function Awards() {
   )
 }
 
-function metric(key: RaceKey, s: PlayerXP) {
+function metric(key: RaceKey, s: PlayerXP): { v: number | string; u: string } {
+  if (key === 'golden_glove') return { v: fmtRate(s.save_rate), u: 'd’arrêts' }
   if (key === 'top_scorer') return { v: s.goals, u: 'buts' }
   if (key === 'top_assist') return { v: s.assists, u: 'passes' }
   return { v: s.xp, u: 'XP' }
@@ -71,14 +72,21 @@ function metric(key: RaceKey, s: PlayerXP) {
 function PlayerRace({ scope, raceKey, category }: { scope: XPScope; raceKey: RaceKey; category: AwardCategory }) {
   const rookie = useRookie()
   const L = useLookup()
+  const { league } = useData()
   const list = useRace(scope, raceKey)
+  const all = usePlayerXP(scope)
   const st = AWARD_STYLE[category]
   const top = list[0]
+  // Gant d'or : gardiens sous le minimum de matchs, listés à part avec leur taux
+  const glove = raceKey === 'golden_glove'
+  const min = glove ? gloveMin(league, scope.seasonId) : 0
+  const unranked = useMemo(() => (glove ? gloveUnranked(league, [...all.values()], scope.seasonId) : []), [glove, league, all, scope.seasonId])
+  const criteria = glove ? `Gardiens classés au taux d’arrêt (arrêts ÷ tirs cadrés subis), minimum ${min} matchs` : st.criteria
   return (
     <section>
       <div className="mb-4 flex items-center gap-3">
         <TrophyBadge category={category} size={52} />
-        <div><h2 className="title-caps text-3xl" style={{ color: st.color }}>{st.label}</h2><p className="text-xs text-muted-foreground">{st.criteria}</p></div>
+        <div><h2 className="title-caps text-3xl" style={{ color: st.color }}>{st.label}</h2><p className="text-xs text-muted-foreground">{criteria}</p></div>
       </div>
       {!top ? <EmptyState title="Non attribué">Aucun joueur éligible pour l'instant.</EmptyState> : (
         <div className="grid gap-4 lg:grid-cols-5">
@@ -93,9 +101,9 @@ function PlayerRace({ scope, raceKey, category }: { scope: XPScope; raceKey: Rac
                     <PlayerAvatar player={p} team={t} size={38} />
                     <div className="min-w-0 flex-1"><div className="truncate font-semibold">{playerName(p)}</div><div className="flex items-center gap-1.5 text-xs text-muted-foreground"><TeamLogo team={t} size="xs" />{t?.short_name}{p && rookie(p) && <RookieBadge />}</div></div>
                     {raceKey === 'golden_glove'
-                      ? <div className="grid grid-cols-4 gap-2 text-center text-[10px] uppercase text-muted-foreground"><div><div className="num text-base text-white">{r.item.gk_matches}</div>MJ</div><div><div className="num text-base text-white">{r.item.clean_sheets}</div>CS</div><div><div className="num text-base text-white">{r.item.saves}</div>Arr.</div><div><div className="num text-base text-white">{r.item.conceded}</div>BC</div></div>
+                      ? <GloveStats s={r.item} />
                       : <div className="hidden gap-3 text-center text-[10px] uppercase text-muted-foreground sm:flex"><div><div className="num text-base text-white">{r.item.matches}</div>MJ</div><div><div className="num text-base text-white">{r.item.goals}</div>Buts</div><div><div className="num text-base text-white">{r.item.assists}</div>Passes</div></div>}
-                    <div className="w-16 text-right"><span className="num text-2xl" style={{ color: st.color }}>{m.v}</span><div className="text-[10px] uppercase text-muted-foreground">{m.u}</div></div>
+                    <div className={cn('text-right', glove ? 'w-20' : 'w-16')}><span className={cn('num', glove ? 'text-xl' : 'text-2xl')} style={{ color: st.color }}>{m.v}</span><div className="text-[10px] uppercase text-muted-foreground">{m.u}</div></div>
                   </Link>
                 )
               })}
@@ -103,7 +111,34 @@ function PlayerRace({ scope, raceKey, category }: { scope: XPScope; raceKey: Rac
           </Card>
         </div>
       )}
+      {glove && unranked.length > 0 && (
+        <Card className="mt-4">
+          <CardHeader className="pb-2"><CardTitle className="text-base">Pas encore classés : moins de {min} matchs</CardTitle></CardHeader>
+          <CardContent className="divide-y divide-white/5 p-2 sm:p-3" aria-label="Gardiens pas encore classés">
+            {unranked.map((s) => {
+              const p = L.player.get(s.player_id), t = L.team.get(s.team_id)
+              return (
+                <Link key={s.player_id} to={`/joueurs/${s.player_id}`} className="flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-white/[.03]">
+                  <PlayerAvatar player={p} team={t} size={32} />
+                  <div className="min-w-0 flex-1"><div className="truncate text-sm font-semibold">{playerName(p)}</div><div className="flex items-center gap-1.5 text-xs text-muted-foreground"><TeamLogo team={t} size="xs" />{t?.short_name}</div></div>
+                  <GloveStats s={s} />
+                  <div className="w-20 text-right"><span className="num text-lg text-muted-foreground">{fmtRate(s.save_rate)}</span></div>
+                </Link>
+              )
+            })}
+          </CardContent>
+        </Card>
+      )}
     </section>
+  )
+}
+
+/** MJ · CS · ARRÊTS · BC, et l'XP en petit */
+function GloveStats({ s }: { s: PlayerXP }) {
+  return (
+    <div className="grid grid-cols-5 gap-1.5 text-center text-[10px] uppercase text-muted-foreground sm:gap-2">
+      {([['MJ', s.gk_matches], ['CS', s.clean_sheets], ['Arr.', s.stops], ['BC', s.conceded], ['XP', s.xp]] as const).map(([l, v]) => <div key={l}><div className={cn('num', l === 'XP' ? 'text-xs text-neon' : 'text-base text-white')}>{v}</div>{l}</div>)}
+    </div>
   )
 }
 
@@ -121,10 +156,11 @@ function HeroCard({ r, raceKey, color }: { r: Ranked<PlayerXP>; raceKey: RaceKey
         {p && rookie(p) && <div className="mt-2"><RookieBadge /></div>}
         <div className="mt-4 grid w-full grid-cols-4 gap-2 rounded-2xl bg-black/20 p-3 text-center">
           {raceKey === 'golden_glove'
-            ? [['MJ', r.item.gk_matches], ['CS', r.item.clean_sheets], ['Arrêts', r.item.saves], ['BC', r.item.conceded]].map(([l, v]) => <div key={l}><div className="num text-2xl">{v}</div><div className="text-[10px] uppercase text-muted-foreground">{l}</div></div>)
+            ? [['MJ', r.item.gk_matches], ['CS', r.item.clean_sheets], ['Arrêts', r.item.stops], ['BC', r.item.conceded]].map(([l, v]) => <div key={l}><div className="num text-2xl">{v}</div><div className="text-[10px] uppercase text-muted-foreground">{l}</div></div>)
             : [['MJ', r.item.matches], ['Buts', r.item.goals], ['Passes', r.item.assists], ['XP', r.item.xp]].map(([l, v]) => <div key={l}><div className="num text-2xl">{v}</div><div className="text-[10px] uppercase text-muted-foreground">{l}</div></div>)}
         </div>
         <div className="mt-3 text-sm text-muted-foreground"><span className="num text-3xl" style={{ color }}>{m.v}</span> {m.u}</div>
+        {raceKey === 'golden_glove' && <div className="mt-1 text-xs text-muted-foreground">{r.item.xp} XP</div>}
       </div>
     </Link>
   )

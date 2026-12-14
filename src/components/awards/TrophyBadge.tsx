@@ -8,7 +8,7 @@ export const AWARD_STYLE: Record<AwardCategory, { color: string; icon: LucideIco
   ballon_or: { color: '#facc15', icon: Trophy, label: AWARD_LABELS.ballon_or, criteria: 'Joueurs de champ classés à l’XP' },
   top_scorer: { color: '#ef4444', icon: Footprints, label: AWARD_LABELS.top_scorer, criteria: 'Buts, puis passes, puis moins de matchs joués' },
   top_assist: { color: '#f97316', icon: Send, label: AWARD_LABELS.top_assist, criteria: 'Passes, puis buts, puis moins de matchs joués' },
-  golden_glove: { color: '#3b82f6', icon: Hand, label: AWARD_LABELS.golden_glove, criteria: 'Gardiens classés à l’XP (clean sheets, arrêts, buts encaissés)' },
+  golden_glove: { color: '#3b82f6', icon: Hand, label: AWARD_LABELS.golden_glove, criteria: 'Gardiens classés au taux d’arrêt (arrêts ÷ tirs cadrés subis), minimum 3 matchs' },
   best_team: { color: '#22c55e', icon: Shield, label: AWARD_LABELS.best_team, criteria: 'Champion, sinon leader du classement' },
   player_of_tournament: { color: '#e879f9', icon: Crown, label: AWARD_LABELS.player_of_tournament, criteria: 'Meilleure note moyenne /10, tous les joueurs' },
   best_defense: { color: '#60a5fa', icon: Shield, label: AWARD_LABELS.best_defense, criteria: 'Moins de buts encaissés par match' },

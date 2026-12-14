@@ -26,7 +26,20 @@ export const XP_DEFAULTS: Record<XPKey, number> = {
   min_matches_awards: 1,
   // ⚠️ Coefficients d'importance (clean sheet × importance) : valeurs à confirmer par la ligue → neutres (×1) par défaut.
   importance_league_phase: 1, importance_gold: 1, importance_silver: 1, importance_knockout: 1,
+  // barème v2 uniquement
+  mult_7_8: 1.5, mult_9plus: 1, gk_save_rate: 100, gk_min_matches_glove: 3,
 }
+
+/**
+ * Barème v2 (MASTER, CHALLENGER et compétitions suivantes) : 4 paliers de multiplicateur (×3, ×2, ×1,5, ×1) et, pour
+ * le gardien, des XP « taux d'arrêt » qui remplacent « arrêt » et « but encaissé ». Le barème v1 (3 paliers ×2, ×1,5, ×1)
+ * reste celui de la pré-saison et des saisons passées : ses lignes (XPRule sans `scale`) ne sont plus modifiées.
+ */
+export const XP_V2_DEFAULTS: Partial<Record<XPKey, number>> = { mult_top3: 3, mult_4_6: 2, mult_7_8: 1.5, mult_9plus: 1 }
+export type XPScale = 'v1' | 'v2'
+/** clés sans effet dans chaque barème (masquées dans l'admin) */
+export const XP_V1_ONLY: XPKey[] = ['mult_7plus', 'save', 'goal_conceded_gk']
+export const XP_V2_ONLY: XPKey[] = ['mult_7_8', 'mult_9plus', 'gk_save_rate', 'gk_min_matches_glove']
 
 export const XP_LABELS: Record<XPKey, string> = {
   goal: 'But', assist: 'Passe décisive',
@@ -35,16 +48,43 @@ export const XP_LABELS: Record<XPKey, string> = {
   per_suspension_match: 'Par match de suspension', clean_sheet_gk: 'Clean sheet gardien (× importance)', save: 'Arrêt', penalty_saved: 'Penalty arrêté',
   shootout_saved: 'Tir au but arrêté', goal_conceded_gk: 'But encaissé (gardien)', motm: 'Homme du match', player_of_month: 'Joueur du mois', team_of_month: 'Équipe du mois',
   goal_of_month: 'But du mois', min_matches_awards: "Matchs minimum (Ballon d'or / Gant d'or)",
+  mult_7_8: 'Multiplicateur adversaire classé 7e–8e', mult_9plus: 'Multiplicateur adversaire classé 9e et +',
+  gk_save_rate: 'Taux d’arrêt du match (XP pour 100 % d’arrêts)', gk_min_matches_glove: 'Gant d’or : matchs minimum dans les buts',
   importance_league_phase: 'Importance — phase de ligue', get importance_gold() { return `Importance — ${phaseName('gold')}` }, get importance_silver() { return `Importance — ${phaseName('silver')}` }, importance_knockout: 'Importance — phases finales',
 }
 export const XP_KEYS = Object.keys(XP_DEFAULTS) as XPKey[]
-export const MULTIPLIER_KEYS: XPKey[] = ['mult_top3', 'mult_4_6', 'mult_7plus', 'importance_league_phase', 'importance_gold', 'importance_silver', 'importance_knockout', 'min_matches_awards']
+export const MULTIPLIER_KEYS: XPKey[] = ['mult_top3', 'mult_4_6', 'mult_7plus', 'mult_7_8', 'mult_9plus', 'importance_league_phase', 'importance_gold', 'importance_silver', 'importance_knockout', 'min_matches_awards', 'gk_min_matches_glove']
+/** libellés propres au barème v1 (3 paliers) */
+export const XP_LABELS_V1: Partial<Record<XPKey, string>> = { mult_7plus: 'Multiplicateur adversaire classé 7e et +' }
 
-export type XPConfig = Record<XPKey, number>
-export function xpConfig(rules: XPRule[], seasonId?: string | null): XPConfig {
-  const cfg = { ...XP_DEFAULTS }
-  for (const r of rules) if (!seasonId || r.season_id === seasonId) cfg[r.key] = r.value
+export type XPConfig = Record<XPKey, number> & { scale?: XPScale }
+/**
+ * Barème d'une saison. v1 : valeurs par défaut + lignes v1 (identique au calcul d'avant le barème v2).
+ * v2 : même base (lignes v1 de la saison), puis paliers v2 par défaut, puis lignes v2 enregistrées dans l'admin.
+ */
+export function xpConfig(rules: XPRule[], seasonId?: string | null, scale: XPScale = 'v1'): XPConfig {
+  const cfg: XPConfig = { ...XP_DEFAULTS, scale }
+  for (const r of rules) if ((!seasonId || r.season_id === seasonId) && r.scale !== 'v2') cfg[r.key] = r.value
+  if (scale === 'v2') {
+    Object.assign(cfg, XP_V2_DEFAULTS)
+    for (const r of rules) if ((!seasonId || r.season_id === seasonId) && r.scale === 'v2') cfg[r.key] = r.value
+  }
   return cfg
+}
+
+/**
+ * Barème d'un match : la PRÉ-SAISON (phase de ligue) est TOUJOURS en v1, même rouverte ou corrigée ; sinon la version
+ * figée sur le match, puis celle de la compétition ; un championnat créé par le générateur (MASTER / CHALLENGER) et les
+ * matchs « Championnat » sont en v2, ainsi que les phases finales d'une saison qui a un tel championnat.
+ */
+export function xpScaleOf(match: Pick<Match, 'stage' | 'competition_id' | 'season_id' | 'xp_scale'>, competitions: Pick<Competition, 'id' | 'phase' | 'season_id' | 'xp_scale' | 'calendar'>[]): XPScale {
+  const comp = competitions.find((c) => c.id === match.competition_id)
+  if (comp?.phase === 'league_phase' && !isKnockout(match)) return 'v1'
+  if (match.xp_scale) return match.xp_scale
+  if (comp?.xp_scale) return comp.xp_scale
+  if (comp?.calendar || match.stage === 'league') return 'v2'
+  if ((isKnockout(match) || comp?.phase === 'knockout') && competitions.some((c) => c.season_id === match.season_id && (c.calendar || c.xp_scale === 'v2'))) return 'v2'
+  return 'v1'
 }
 
 /** Multiplicateur selon le rang de l'adversaire avant le match (null = pas encore de classement → ×1). */
@@ -52,8 +92,19 @@ export function opponentMultiplier(rank: number | null | undefined, cfg: XPConfi
   if (!rank) return 1
   if (rank <= 3) return cfg.mult_top3
   if (rank <= 6) return cfg.mult_4_6
-  return cfg.mult_7plus
+  if (cfg.scale !== 'v2') return cfg.mult_7plus
+  if (rank <= 8) return cfg.mult_7_8
+  return cfg.mult_9plus
 }
+
+/** Taux d'arrêt : arrêts (penalties arrêtés compris) ÷ (arrêts + buts encaissés) ; null si aucun tir cadré subi. */
+export function saveRate(saves: number, conceded: number): number | null {
+  const shots = saves + conceded
+  return shots > 0 ? saves / shots : null
+}
+const fmtMult = (m: number) => `×${m.toLocaleString('fr-FR')}`
+/** « 83,7 % » */
+export const fmtRate = (r: number | null | undefined) => (r == null ? '–' : `${(Math.round(r * 1000) / 10).toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`)
 
 export function importanceOf(match: Pick<Match, 'stage'>, comp: Pick<Competition, 'phase'> | undefined, cfg: XPConfig) {
   if (isKnockout(match) || comp?.phase === 'knockout') return cfg.importance_knockout
@@ -165,6 +216,8 @@ export interface XPLine {
   mult: number
   points: number
   detail?: string
+  /** barème du match (v1 / v2) */
+  scale?: XPScale
 }
 
 const line = (player_id: string, key: XPKey, cfg: XPConfig, count: number, mult: number, extra: Partial<XPLine> = {}): XPLine => ({
@@ -179,8 +232,11 @@ const line = (player_id: string, key: XPKey, cfg: XPConfig, count: number, mult:
  *   arrondi à l'entier sur chaque ligne.
  * `score` permet le calcul en direct (match non clôturé).
  */
-export function matchXPLines(data: XPData, match: Match, cfg: XPConfig, opts: { rankCache?: Map<string, Map<string, number>>; score?: { home: number; away: number } } = {}): XPLine[] {
+export function matchXPLines(data: XPData, match: Match, cfg0: XPConfig, opts: { rankCache?: Map<string, Map<string, number>>; score?: { home: number; away: number } } = {}): XPLine[] {
   const out: XPLine[] = []
+  // barème du match : v1 (pré-saison, figé) ou v2 (MASTER / CHALLENGER)
+  const scale = xpScaleOf(match, data.competitions)
+  const cfg = (cfg0.scale ?? 'v1') === scale ? cfg0 : xpConfig(data.xpRules, match.season_id, scale)
   const evs = data.events.filter((e) => e.match_id === match.id)
   const rk = roundKey(match)
   const comp = data.competitions.find((c) => c.id === match.competition_id)
@@ -210,8 +266,9 @@ export function matchXPLines(data: XPData, match: Match, cfg: XPConfig, opts: { 
       if (e.player_id) goals.set(e.player_id, (goals.get(e.player_id) ?? 0) + 1)
       if (e.related_player_id && e.related_player_id !== e.player_id) assists.set(e.related_player_id, (assists.get(e.related_player_id) ?? 0) + 1)
     }
-    for (const [pid, n] of goals) out.push(line(pid, 'goal', cfg, n, mult, { ...base, detail: `×${mult} (${rankTxt})` }))
-    for (const [pid, n] of assists) out.push(line(pid, 'assist', cfg, n, mult, { ...base, detail: `×${mult} (${rankTxt})` }))
+    const multTxt = scale === 'v2' ? `${fmtMult(mult)} (${rankTxt})` : `×${mult} (${rankTxt})`
+    for (const [pid, n] of goals) out.push(line(pid, 'goal', cfg, n, mult, { ...base, detail: multTxt }))
+    for (const [pid, n] of assists) out.push(line(pid, 'assist', cfg, n, mult, { ...base, detail: multTxt }))
     // cartons
     const byPlayer = new Map<string, MatchEvent[]>()
     for (const e of mine) if (e.player_id && (e.type === 'yellow_card' || e.type === 'second_yellow' || e.type === 'red_card')) {
@@ -229,15 +286,22 @@ export function matchXPLines(data: XPData, match: Match, cfg: XPConfig, opts: { 
     const imp = importanceOf(match, comp, cfg)
     for (const k of keeperMatchStats(match, lu, evs, teamId)) {
       if (k.clean_sheet) out.push(line(k.player_id, 'clean_sheet_gk', cfg, 1, imp, { ...base, detail: `× importance ${imp}` }))
-      if (k.saves) out.push(line(k.player_id, 'save', cfg, k.saves, 1, base))
+      if (scale === 'v2') {
+        // v2 : XP « taux d'arrêt » = taux × base × multiplicateur adversaire × importance (remplace arrêt / but encaissé) ;
+        // aucun tir cadré subi → pas de ligne (le clean sheet reste)
+        const sv = k.saves + k.penalties_saved, rate = saveRate(sv, k.conceded)
+        if (rate != null) out.push(line(k.player_id, 'gk_save_rate', cfg, rate, mult * imp, { ...base, label: 'Taux d’arrêt du match', detail: `${fmtRate(rate)} (${sv} arrêt${sv > 1 ? 's' : ''} sur ${sv + k.conceded} tirs cadrés) · ${fmtMult(mult)} (${rankTxt}) · importance ${fmtMult(imp)}` }))
+      } else {
+        if (k.saves) out.push(line(k.player_id, 'save', cfg, k.saves, 1, base))
+        if (k.conceded) out.push(line(k.player_id, 'goal_conceded_gk', cfg, k.conceded, 1, base))
+      }
       if (k.penalties_saved) out.push(line(k.player_id, 'penalty_saved', cfg, k.penalties_saved, 1, base))
       if (k.shootout_saved) out.push(line(k.player_id, 'shootout_saved', cfg, k.shootout_saved, 1, base))
-      if (k.conceded) out.push(line(k.player_id, 'goal_conceded_gk', cfg, k.conceded, 1, base))
     }
   }
   // homme du match (désigné à la fin du match : admin ou vote du public)
   if (match.motm_player_id) out.push(line(match.motm_player_id, 'motm', cfg, 1, 1, base))
-  return out.filter((l) => l.points !== 0 || l.key === 'clean_sheet_gk')
+  return out.filter((l) => l.points !== 0 || l.key === 'clean_sheet_gk' || l.key === 'gk_save_rate').map((l) => ({ ...l, scale }))
 }
 
 // ---------------------------------------------------------------------------
@@ -245,11 +309,12 @@ export function matchXPLines(data: XPData, match: Match, cfg: XPConfig, opts: { 
 // ---------------------------------------------------------------------------
 export interface XPExample { title: string; context: string; lines: XPLine[]; total: number }
 
-/** Deux matchs fictifs passés dans le vrai calcul : un joueur de champ et un gardien. */
+/** Deux matchs fictifs passés dans le vrai calcul : un joueur de champ et un gardien (barème v1 ou v2 selon `cfg.scale`). */
 export function xpExamples(cfg: XPConfig): XPExample[] {
-  const comp = { id: 'ex_c', season_id: 'ex', name: 'Exemple', phase: 'league_phase' } as Competition
+  const v2 = cfg.scale === 'v2'
+  const comp = { id: 'ex_c', season_id: 'ex', name: 'Exemple', phase: v2 ? 'gold' : 'league_phase', xp_scale: v2 ? 'v2' : undefined } as Competition
   const run = (id: string, score: [number, number], oppRank: number, evs: Omit<MatchEvent, 'id' | 'match_id'>[], lineup: Omit<Lineup, 'id' | 'match_id'>) => {
-    const match = { id, season_id: 'ex', competition_id: comp.id, round: 5, stage: 'league_phase', status: 'finished', home_team_id: 'A', away_team_id: 'B', home_score: score[0], away_score: score[1], validated: true, opponent_rank_snapshot: { home_rank: 1, away_rank: oppRank } } as unknown as Match
+    const match = { id, season_id: 'ex', competition_id: comp.id, round: 5, stage: v2 ? 'league' : 'league_phase', status: 'finished', home_team_id: 'A', away_team_id: 'B', home_score: score[0], away_score: score[1], validated: true, opponent_rank_snapshot: { home_rank: 1, away_rank: oppRank } } as unknown as Match
     const data: XPData = { seasons: [], competitions: [comp], teams: [], players: [], matches: [match], events: evs.map((e, i) => ({ ...e, id: `${id}_${i}`, match_id: id }) as MatchEvent), lineups: [{ ...lineup, id: `${id}_lu`, match_id: id } as Lineup], xpRules: [], suspensions: [], monthlyAwards: [], settings: {} }
     return matchXPLines(data, match, cfg)
   }
@@ -261,13 +326,24 @@ export function xpExamples(cfg: XPConfig): XPExample[] {
     { team_id: 'A', type: 'yellow_card', player_id: 'P' },
     { team_id: 'B', type: 'goal', player_id: 'X' },
   ], { team_id: 'A', starter_ids: ['K', 'P', 'Q'], goalkeeper_id: 'K' }).filter((l) => l.player_id === 'P')
-  const keeper = run('ex2', [2, 0], 8, [
-    { team_id: 'A', type: 'goal', player_id: 'P' }, { team_id: 'A', type: 'goal', player_id: 'Q' },
-    ...Array.from({ length: 6 }, () => ({ team_id: 'A', type: 'save' as const, player_id: 'K' })),
+  if (!v2) {
+    const keeper = run('ex2', [2, 0], 8, [
+      { team_id: 'A', type: 'goal', player_id: 'P' }, { team_id: 'A', type: 'goal', player_id: 'Q' },
+      ...Array.from({ length: 6 }, () => ({ team_id: 'A', type: 'save' as const, player_id: 'K' })),
+    ], { team_id: 'A', starter_ids: ['K', 'P', 'Q'], goalkeeper_id: 'K' }).filter((l) => l.player_id === 'K')
+    return [
+      { title: 'Un joueur de champ', context: 'Victoire 3-1 contre l’équipe classée 2e : 2 buts, 1 passe décisive, 1 carton jaune.', lines: field, total: sum(field) },
+      { title: 'Un gardien', context: 'Victoire 2-0 contre l’équipe classée 8e : 6 arrêts, aucun but encaissé.', lines: keeper, total: sum(keeper) },
+    ]
+  }
+  const keeper = run('ex2', [3, 2], 7, [
+    { team_id: 'A', type: 'goal', player_id: 'P' }, { team_id: 'A', type: 'goal', player_id: 'Q' }, { team_id: 'A', type: 'goal', player_id: 'P' },
+    { team_id: 'B', type: 'goal', player_id: 'X' }, { team_id: 'B', type: 'goal', player_id: 'Y' },
+    ...Array.from({ length: 8 }, () => ({ team_id: 'A', type: 'save' as const, player_id: 'K' })),
   ], { team_id: 'A', starter_ids: ['K', 'P', 'Q'], goalkeeper_id: 'K' }).filter((l) => l.player_id === 'K')
   return [
-    { title: 'Un joueur de champ', context: 'Victoire 3-1 contre l’équipe classée 2e : 2 buts, 1 passe décisive, 1 carton jaune.', lines: field, total: sum(field) },
-    { title: 'Un gardien', context: 'Victoire 2-0 contre l’équipe classée 8e : 6 arrêts, aucun but encaissé.', lines: keeper, total: sum(keeper) },
+    { title: 'Un joueur de champ', context: 'Victoire 3-1 contre l’équipe classée 2e (×' + cfg.mult_top3.toLocaleString('fr-FR') + ') : 2 buts, 1 passe décisive, 1 carton jaune.', lines: field, total: sum(field) },
+    { title: 'Un gardien', context: 'Victoire 3-2 contre l’équipe classée 7e (×' + cfg.mult_7_8.toLocaleString('fr-FR') + ') : 8 arrêts, 2 buts encaissés, soit 80 % d’arrêts.', lines: keeper, total: sum(keeper) },
   ]
 }
 
@@ -282,8 +358,12 @@ export function xpSuspensions(data: Pick<XPData, 'suspensions'>) {
 
 /** Lignes hors match : suspensions et récompenses mensuelles. */
 export function seasonXPLines(data: XPData, seasonId: string | null | undefined, cfg: XPConfig, comps: Map<string, Competition>, scope: XPScope): XPLine[] {
+  const cfg1 = cfg
   const out: XPLine[] = []
   const matchById = new Map(data.matches.map((m) => [m.id, m]))
+  // suspension : barème du match d'origine ; récompense du mois rattachée à MASTER / CHALLENGER : barème v2
+  const cfgV2 = xpConfig(data.xpRules, seasonId, 'v2')
+  const v2Comp = (cid?: string | null) => { const c = cid ? comps.get(cid) : undefined; return !!c && xpScaleOf({ competition_id: c.id, season_id: c.season_id, stage: undefined } as unknown as Match, data.competitions) === 'v2' }
   for (const s of xpSuspensions(data)) {
     if (seasonId && s.season_id !== seasonId) continue
     const om = s.origin_match_id ? matchById.get(s.origin_match_id) : undefined
@@ -291,7 +371,7 @@ export function seasonXPLines(data: XPData, seasonId: string | null | undefined,
     if (!om && scope.phase && scope.phase !== 'all') continue
     const rk = om ? roundKey(om) : null
     if (scope.excludeFromRoundKey && rk && rk >= scope.excludeFromRoundKey) continue
-    out.push(line(s.player_id, 'per_suspension_match', cfg, s.matches, 1, { match_id: om?.id, round_key: rk, detail: s.label ? `${s.label} · ${s.matches} match(s)` : `${s.matches} match(s)` }))
+    out.push(line(s.player_id, 'per_suspension_match', om && xpScaleOf(om, data.competitions) === 'v2' ? cfgV2 : cfg, s.matches, 1, { match_id: om?.id, round_key: rk, detail: s.label ? `${s.label} · ${s.matches} match(s)` : `${s.matches} match(s)` }))
   }
   if (scope.phase && scope.phase !== 'all') return out
   for (const a of data.monthlyAwards) {
@@ -300,6 +380,7 @@ export function seasonXPLines(data: XPData, seasonId: string | null | undefined,
     const rk = inMonth.length ? inMonth.map(roundKey).sort().at(-1)! : null
     if (scope.excludeFromRoundKey && rk && rk >= scope.excludeFromRoundKey) continue
     const detail = `Mois ${a.month}`
+    const cfg = v2Comp(a.competition_id) ? cfgV2 : cfg1
     if (a.type === 'player' && a.player_id) out.push(line(a.player_id, 'player_of_month', cfg, 1, 1, { round_key: rk, detail }))
     if (a.type === 'goal') {
       const ev = data.events.find((e) => e.id === a.event_id)
@@ -327,6 +408,8 @@ export interface PlayerXP {
   xp: number; matches: number; minutes: number; wins: number; draws: number; losses: number
   goals: number; assists: number; own_goals: number; yellow: number; red: number
   gk_matches: number; clean_sheets: number; saves: number; penalties_saved: number; shootout_saved: number; conceded: number
+  /** gardien : arrêts penalties compris, et taux d'arrêt global (null sans tir cadré subi) */
+  stops: number; save_rate: number | null
   /** tirs (matchs où les tirs ont été saisis par joueur) */
   shot: ShotTotals
   lines: XPLine[]
@@ -342,7 +425,7 @@ export function computePlayerXP(data: XPData, scope: XPScope = {}): Map<string, 
   const get = (pid: string) => {
     if (!out.has(pid)) {
       const p = pmap.get(pid); if (!p) return null
-      out.set(pid, { player_id: pid, team_id: p.team_id, position: p.position, xp: 0, matches: 0, minutes: 0, wins: 0, draws: 0, losses: 0, goals: 0, assists: 0, own_goals: 0, yellow: 0, red: 0, gk_matches: 0, clean_sheets: 0, saves: 0, penalties_saved: 0, shootout_saved: 0, conceded: 0, shot: emptyShots(), lines: [], byMatch: [] })
+      out.set(pid, { player_id: pid, team_id: p.team_id, position: p.position, xp: 0, matches: 0, minutes: 0, wins: 0, draws: 0, losses: 0, goals: 0, assists: 0, own_goals: 0, yellow: 0, red: 0, gk_matches: 0, clean_sheets: 0, saves: 0, penalties_saved: 0, shootout_saved: 0, conceded: 0, stops: 0, save_rate: null, shot: emptyShots(), lines: [], byMatch: [] })
     }
     return out.get(pid)!
   }
@@ -395,6 +478,7 @@ export function computePlayerXP(data: XPData, scope: XPScope = {}): Map<string, 
     const s = get(l.player_id); if (!s) continue
     s.lines.push(l); s.xp += l.points
   }
+  for (const s of out.values()) { s.stops = s.saves + s.penalties_saved; s.save_rate = s.gk_matches ? saveRate(s.stops, s.conceded) : null }
   if (scope.teamIds) { const keep = new Set(scope.teamIds); for (const [pid, x] of out) if (!keep.has(x.team_id)) out.delete(pid) }
   return out
 }
@@ -428,11 +512,16 @@ const C = {
   cleanSheets: { label: 'clean sheets', value: (s: PlayerXP) => s.clean_sheets, dir: 'desc' },
   fewerConceded: { label: 'moins de buts encaissés', value: (s: PlayerXP) => s.conceded, dir: 'asc' },
   saves: { label: 'arrêts', value: (s: PlayerXP) => s.saves, dir: 'desc' },
+  saveRate: { label: 'taux d’arrêt', value: (s: PlayerXP) => s.save_rate ?? -1, dir: 'desc' },
+  stops: { label: 'plus d’arrêts', value: (s: PlayerXP) => s.stops, dir: 'desc' },
+  concededPerMatch: { label: 'moins de buts encaissés par match', value: (s: PlayerXP) => (s.gk_matches ? s.conceded / s.gk_matches : 0), dir: 'asc' },
+  moreCleanSheets: { label: 'plus de clean sheets', value: (s: PlayerXP) => s.clean_sheets, dir: 'desc' },
 } satisfies Record<string, RankCriterion>
 export const RACE_CRITERIA: Record<RaceKey, RankCriterion[]> = {
   xp: [C.xp, C.goals, C.assists, C.fewerMatches],
   ballon_or: [C.xp, C.goals, C.assists, C.fewerMatches],
-  golden_glove: [C.xp, C.cleanSheets, C.fewerConceded, C.saves],
+  // Gant d'or : taux d'arrêt global, puis plus d'arrêts, moins de buts encaissés par match, plus de clean sheets, nom
+  golden_glove: [C.saveRate, C.stops, C.concededPerMatch, C.moreCleanSheets],
   top_scorer: [C.goals, C.assists, C.fewerMatches],
   top_assist: [C.assists, C.goals, C.fewerMatches],
 }
@@ -440,7 +529,7 @@ export const RACE_CRITERIA: Record<RaceKey, RankCriterion[]> = {
 export const RACE_ELIGIBLE: Record<RaceKey, { label: string; test: (s: PlayerXP, min: number) => boolean }> = {
   xp: { label: 'tous les joueurs ayant joué au moins un match', test: (s) => s.matches > 0 || s.xp !== 0 },
   ballon_or: { label: 'joueurs de champ ayant joué le nombre minimum de matchs', test: (s, min) => s.position !== 'GK' && s.matches >= min },
-  golden_glove: { label: 'gardiens ayant gardé les buts le nombre minimum de matchs', test: (s, min) => s.position === 'GK' && s.gk_matches >= min },
+  golden_glove: { label: 'gardiens ayant gardé les buts au moins le nombre minimum de matchs', test: (s, min) => s.position === 'GK' && s.gk_matches >= min && s.save_rate != null },
   top_scorer: { label: 'joueurs ayant marqué au moins un but', test: (s) => s.goals > 0 },
   top_assist: { label: 'joueurs ayant au moins une passe décisive', test: (s) => s.assists > 0 },
 }
@@ -453,9 +542,21 @@ export function race(data: Pick<XPData, 'players' | 'xpRules'>, list: PlayerXP[]
     for (const c of crit) { const d = c.dir === 'desc' ? c.value(b) - c.value(a) : c.value(a) - c.value(b); if (d) return d }
     return (name.get(a.player_id) ?? '').localeCompare(name.get(b.player_id) ?? '') // départage final : ordre alphabétique (même rang)
   }
-  const min = cfg.min_matches_awards
+  const min = key === 'golden_glove' ? xpConfig(data.xpRules, seasonId, 'v2').gk_min_matches_glove : cfg.min_matches_awards
   return rankList(list.filter((s) => RACE_ELIGIBLE[key].test(s, min)), cmp, (s) => crit.map((c) => c.value(s)).join('|'))
 }
+
+/** Gant d'or : gardiens sous le minimum de matchs (listés à part, même ordre), avec leur taux. */
+export function gloveUnranked(data: Pick<XPData, 'players' | 'xpRules'>, list: PlayerXP[], seasonId?: string | null): PlayerXP[] {
+  const min = xpConfig(data.xpRules, seasonId, 'v2').gk_min_matches_glove
+  const name = new Map(data.players.map((p) => [p.id, `${p.last_name} ${p.first_name}`]))
+  const crit = RACE_CRITERIA.golden_glove
+  return list.filter((s) => s.position === 'GK' && s.gk_matches > 0 && s.gk_matches < min && s.save_rate != null).sort((a, b) => {
+    for (const c of crit) { const d = c.dir === 'desc' ? c.value(b) - c.value(a) : c.value(a) - c.value(b); if (d) return d }
+    return (name.get(a.player_id) ?? '').localeCompare(name.get(b.player_id) ?? '')
+  })
+}
+export const gloveMin = (data: Pick<XPData, 'xpRules'>, seasonId?: string | null) => xpConfig(data.xpRules, seasonId, 'v2').gk_min_matches_glove
 
 /** Dernière journée jouée du périmètre */
 export function lastRoundKey(data: Pick<XPData, 'matches' | 'competitions'>, scope: XPScope): string | null {

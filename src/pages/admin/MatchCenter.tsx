@@ -458,7 +458,7 @@ function XPPanel({ lines, validated }: { lines: ReturnType<typeof matchXPLines>;
         {sorted.map(({ pid, ls, total }) => (
           <details key={pid} className="rounded-lg bg-white/[.03] px-2 py-1">
             <summary className="flex cursor-pointer list-none items-center gap-2 text-sm"><TeamLogo team={L.team.get(L.player.get(pid)?.team_id ?? '')} size="xs" /><span className="flex-1 truncate">{playerShort(L.player.get(pid))}</span><span className={cn('num text-base', total >= 0 ? 'text-neon' : 'text-sky-400')}>{total > 0 ? '+' : ''}{total}</span></summary>
-            <ul className="mt-1 space-y-0.5 text-xs text-muted-foreground">{ls.map((l, i) => <li key={i} className="flex justify-between"><span>{XP_LABELS[l.key]}{l.count > 1 ? ` ×${l.count}` : ''}{l.detail ? ` · ${l.detail}` : ''}</span><span className="text-white">{l.points > 0 ? '+' : ''}{l.points}</span></li>)}</ul>
+            <ul className="mt-1 space-y-0.5 text-xs text-muted-foreground">{ls.map((l, i) => <li key={i} className="flex justify-between"><span>{l.label ?? XP_LABELS[l.key]}{l.count > 1 && l.key !== 'gk_save_rate' ? ` ×${l.count}` : ''}{l.detail ? ` · ${l.detail}` : ''}</span><span className="text-white">{l.points > 0 ? '+' : ''}{l.points}</span></li>)}</ul>
           </details>
         ))}
       </div>

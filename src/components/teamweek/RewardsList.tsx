@@ -35,7 +35,7 @@ export function RewardsList({ seasonId, period, competitionId, compact }: { seas
               <div className="truncate font-display text-lg font-black leading-tight">{p ? playerName(p) : t?.name}</div>
               <div className="truncate text-[11px] text-muted-foreground">{p ? `${t?.name ?? ''} · ` : ''}{r.detail}</div>
             </div>
-            <div className={cn('font-display font-black leading-none', compact ? 'text-2xl' : 'mt-2 text-4xl')} style={{ color: st.color }}>{r.unit === '/10' ? r.value.toFixed(1).replace('.', ',') : r.value}<span className="ml-1 text-xs font-bold text-muted-foreground">{r.unit}</span></div>
+            <div className={cn('font-display font-black leading-none', compact ? 'text-2xl' : 'mt-2 text-4xl')} style={{ color: st.color }}>{r.unit === '/10' || r.unit.startsWith('%') ? r.value.toFixed(1).replace('.', ',') : r.value}<span className="ml-1 text-xs font-bold text-muted-foreground">{r.unit.startsWith('%') ? '%' : r.unit}</span></div>
           </Link>
         )
       })}

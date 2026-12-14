@@ -1,7 +1,7 @@
 // Glossaire des statistiques : SOURCE UNIQUE des définitions affichées dans les infobulles « i » et sur la page
 // /glossaire. Les chiffres viennent des constantes du code (barème XP, note de match, points, niveaux d'équipe)
 // pour ne jamais diverger de ce que le site calcule réellement.
-import { XP_DEFAULTS } from './xp'
+import { XP_DEFAULTS, XP_V2_DEFAULTS as V2 } from './xp'
 import { REGLEMENT } from './reglement'
 import { RATING_EXAMPLE, SHOT_RULES, V2_FROM } from './ratingRules'
 
@@ -30,10 +30,10 @@ const P = REGLEMENT.points
 export const GLOSSARY: GlossaryEntry[] = [
   {
     id: 'xp', term: 'XP', group: 'Joueurs',
-    short: 'Points d’expérience : chaque action du joueur en match rapporte ou retire des points.',
-    formula: `But +${X.goal} × multiplicateur adversaire (×${n(X.mult_top3)} contre un 1er–3e, ×${n(X.mult_4_6)} contre un 4e–6e, ×${n(X.mult_7plus)} ensuite) · passe décisive +${X.assist} (même multiplicateur) · victoire +${X.win} · défaite ${X.loss} · homme du match +${X.motm} · jaune ${X.yellow} · deux jaunes ${X.double_yellow_total} au total · rouge direct ${X.red_direct} · par match de suspension ${X.per_suspension_match} · gardien : clean sheet +${X.clean_sheet_gk}, arrêt +${X.save}, penalty arrêté +${X.penalty_saved}, tir au but arrêté +${X.shootout_saved}, but encaissé ${X.goal_conceded_gk} · joueur du mois +${X.player_of_month}, équipe du mois +${X.team_of_month}, but du mois +${X.goal_of_month}.`,
-    example: `2 buts contre le 2e (2 × ${X.goal} × ${n(X.mult_top3)} = ${2 * X.goal * X.mult_top3}) + 1 passe contre le 2e (${X.assist} × ${n(X.mult_top3)} = ${X.assist * X.mult_top3}) + victoire (${X.win}) + 1 jaune (${X.yellow}) = ${2 * X.goal * X.mult_top3 + X.assist * X.mult_top3 + X.win + X.yellow} XP.`,
-    note: 'Barème par défaut ; l’admin peut l’ajuster pour une saison dans l’espace admin ; le site applique alors le barème de la saison.',
+    short: 'Points d’expérience : chaque action du joueur en match rapporte ou retire des points. Pré-saison : ancien barème. À partir de MASTER et CHALLENGER : nouveau barème.',
+    formula: `Nouveau barème (MASTER, CHALLENGER) : but +${X.goal} × multiplicateur adversaire (×${n(V2.mult_top3!)} contre un 1er–3e, ×${n(V2.mult_4_6!)} contre un 4e–6e, ×${n(V2.mult_7_8!)} contre un 7e–8e, ×${n(V2.mult_9plus!)} contre un 9e et au-delà ; rang de l’adversaire dans sa compétition avant le match) · passe décisive +${X.assist} (même multiplicateur) · victoire +${X.win} · défaite ${X.loss} · homme du match +${X.motm} · jaune ${X.yellow} · deux jaunes ${X.double_yellow_total} au total · rouge direct ${X.red_direct} · par match de suspension ${X.per_suspension_match} · gardien : taux d’arrêt du match × ${X.gk_save_rate} × multiplicateur adversaire × importance, clean sheet +${X.clean_sheet_gk} × importance, penalty arrêté +${X.penalty_saved}, tir au but arrêté +${X.shootout_saved} · joueur du mois +${X.player_of_month}, équipe du mois +${X.team_of_month}, but du mois +${X.goal_of_month}. Ancien barème (pré-saison, inchangé) : multiplicateur ×${n(X.mult_top3)} / ×${n(X.mult_4_6)} / ×${n(X.mult_7plus)} (1er–3e, 4e–6e, 7e et +), gardien : arrêt +${X.save}, but encaissé ${X.goal_conceded_gk}.`,
+    example: `Joueur, nouveau barème : 2 buts contre le 2e (2 × ${X.goal} × ${n(V2.mult_top3!)} = ${2 * X.goal * V2.mult_top3!}) + 1 passe contre le 2e (${X.assist} × ${n(V2.mult_top3!)} = ${X.assist * V2.mult_top3!}) + victoire (${X.win}) + 1 jaune (${X.yellow}) = ${2 * X.goal * V2.mult_top3! + X.assist * V2.mult_top3! + X.win + X.yellow} XP. Gardien, nouveau barème : 8 arrêts et 2 buts encaissés contre le 7e = 80 % × ${X.gk_save_rate} × ${n(V2.mult_7_8!)} = ${Math.round(0.8 * X.gk_save_rate * V2.mult_7_8!)} XP (× importance de la compétition), + victoire.`,
+    note: 'Barème par défaut ; l’admin peut ajuster le nouveau barème dans l’espace admin. Le cumul d’un joueur = XP de pré-saison (ancien barème, figés) + XP de MASTER ou CHALLENGER (nouveau barème).',
   },
   {
     id: 'note', term: 'Note de match', group: 'Joueurs',

@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { TeamOfWeekPitch, fmtRating, ratingColor } from '@/components/teamweek/TeamOfWeekPitch'
 import { TeamOfWeekShare } from '@/components/teamweek/TeamOfWeekShare'
 import { RewardsList } from '@/components/teamweek/RewardsList'
+import { WeeklyReport } from '@/components/teamweek/WeeklyReport'
 import { periodMatches, seasonRounds } from '@/lib/rewards'
 import { fmtDate, playerName } from '@/lib/format'
 
@@ -29,6 +30,24 @@ export default function TeamOfWeekPage() {
   const [share, setShare] = useState(false)
   const roundDate = sid && round ? periodMatches(league, sid, { type: 'round', round }, comp || null)[0]?.date : undefined
 
+  const tab = sp.get('onglet') === 'rapport' ? 'rapport' : 'equipe'
+  const setTab = (t: string) => { const n = new URLSearchParams(sp); if (t === 'rapport') n.set('onglet', 'rapport'); else { n.delete('onglet'); n.delete('journee') } setSp(n, { replace: true }) }
+  const tabs = (
+    <div role="tablist" aria-label="Catégorie" className="inline-flex rounded-xl border border-white/10 bg-white/5 p-1">
+      {[['equipe', 'Équipe type'], ['rapport', 'Rapport de la semaine']].map(([k, l]) => (
+        <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`rounded-lg px-4 py-2 text-sm font-bold ${tab === k ? 'bg-neon text-ink' : 'text-muted-foreground hover:text-white'}`}>{l}</button>
+      ))}
+    </div>
+  )
+  if (sid && tab === 'rapport') {
+    return (
+      <div className="space-y-6">
+        <PageHeader title="Équipe type" subtitle={`Rapport de la semaine : l’équipe type et les Top 10 de la journée · ${season?.name}`} />
+        {tabs}
+        <WeeklyReport seasonId={sid} comps={comps} />
+      </div>
+    )
+  }
   if (!sid || !rounds.length || !result) {
     return <div><PageHeader title="Équipe type" subtitle={season?.name} /><SeasonNotStarted what="Les équipes types" /></div>
   }
@@ -40,6 +59,7 @@ export default function TeamOfWeekPage() {
         <Button variant="outline" onClick={() => setShare(true)}><Share2 />Partager en image</Button>
       </PageHeader>
 
+      {tabs}
       {comps.length > 1 && <CompetitionTabs comps={comps} value={comp} onChange={(v) => { const n = new URLSearchParams(sp); if (v) n.set('competition', v); else n.delete('competition'); setSp(n, { replace: true }) }} />}
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <div>

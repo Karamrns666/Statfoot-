@@ -1,0 +1,11 @@
+1 Atelier Vert Rabat 0 0 0
+2 Attijariwafa bank 0 0 0
+3 BMCI 0 0 0
+4 CAC 0 0 0
+5 Cobco 0 0 0
+6 Crédit Agricole Du Maroc 0 0 0
+7 Distra 0 0 0
+8 Marjane Market 0 0 0
+9 Michoc 0 0 0
+10 Taqeef (Midea) 0 0 0
+11 Wafasalaf 0 0 0

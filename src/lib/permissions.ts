@@ -1,6 +1,6 @@
 import type { AdminRole, AdminUser } from '@/types/entities'
 
-export type Area = 'dashboard' | 'sport' | 'match_center' | 'xp' | 'awards' | 'media' | 'import' | 'audit' | 'admins' | 'settings' | 'derogation' | 'take_over'
+export type Area = 'dashboard' | 'sport' | 'match_center' | 'xp' | 'awards' | 'media' | 'import' | 'audit' | 'admins' | 'settings' | 'derogation' | 'take_over' | 'accidents'
 const MATRIX: Record<AdminRole, Area[]> = {
   super_admin: ['dashboard', 'sport', 'match_center', 'xp', 'awards', 'media', 'import', 'audit', 'admins', 'settings', 'derogation', 'take_over'],
   admin: ['dashboard', 'sport', 'match_center', 'xp', 'awards', 'media', 'import', 'audit', 'take_over'],

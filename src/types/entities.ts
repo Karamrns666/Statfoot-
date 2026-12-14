@@ -186,6 +186,8 @@ export interface Player extends BaseEntity {
   /** recrue (1re saison dans la ligue) ; à défaut, déduit du nombre de saisons jouées */
   rookie?: boolean
   email?: string
+  /** numéro de CIN (champ privé, jamais publié) */
+  cin?: string
   documents?: Partial<Record<DocType, PlayerDoc>>
 }
 
@@ -199,6 +201,8 @@ export interface SheetState {
   manager_signature?: string
   signed_at?: string
   notes?: string
+  /** fin de match : « aucun accident » ou nombre de déclarations (le détail est dans les déclarations privées) */
+  accidents?: { status: 'none' | 'declared'; count: number; at: string; by?: string }
 }
 
 export interface Match extends BaseEntity {

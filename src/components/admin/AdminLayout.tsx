@@ -1,11 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { ensureScope, refreshOnOpen, scopeForPath, scopeSatisfied } from '@/api/cloudSync'
+import { accidentAccess, flushAccidentQueue, loadAccidentAccess, onAccidentAccess, setAccidentUser } from '@/api/accidentsApi'
 import { useCloudState } from '@/hooks/useSync'
 import { migrateLocalFiles } from '@/api/migrateFiles'
 import { isSimActive } from '@/sim/simMode'
 import { SimBanner } from '@/components/sim/SimBanner'
 import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { CalendarHeart, Image as ImageIcon, Gavel, Scale, Megaphone as Whistle, Swords, Sparkles, CalendarClock,
+import { HeartPulse, CalendarHeart, Image as ImageIcon, Gavel, Scale, Megaphone as Whistle, Swords, Sparkles, CalendarClock,
   LayoutDashboard, CalendarRange, Trophy, Layers, Shield, Users, Grid3x3, Shuffle, CalendarDays, Radio, Zap, BarChart3, Award, Image, Upload,
   ScrollText, UserCog, Settings, BookOpen, LogOut, Menu, X, ExternalLink, QrCode, Star, Scissors, Loader2, FlaskConical } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
@@ -49,6 +50,7 @@ export const ADMIN_NAV: { group: string; items: { to: string; label: string; ico
     { to: '/admin/xp', label: 'Règles XP', icon: Zap, area: 'xp' },
     { to: '/admin/trophees', label: 'Awards', icon: Award, area: 'awards' },
     { to: '/admin/recompenses-du-mois', label: 'Récompenses du mois', icon: CalendarHeart, area: 'awards' },
+    { to: '/admin/accidents', label: 'Accidents', icon: HeartPulse, area: 'accidents' },
     { to: '/admin/equipe-type', label: 'Équipe type', icon: Star, area: 'sport' },
     { to: '/admin/capitaines', label: 'Match des capitaines', icon: Swords, area: 'sport' },
     { to: '/admin/statistiques', label: 'Statistiques', icon: BarChart3, area: 'sport' },
@@ -90,6 +92,9 @@ export function AdminLayout() {
   // visuels réseaux sociaux : générés une fois le match validé (et si le score ou l'homme du match change), jamais
   // pendant la saisie d'un match ni quand un match est en cours
   useAutoVisuals(!!user && user.role !== 'operator' && !inMatch)
+  // accidents : accès décidé par le serveur ; déclarations gardées hors ligne renvoyées dès que possible
+  const acc = useSyncExternalStore(onAccidentAccess, accidentAccess)
+  useEffect(() => { if (!user) return; setAccidentUser(user.email); void loadAccidentAccess(); void flushAccidentQueue() }, [user?.email]) // eslint-disable-line react-hooks/exhaustive-deps
   if (loading) return <Spinner />
   if (!user) return <Navigate to={`/admin/login?next=${encodeURIComponent(loc.pathname)}`} replace />
   if (user.must_change_password) return <Navigate to="/admin/mot-de-passe" replace />
@@ -99,14 +104,14 @@ export function AdminLayout() {
   const nav = (
     <nav className="space-y-5">
       {ADMIN_NAV.map((g) => {
-        const items = g.items.filter((i) => can(user, i.area))
+        const items = g.items.filter((i) => (i.area === 'accidents' ? !!acc?.manager : can(user, i.area)))
         if (!items.length) return null
         return (
           <div key={g.group}>
             <div className="mb-1 px-3 text-[10px] font-bold uppercase tracking-[.18em] text-muted-foreground/70">{g.group}</div>
             {items.map((i) => (
               <NavLink key={i.to} to={i.to} end={i.end} className={({ isActive }) => cn('flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition hover:bg-white/5 hover:text-white', isActive && 'bg-neon/12 text-neon')}>
-                <i.icon className="size-4" />{i.label}
+                <i.icon className="size-4" />{i.label}{i.area === 'accidents' && !!acc?.fresh && <span className="ml-auto rounded-full bg-neon px-1.5 text-[10px] font-bold text-black" aria-label={`${acc.fresh} nouvelle(s) déclaration(s)`}>{acc.fresh}</span>}
               </NavLink>
             ))}
           </div>

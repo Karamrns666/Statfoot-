@@ -5,7 +5,7 @@ import { suggestMotm } from '@/lib/visuals/model'
 import { newId } from './localStore'
 import type { AdminUser, LiveState, Match, MatchEvent } from '@/types/entities'
 import type { LeagueData } from '@/lib/stats'
-import { competitionStandings, isKnockout, teamRankBefore, winnerOf, loserOf } from '@/lib/stats'
+import { competitionStandings, isKnockout, teamRankBefore, winnerOf, loserOf, xpScaleOf } from '@/lib/stats'
 import { buildAction, idsToRemove, newLiveState, scoreFromEvents, shootout, type NewEvent } from '@/lib/matchEngine'
 
 const now = () => new Date().toISOString()

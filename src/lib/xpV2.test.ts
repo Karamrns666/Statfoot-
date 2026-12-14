@@ -116,7 +116,7 @@ describe('XP du gardien au taux d’arrêt (v2)', () => {
 })
 
 describe('Gant d’or au taux d’arrêt', () => {
-  const px = (id: string, last: string, gk_matches: number, stops: number, conceded: number, cs = 0): PlayerXP => ({ player_id: id, team_id: 'A', position: 'GK', xp: 0, matches: gk_matches, minutes: 0, wins: 0, draws: 0, losses: 0, goals: 0, assists: 0, own_goals: 0, yellow: 0, red: 0, gk_matches, clean_sheets: cs, saves: stops, penalties_saved: 0, shootout_saved: 0, conceded, stops, save_rate: saveRate(stops, conceded), shot: { shots: 0, on_target: 0, goals: 0, matches: 0 }, lines: [], byMatch: [] })
+  const px = (id: string, _last: string, gk_matches: number, stops: number, conceded: number, cs = 0): PlayerXP => ({ player_id: id, team_id: 'A', position: 'GK', xp: 0, matches: gk_matches, minutes: 0, wins: 0, draws: 0, losses: 0, goals: 0, assists: 0, own_goals: 0, yellow: 0, red: 0, gk_matches, clean_sheets: cs, saves: stops, penalties_saved: 0, shootout_saved: 0, conceded, stops, save_rate: saveRate(stops, conceded), shot: { shots: 0, on_target: 0, goals: 0, matches: 0 }, lines: [], byMatch: [] })
   const data = (ids: [string, string][]) => ({ players: ids.map(([id, last]) => ({ id, first_name: 'X', last_name: last }) as Player), xpRules: [] as XPRule[] })
   it('minimum 3 matchs : les autres sont listés à part', () => {
     const list = [px('a', 'A', 4, 41, 8), px('b', 'B', 2, 18, 7), px('c', 'C', 3, 10, 10)]

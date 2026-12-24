@@ -10,7 +10,7 @@ const digits = (s) => s.replace(/[^\d]/g, '')
 
 test('inscription, admin et confidentialité', async ({ page }, info) => {
   fs.mkdirSync('test-results/captures-inscription', { recursive: true })
-  const shot = (n, full = true) => page.screenshot({ path: `test-results/captures-inscription/${info.project.name}-${n}.png`, fullPage: full })
+  const shot = async (n, full = true) => { if (full) { await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(250) } return page.screenshot({ path: `test-results/captures-inscription/${info.project.name}-${n}.png`, fullPage: full }) }
   const phone = info.project.name.includes('mobile')
   await page.addInitScript(() => { try { localStorage.setItem('statfoot:annonce-fermee', JSON.stringify({ id: 'ONE 2027 · 18 au 20 juin|https://one-entreprises.ma/', at: Date.now() + 864e5 })) } catch { /* */ } })
   await page.goto('/')
@@ -80,6 +80,7 @@ test('inscription, admin et confidentialité', async ({ page }, info) => {
   }
 
   // admin
+  page.setDefaultTimeout(20_000)
   await page.goto('/admin')
   await page.locator('#email').fill('superadmin@mbl.ma')
   await page.locator('#pw').fill('mbl2026')
@@ -109,7 +110,7 @@ test('inscription, admin et confidentialité', async ({ page }, info) => {
   await expect(d.getByRole('link', { name: 'WhatsApp' })).toHaveAttribute('href', /^https:\/\/wa\.me\/212[67]\d{8}$/)
   await expect(d.getByRole('link', { name: 'E-mail' })).toHaveAttribute('href', /^mailto:test4@exemple\.ma/)
   await d.getByLabel('Pack', { exact: true }).selectOption('pro')
-  await d.getByRole('button', { name: 'Enregistrer' }).click()
+  await d.getByRole('button', { name: 'Enregistrer', exact: true }).click()
   await expect(d.getByText('Pack : CC Club × 3 → CC Pro × 3')).toBeVisible()
   await d.getByLabel('Notes internes').fill('Rappeler lundi pour les tailles des tenues.')
   await d.getByRole('button', { name: 'Enregistrer les notes' }).click()
@@ -124,6 +125,7 @@ test('inscription, admin et confidentialité', async ({ page }, info) => {
   await expect(page.getByText(/valeur saisie à la main · 6 équipes confirmées ici/)).toBeVisible()
 
   // filtres, recherche, export
+  page.setDefaultTimeout(15_000)
   await page.getByLabel('Statut', { exact: true }).selectOption('confirmed'); await expect(items).toHaveCount(2)
   await page.getByLabel('Statut', { exact: true }).selectOption(''); await page.getByLabel('Pack', { exact: true }).selectOption('sponsor'); await expect(items).toHaveCount(2)
   await page.getByLabel('Pack', { exact: true }).selectOption(''); await page.getByLabel('Rechercher une entreprise ou un nom').fill('contact test 7'); await expect(items).toHaveCount(1)
@@ -142,7 +144,7 @@ test('inscription, admin et confidentialité', async ({ page }, info) => {
   for (let i = 8; i > 0; i--) {
     await items.first().getByRole('button').click()
     await page.getByRole('dialog').getByRole('button', { name: 'Supprimer' }).click()
-    await page.getByRole('dialog').getByRole('button', { name: 'Supprimer' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Supprimer', exact: true }).click()
     if (i > 1) await expect(items).toHaveCount(i - 1)
   }
   await expect(page.getByText('Aucune inscription pour le moment.')).toBeVisible()

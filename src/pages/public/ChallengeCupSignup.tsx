@@ -18,10 +18,10 @@ type Form = typeof EMPTY
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join('')
 const FIELD = 'h-12 text-base sm:text-[15px]'
 
-function Field({ label, required, error, hint, children }: { label: string; required?: boolean; error?: string; hint?: string; children: (p: { id: string; 'aria-invalid'?: boolean; 'aria-describedby'?: string; required?: boolean }) => ReactNode }) {
+function Field({ label, required, error, hint, wide, children }: { wide?: boolean; label: string; required?: boolean; error?: string; hint?: string; children: (p: { id: string; 'aria-invalid'?: boolean; 'aria-describedby'?: string; required?: boolean }) => ReactNode }) {
   const id = useId()
   return (
-    <div>
+    <div className={wide ? 'sm:col-span-2' : undefined}>
       <label htmlFor={id} className="mb-1.5 block text-sm font-semibold">{label}{required && <span className="text-neon-soft" aria-hidden> *</span>}</label>
       {children({ id, required, 'aria-invalid': error ? true : undefined, 'aria-describedby': error || hint ? `${id}-d` : undefined })}
       {(error || hint) && <p id={`${id}-d`} className={cn('mt-1 text-sm', error ? 'font-semibold text-[#ffb08a]' : 'text-muted-foreground')}>{error ?? hint}</p>}
@@ -151,7 +151,7 @@ export default function ChallengeCupSignup() {
               <Field label="Entreprise" required error={errors.company}>{(p) => <Input {...p} className={FIELD} autoComplete="organization" value={f.company} onChange={(x) => set({ company: x.target.value })} />}</Field>
               <Field label="Poste" error={errors.position}>{(p) => <Input {...p} className={FIELD} autoComplete="organization-title" value={f.position} onChange={(x) => set({ position: x.target.value })} />}</Field>
               <Field label="Email professionnel" required error={errors.email}>{(p) => <Input {...p} className={FIELD} type="email" inputMode="email" autoComplete="email" value={f.email} onChange={(x) => set({ email: x.target.value })} />}</Field>
-              <Field label="Téléphone" required error={errors.phone}>{(p) => <Input {...p} className={FIELD} type="tel" inputMode="tel" autoComplete="tel" placeholder="06 12 34 56 78" value={f.phone} onChange={(x) => set({ phone: x.target.value })} />}</Field>
+              <Field wide label="Téléphone" required error={errors.phone}>{(p) => <Input {...p} className={FIELD} type="tel" inputMode="tel" autoComplete="tel" placeholder="06 12 34 56 78" value={f.phone} onChange={(x) => set({ phone: x.target.value })} />}</Field>
               <Field label="Type d’événement">{(p) => <span className="relative block"><Input {...p} readOnly value={EVENT_LABEL} className={cn(FIELD, 'cursor-default border-dashed pr-10 text-white')} /><Lock className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden /></span>}</Field>
               <Field label="Date souhaitée">{(p) => <span className="relative block"><Input {...p} readOnly value={EVENT_DATE} className={cn(FIELD, 'cursor-default border-dashed pr-10 text-white')} /><Lock className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden /></span>}</Field>
               <Field label="Nombre d’équipes inscrites" error={errors.teams}>{(p) => <Input {...p} className={FIELD} type="number" inputMode="numeric" min={1} max={20} value={f.teams} onChange={(x) => set({ teams: x.target.value })} />}</Field>

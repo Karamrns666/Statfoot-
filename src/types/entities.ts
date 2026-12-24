@@ -572,6 +572,8 @@ export interface Settings extends BaseEntity {
   billboard_video_teaser?: string
   billboard_video_film?: string
   announce_title?: string
+  /** Challenge Cup 2027 : prix des packs, compteur de places, ouverture (voir api/_lib/challengeCup.js) */
+  challenge_cup?: Record<string, unknown>
   announce_text?: string
   announce_cta?: string
   announce_url?: string

@@ -7,7 +7,7 @@
 // plus par réseau.
 // Votes rangés en lignes privées (lecture réservée aux admins) ; seul le total par but est public, une fois clos.
 import crypto from 'node:crypto'
-import { config, sb } from './_lib/supabaseAdmin.js'
+import { config, sb } from './supabaseAdmin.js'
 
 const hits = new Map()
 const MIN_MS = 3000, MAX_MS = 2 * 3600_000

@@ -2,7 +2,7 @@
 import { config, sb } from './_lib/supabaseAdmin.js'
 
 const SITE = 'https://www.ardentia-foot.com'
-const STATIC = ['/', '/matchs', '/classement', '/equipes', '/joueurs', '/statistiques', '/trophees', '/pre-saison', '/equipe-type', '/match-des-capitaines', '/badges', '/glossaire', '/media', '/historique', '/reglement', '/discipline']
+const STATIC = ['/', '/challenge-cup-2027/inscription', '/matchs', '/classement', '/equipes', '/joueurs', '/statistiques', '/trophees', '/pre-saison', '/equipe-type', '/match-des-capitaines', '/badges', '/glossaire', '/media', '/historique', '/reglement', '/discipline']
 
 export default async function handler(req, res) {
   const urls = STATIC.map((p) => ({ loc: p, pri: p === '/' ? '1.0' : '0.8' }))

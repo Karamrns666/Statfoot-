@@ -16,6 +16,7 @@ const ROUTES: [RegExp, string, string][] = [
   [/^\/equipe-type/, 'Équipe type', 'L’équipe type de la journée de la Morocco Business League.'],
   [/^\/match-des-capitaines/, 'Match des capitaines', 'Le match des capitaines de la Morocco Business League.'],
   [/^\/badges/, 'Badges', 'Les badges des joueurs de la Morocco Business League et comment les obtenir.'],
+  [/^\/challenge-cup-2027/, 'Inscription Challenge Cup 2027', 'Inscrivez votre entreprise à la Challenge Cup 2027 : tournoi de foot à 6 inter-entreprises à Casablanca, du 29 mars au 10 mai 2027, 32 équipes. Quatre packs, réponse sous 24 à 48 heures.'],
   [/^\/confidentialite/, 'Confidentialité', 'Protection des données personnelles (loi 09-08) : données publiées, données privées, conservation et droits.'],
   [/^\/glossaire/, 'Glossaire', 'Les termes de la Morocco Business League expliqués : XP, niveaux, badges, classements.'],
   [/^\/media/, 'Médias', 'Photos et vidéos de la Morocco Business League.'],

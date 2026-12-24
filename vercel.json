@@ -9,6 +9,14 @@
       "destination": "/api/sitemap"
     },
     {
+      "source": "/api/vote",
+      "destination": "/api/forms?form=vote"
+    },
+    {
+      "source": "/api/inscription",
+      "destination": "/api/forms?form=inscription"
+    },
+    {
       "source": "/((?!api/|assets/|fonts/|logos/|brand/)(?!.*\\.[A-Za-z0-9]{2,5}$).*)",
       "destination": "/app.html"
     }

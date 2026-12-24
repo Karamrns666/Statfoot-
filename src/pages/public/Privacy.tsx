@@ -42,6 +42,9 @@ export default function Privacy() {
       <H>Cookies et stockage local</H>
       <p>En dehors de la mesure d'audience acceptée ci-dessus, le site n'utilise ni publicité ni traceur tiers. Le stockage local du navigateur sert uniquement au fonctionnement : données de la ligue mises en cache, choix de saison, annonces fermées, choix concernant les cookies, vote déjà effectué et, pour les administrateurs, la session de connexion.</p>
 
+      <H>Inscriptions à la Challenge Cup</H>
+      <p>Le formulaire d'inscription recueille : nom et prénom, entreprise, poste, e-mail, téléphone, pack choisi, nombre d'équipes et de joueurs, et votre message. Ces données servent uniquement à traiter votre inscription et à vous recontacter, avec votre accord. Elles ne sont <strong>jamais publiées</strong> et ne sont lisibles que par les administrateurs connectés. L'adresse IP n'est pas conservée en clair : une empreinte chiffrée sert seulement à bloquer les envois abusifs.</p>
+
       <H>Déclarations d'accident et de blessure</H>
       <p>En cas d'accident ou de blessure pendant un match, une déclaration est établie pour l'assurance des joueurs inscrits (AtlantaSanad, Art. 2.10 du règlement) : nom, numéro de CIN, équipe, circonstances, partie du corps touchée, soins et transport, témoins, et éventuellement un certificat médical. Ces données de santé ne sont <strong>jamais publiées</strong> ni envoyées au site public : elles sont enregistrées chiffrées, consultables seulement par les super-administrateurs et les responsables accidents désignés, et transmises à l'assureur et à Ardentia uniquement sur action d'un administrateur. Chaque consultation, modification et envoi est inscrit dans un journal.</p>
 

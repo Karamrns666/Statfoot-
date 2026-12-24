@@ -13,6 +13,7 @@ Site : https://www.ardentia-foot.com — en français. Les pages publiques sont 
 - [Joueurs](https://www.ardentia-foot.com/joueurs): cartes des joueurs, classement XP, Top 25 IPG
 - [Statistiques](https://www.ardentia-foot.com/statistiques): buteurs, passeurs, gardiens, tirs
 - [Trophées](https://www.ardentia-foot.com/trophees): récompenses de la saison
+- [Inscription Challenge Cup 2027](https://www.ardentia-foot.com/challenge-cup-2027/inscription): tournoi inter-entreprises de foot à 6, du 29 mars au 10 mai 2027 à Casablanca, packs et formulaire d'inscription
 - [Règlement](https://www.ardentia-foot.com/reglement): règlement officiel de la compétition
 - [Glossaire](https://www.ardentia-foot.com/glossaire): définitions et formules (XP, note de match, IPG, badges)
 

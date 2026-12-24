@@ -15,6 +15,7 @@ const DEFAULT_POSTER: BillboardPoster = {
   href: '/equipes',
 }
 import { SeasonStrip } from '@/components/home/SeasonStrip'
+import { ChallengeCupCard } from '@/components/cup/ChallengeCupCard'
 import { NextCaptainBlock } from '@/components/captains/CaptainBits'
 import { usePreseason } from '@/hooks/usePreseason'
 import { PreseasonTable } from '@/components/preseason/PreseasonTable'
@@ -127,6 +128,8 @@ export default function Home() {
     <div className="space-y-12">
       <Billboard slides={slides} layout={billboardLayout(settings.billboard_slides)} leagueName={settings.league_name ?? 'Morocco Business League'} seasonLabel={season?.name.replace(/^Saison /, 'saison ') ?? ''} logoUrl={settings.logo_url} video={oneVideo(settings)} poster={settings.billboard_poster_hidden ? null : settings.billboard_poster_url ? { src: settings.billboard_poster_url, alt: settings.billboard_poster_alt || DEFAULT_POSTER.alt } : DEFAULT_POSTER} />
       <div className="-mt-6">{sid && <SeasonStrip s={strip} />}</div>
+
+      <ChallengeCupCard />
 
       {live.length > 0 && (
         <section>

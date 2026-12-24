@@ -11,6 +11,8 @@ import { ScoreTicker } from '@/components/match/ScoreTicker'
 import { cn } from '@/lib/utils'
 import { SimBanner } from '@/components/sim/SimBanner'
 import { OneAnnouncement } from './OneAnnouncement'
+import { CupHeaderButton } from '@/components/cup/ChallengeCupCard'
+import { CUP_PATH } from '@/lib/challengeCup'
 import { useEffect } from 'react'
 import { routeMeta } from '@/lib/pageMeta'
 import { openConsent } from '@/lib/analytics'
@@ -36,6 +38,7 @@ export const PUBLIC_NAV = [
 export function PublicLayout() {
   const [open, setOpen] = useState(false)
   const loc = useLocation()
+  const onSignup = loc.pathname.startsWith(CUP_PATH)
   useEffect(() => { setOpen(false); window.scrollTo({ top: 0 }); routeMeta(loc.pathname) }, [loc.pathname])
   return (
     <div className="flex min-h-screen flex-col overflow-x-clip">
@@ -57,6 +60,7 @@ export function PublicLayout() {
             </DropdownMenu>
           </nav>
           <div className="ml-auto flex items-center gap-2">
+            {!onSignup && <CupHeaderButton />}
             <SeasonSelector className="hidden sm:flex" />
             <Link to="/tv" title="Mode TV" className="hidden rounded-lg p-2 text-muted-foreground hover:bg-white/10 hover:text-white sm:block"><Tv className="size-5" /></Link>
             <Link to="/admin" title="Espace admin" className="hidden rounded-lg p-2 text-muted-foreground hover:bg-white/10 hover:text-white sm:block"><Lock className="size-5" /></Link>
@@ -65,6 +69,7 @@ export function PublicLayout() {
         </div>
         {open && (
           <div className="border-t border-white/5 bg-night-900/95 px-4 pb-4 xl:hidden">
+            {!onSignup && <CupHeaderButton full className="mt-3" />}
             <SeasonSelector className="mt-3 w-full sm:hidden" />
             <nav className="mt-2 grid grid-cols-2 gap-1">
               {PUBLIC_NAV.map((n) => (
@@ -78,7 +83,8 @@ export function PublicLayout() {
       </header>
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:py-8"><Outlet /></main>
       <Footer />
-      <OneAnnouncement />
+      {/* page d'inscription : pas d'annonce d'un autre événement par-dessus le formulaire */}
+      {!onSignup && <OneAnnouncement />}
     </div>
   )
 }

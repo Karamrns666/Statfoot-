@@ -18,6 +18,7 @@ const P = {
   Badges: lazy(() => import('@/pages/public/Badges')),
   Glossary: lazy(() => import('@/pages/public/Glossary')),
   Privacy: lazy(() => import('@/pages/public/Privacy')),
+  CupSignup: lazy(() => import('@/pages/public/ChallengeCupSignup')),
   TeamDetail: lazy(() => import('@/pages/public/TeamDetail')),
   Players: lazy(() => import('@/pages/public/Players')),
   PlayerDetail: lazy(() => import('@/pages/public/PlayerDetail')),
@@ -69,6 +70,7 @@ const A = {
   TeamOfWeek: lazy(() => import('@/pages/admin/TeamOfWeekAdmin')),
   Monthly: lazy(() => import('@/pages/admin/MonthlyAwardsAdmin')),
   Accidents: lazy(() => import('@/pages/admin/AccidentsAdmin')),
+  Registrations: lazy(() => import('@/pages/admin/RegistrationsAdmin')),
   Stats: named(misc, 'StatsAdmin'), Awards: named(misc, 'AwardsAdmin'), Import: named(misc, 'ImportCsv'), Broadcast: named(misc, 'Broadcast'),
   Media: named(content, 'MediaAdmin'), Rules: named(content, 'RulesEditor'), Settings: named(content, 'SettingsPage'), Admins: named(content, 'AdminsPage'), Audit: named(content, 'AuditPage'),
 }
@@ -121,6 +123,7 @@ export default function App() {
           <Route path="recompenses-du-mois" element={guard('awards', <A.Monthly />)} />
           {/* accès vérifié par le serveur (super-admins + responsables accidents) */}
           <Route path="accidents" element={<A.Accidents />} />
+          <Route path="inscriptions" element={guard('registrations', <A.Registrations />)} />
           <Route path="statistiques" element={guard('sport', <A.Stats />)} />
           <Route path="trophees" element={guard('awards', <A.Awards />)} />
           <Route path="capitaines" element={guard('sport', <A.Captains />)} />
@@ -146,6 +149,8 @@ export default function App() {
           <Route path="badges" element={<P.Badges />} />
           <Route path="glossaire" element={<P.Glossary />} />
           <Route path="confidentialite" element={<P.Privacy />} />
+          <Route path="challenge-cup-2027/inscription" element={<P.CupSignup />} />
+          <Route path="challenge-cup-2027" element={<Navigate to="/challenge-cup-2027/inscription" replace />} />
           <Route path="equipes/:id" element={<P.TeamDetail />} />
           <Route path="joueurs" element={<P.Players />} />
           <Route path="joueurs/:id" element={<P.PlayerDetail />} />

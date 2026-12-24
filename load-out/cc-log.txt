@@ -1,0 +1,11 @@
+visiteur list : HTTP 403 Réservé aux administrateurs connectés.  
+visiteur count : HTTP 403 Réservé aux administrateurs connectés.  
+visiteur update : HTTP 403 Réservé aux administrateurs connectés.  
+visiteur delete : HTTP 403 Réservé aux administrateurs connectés.  
+faux jeton list : HTTP 403 Réservé aux administrateurs connectés.  
+formulaire vide : HTTP 400 Vérifiez les champs signalés. champs refusés : name, company, email, phone, pack, consent 
+vote (route déplacée) : HTTP 400 paramètres invalides  
+sitemap : true
+brochure : HTTP 200 application/pdf
+ordinateur : https://www.ardentia-foot.com/challenge-cup-2027/inscription | Inscription Challenge Cup 2027 — Morocco Business League | https://wa.me/212660631127 | 24/32 | débord -15 | erreurs []
+telephone : https://www.ardentia-foot.com/challenge-cup-2027/inscription | Inscription Challenge Cup 2027 — Morocco Business League | https://wa.me/212660631127 | 24/32 | débord 0 | erreurs []

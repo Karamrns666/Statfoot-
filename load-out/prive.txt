@@ -1,0 +1,5 @@
+base trouvée : true, clé publique trouvée : true
+toutes les lignes lisibles : HTTP 206, total 13912
+lignes __private : HTTP 200, total 0
+inscriptions : HTTP 200, total 0
+/api/data : 7979 lignes, dont privées 0

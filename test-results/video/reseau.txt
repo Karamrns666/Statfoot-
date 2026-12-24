@@ -1,0 +1,7 @@
+— chargement de la page —
+— slide 2 affichée, défilement en pause —
+1.1 s  /media/one-2027/poster.webp
+— lecture reprise sur la slide 2 —
+2.7 s  /media/one-2027/teaser-720.mp4
+— clic « Regarder le film » —
+6.1 s  /media/one-2027/film-720.mp4

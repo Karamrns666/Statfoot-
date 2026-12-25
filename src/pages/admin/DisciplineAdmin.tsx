@@ -1,11 +1,14 @@
 // Admin — Conseil de discipline (règlement v8, Art. 11.5, 11.6, 17.7, 19).
-// Pas de cumul de jaunes, pas de suspension automatique : seul le conseil suspend. Une affaire suit le règlement :
-// sanctions fixées avant le vote (19.4) → lien de vote publié, 8 h (19.5) → voix Ardentia, Sifflé d'Or, capitaines (19.2, 19.7)
-// → décision (19.8) → PV envoyé dans le groupe WhatsApp des capitaines (17.7, 19.9). Seule la sanction retenue est publiée.
-import { useMemo, useState } from 'react'
+// Pas de cumul de jaunes, pas de suspension automatique : seul le conseil suspend. Un dossier : lien de vote (capitaines de
+// l'autre compétition, arbitres), vote Ardentia, score pondéré calculé par le serveur, sanction appliquée par l'admin, PV.
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AlertTriangle, Check, ClipboardCopy, FileDown, FilePlus2, Gavel, Paperclip, Plus, Send, Timer, Users } from 'lucide-react'
+import { AlertTriangle, Check, ClipboardCopy, FileDown, FilePlus2, Gavel, Paperclip, Plus, Send, Settings2, Timer, Users } from 'lucide-react'
 import { base44 } from '@/api/base44Client'
+import { deleteCase, listCouncil } from '@/api/councilApi'
+import { CouncilCase, PlayerCouncilHistory, errorText } from '@/components/council/CouncilCase'
+import { CouncilResults } from '@/components/council/CouncilResults'
+import { CouncilSettings } from '@/components/council/CouncilSettings'
 import { useData, useLookup } from '@/hooks/useData'
 import { useAuth } from '@/hooks/useAuth'
 import { useAdminScope } from '@/hooks/useAdminScope'
@@ -22,12 +25,13 @@ import { toast } from '@/components/ui/toast'
 import { ArtLink } from '@/components/reglement/ArtLink'
 import { TeamLogo } from '@/components/league/Identity'
 import { DivisionMark } from '@/components/preseason/PreseasonTable'
-import { COUNCIL, captainsVoice, councilDecision, sanctionLabel, voteClosesAt, type Sanction } from '@/lib/reglement'
+import { COUNCIL, UNTIL_LABEL, captainsVoice, councilDecision, decisionLabel, sanctionLabel, voteClosesAt, type Sanction } from '@/lib/reglement'
 import { PV_KIND_LABEL, blankPvText, captainOf, councilPvText, councilVoters, plainPv, pvNumber } from '@/lib/council'
 import { exportPvPdf } from '@/lib/pdf'
 import { fmtDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { DisciplineCase, MatchEvent, ProcesVerbal } from '@/types/entities'
+import type { CouncilSession } from '../../../api/_lib/councilVote.js'
 
 const nowLocal = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16) }
 const copyText = async (t: string, what = 'Texte') => { try { await navigator.clipboard.writeText(t); toast.success(`${what} copié — à coller dans WhatsApp`) } catch { toast.error('Copie impossible : sélectionnez le texte') } }
@@ -40,6 +44,21 @@ export default function DisciplineAdmin() {
   const discipline = useSeasonDiscipline(seasonId)
   const [newCase, setNewCase] = useState<Partial<DisciplineCase> | null>(null)
   const [pvEdit, setPvEdit] = useState<Partial<ProcesVerbal> | null>(null)
+  const { user } = useAuth()
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [sessions, setSessions] = useState<Map<string, CouncilSession> | null>(null)
+  const [voteError, setVoteError] = useState('')
+  const [shown, setShown] = useState('')
+  const load = useCallback(async () => {
+    try { setSessions(new Map((await listCouncil()).map((s) => [s.case_id, s]))); setVoteError('') } catch (e) { setVoteError(errorText(e)) }
+  }, [])
+  useEffect(() => {
+    void load()
+    // votes reçus pendant que la page est ouverte
+    const t = setInterval(() => { if (!document.hidden) void load() }, 30_000)
+    return () => clearInterval(t)
+  }, [load])
+  const put = (s: CouncilSession) => setSessions((m) => new Map(m).set(s.case_id, s))
   const seasonMatches = useMemo(() => new Set(db.Match.filter((m) => m.season_id === seasonId).map((m) => m.id)), [db.Match, seasonId])
   const cases = db.DisciplineCase.filter((c) => c.season_id === seasonId).sort((a, b) => (b.created_date ?? '').localeCompare(a.created_date ?? ''))
   const open = cases.filter((c) => c.status === 'open'), decided = cases.filter((c) => c.status === 'decided')
@@ -66,7 +85,7 @@ export default function DisciplineAdmin() {
   )
 
   return (
-    <AdminPage title="Conseil de discipline" subtitle="Règlement v8 : pas de cumul de jaunes, pas de suspension automatique. Seul le conseil de discipline suspend un joueur." actions={<Button onClick={() => setNewCase({ proposed_matches: 1, incident: '' })}><Plus />Nouvelle affaire</Button>}>
+    <AdminPage title="Conseil de discipline" subtitle="Règlement v8 : pas de cumul de jaunes, pas de suspension automatique. Seul le conseil de discipline suspend un joueur." actions={<><Button variant="outline" onClick={() => setSettingsOpen(true)}><Settings2 />Paramètres</Button><Button onClick={() => setNewCase({ proposed_matches: 1, incident: '' })}><Plus />Nouveau dossier</Button></>}>
       <div className="space-y-4">
         {violations.length > 0 && (
           <div role="alert" className="space-y-1 rounded-xl border border-red-400/40 bg-red-500/10 p-3 text-sm text-red-100">
@@ -93,12 +112,13 @@ export default function DisciplineAdmin() {
         </Card>
 
         <section aria-labelledby="open-title" className="space-y-3">
-          <h2 id="open-title" className="title-caps text-xl">Affaires en cours <span className="text-muted-foreground">({open.length})</span></h2>
-          {open.length ? open.map((c) => <CaseCard key={c.id} c={c} seasonId={seasonId} />) : <p className="rounded-xl border border-dashed border-white/15 p-4 text-sm text-muted-foreground">Aucune affaire en cours.</p>}
+          <h2 id="open-title" className="title-caps text-xl">Dossiers en cours <span className="text-muted-foreground">({open.length})</span></h2>
+          {voteError && <p role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-red-400/40 bg-red-500/10 p-3 text-sm">Votes non chargés : {voteError}<Button size="sm" variant="outline" onClick={load}>Réessayer</Button></p>}
+          {open.length ? open.map((c) => (c.vote_opened_at ? <CaseCard key={c.id} c={c} seasonId={seasonId} /> : <CouncilCase key={c.id} c={c} s={sessions?.get(c.id)} ready={!!sessions} onChange={put} onReload={load} />)) : <p className="rounded-xl border border-dashed border-white/15 p-4 text-sm text-muted-foreground">Aucun dossier en cours.</p>}
         </section>
 
         <Card>
-          <CardHeader><CardTitle>Décisions rendues</CardTitle><CardDescription>Seule la sanction retenue est communiquée — c’est aussi la seule information publiée sur le site. <ArtLink art={COUNCIL.artCommunication} /></CardDescription></CardHeader>
+          <CardHeader><CardTitle>Décisions rendues</CardTitle><CardDescription>Sur le site public, seule la suspension est affichée. Les votes restent dans l’admin. <ArtLink art={COUNCIL.artCommunication} /></CardDescription></CardHeader>
           <CardContent>
             {decided.length ? <ul className="divide-y divide-white/5">{decided.map((c) => {
               const p = L.player.get(c.player_id), d = discipline.get(c.player_id), r = d?.suspensions.find((x) => x.case_id === c.id)
@@ -107,9 +127,11 @@ export default function DisciplineAdmin() {
                 <li key={c.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-2.5 text-sm">
                   <TeamLogo team={L.team.get(c.team_id)} size="xs" />
                   <span className="min-w-0 flex-1"><b>{p?.first_name} {p?.last_name}</b> <span className="text-muted-foreground">· {fmtDate(c.decided_at, 'd MMM')}</span><span className="block text-xs text-muted-foreground">{c.incident}</span></span>
-                  <Badge variant={c.decision === 'suspension' ? 'destructive' : 'secondary'}>{sanctionLabel(c.decision ?? 'warning', c.decision_matches ?? 0)}</Badge>
-                  {c.decision === 'suspension' && r && <span className={cn('text-xs font-semibold', r.served.length >= r.matches ? 'text-win' : 'text-red-300')}>{r.served.length >= r.matches ? 'purgée' : `${r.matches - r.served.length} à purger`}</span>}
+                  <Badge variant={c.decision === 'suspension' ? 'destructive' : 'secondary'}>{decisionLabel(c)}</Badge>
+                  {c.decision === 'suspension' && r && <span className={cn('text-xs font-semibold', !r.active ? 'text-win' : 'text-red-300')}>{!r.active ? 'purgée' : r.until ? `bloqué ${UNTIL_LABEL[r.until]}` : `${r.matches - r.served.length} match${r.matches - r.served.length > 1 ? 's' : ''} restant${r.matches - r.served.length > 1 ? 's' : ''}`}</span>}
+                  {sessions?.has(c.id) && <Button size="sm" variant="ghost" aria-expanded={shown === c.id} onClick={() => setShown(shown === c.id ? '' : c.id)}><Users />{shown === c.id ? 'Masquer le vote' : 'Voir le vote'}</Button>}
                   {pv && <PvActions pv={pv} all={pvs} onEdit={() => setPvEdit(pv)} />}
+                  {shown === c.id && sessions?.get(c.id) && <div className="w-full rounded-xl bg-night-950/40 p-3 sm:p-4"><CouncilResults s={sessions.get(c.id)!} />{user?.role === 'super_admin' && <DeleteDecided c={c} onDone={load} />}</div>}
                 </li>
               )
             })}</ul> : <p className="text-sm text-muted-foreground">Aucune décision pour l’instant.</p>}
@@ -132,6 +154,7 @@ export default function DisciplineAdmin() {
           </CardContent>
         </Card>
       </div>
+      {settingsOpen && <CouncilSettings onClose={() => setSettingsOpen(false)} />}
       {newCase && <NewCaseDialog init={newCase} seasonId={seasonId} onClose={() => setNewCase(null)} />}
       {pvEdit && <PvDialog init={pvEdit} seasonId={seasonId} onClose={() => setPvEdit(null)} />}
     </AdminPage>
@@ -141,7 +164,15 @@ export default function DisciplineAdmin() {
 const seasonName = (db: ReturnType<typeof useData>['db'], id: string) => db.Season.find((s) => s.id === id)?.name ?? ''
 const seasonYear = (db: ReturnType<typeof useData>['db'], id: string) => (db.Season.find((s) => s.id === id)?.start_date ?? '').slice(0, 4)
 
-/** Affaire en cours : sanctions fixées, capitaines votants, ouverture du vote (8 h), voix, décision. */
+/** Dossier décidé : suppression complète (votes, suspension, PV), réservée aux super-admins */
+function DeleteDecided({ c, onDone }: { c: DisciplineCase; onDone: () => void }) {
+  const [ask, setAsk] = useState(false), [busy, setBusy] = useState(false)
+  const del = async () => { setBusy(true); try { await deleteCase(c.id); toast.success('Dossier supprimé'); onDone() } catch (e) { toast.error(errorText(e)) } finally { setBusy(false) } }
+  return <div className="mt-3 border-t border-white/10 pt-3 text-sm">{ask ? <span className="flex flex-wrap items-center gap-2">Supprimer définitivement le dossier, ses votes, sa suspension et son procès-verbal ?<Button size="sm" variant="destructive" disabled={busy} onClick={del}>Supprimer</Button><Button size="sm" variant="ghost" onClick={() => setAsk(false)}>Garder</Button></span> : <button type="button" className="min-h-8 cursor-pointer text-xs text-muted-foreground underline-offset-2 hover:text-red-300 hover:underline" onClick={() => setAsk(true)}>Supprimer ce dossier</button>}</div>
+}
+
+/** Ancien format (vote WhatsApp compté à la main) : affaires ouvertes avant le vote par lien.
+ *  Affaire en cours : sanctions fixées, capitaines votants, ouverture du vote (8 h), voix, décision. */
 function CaseCard({ c, seasonId }: { c: DisciplineCase; seasonId: string }) {
   const { db } = useData()
   const L = useLookup()
@@ -271,11 +302,11 @@ function NewCaseDialog({ init, seasonId, onClose }: { init: Partial<DisciplineCa
   const teams = [...new Set(db.Competition.filter((x) => x.season_id === seasonId).flatMap((x) => x.team_ids ?? []))].map((id) => db.Team.find((t) => t.id === id)).filter(Boolean).sort((a, b) => a!.name.localeCompare(b!.name))
   const players = db.Player.filter((p) => p.team_id === v.team_id).sort((a, b) => a.last_name.localeCompare(b.last_name))
   const matches = db.Match.filter((m) => m.season_id === seasonId && (m.home_team_id === v.team_id || m.away_team_id === v.team_id) && m.status === 'finished').sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''))
-  const ok = v.team_id && v.player_id && v.incident?.trim() && (v.proposed_matches ?? 0) >= 1
+  const ok = v.team_id && v.player_id && v.incident?.trim()
   const create = async () => {
-    const row = await base44.entities.DisciplineCase.create({ season_id: seasonId, player_id: v.player_id!, team_id: v.team_id!, match_id: v.match_id, event_id: v.event_id, incident: v.incident!.trim(), proposed_matches: v.proposed_matches ?? 1, status: 'open', created_by: user?.email })
+    const row = await base44.entities.DisciplineCase.create({ season_id: seasonId, player_id: v.player_id!, team_id: v.team_id!, match_id: v.match_id, event_id: v.event_id, incident: v.incident!.trim(), council_reason: v.council_reason?.trim() || undefined, proposed_matches: 1, status: 'open', created_by: user?.email })
     base44.logActivity('council_case', 'DisciplineCase', { id: row.id, name: v.incident } as never, {})
-    toast.success('Affaire ouverte au conseil de discipline'); onClose()
+    toast.success('Dossier ouvert : générez maintenant le lien de vote'); onClose()
   }
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
@@ -287,10 +318,11 @@ function NewCaseDialog({ init, seasonId, onClose }: { init: Partial<DisciplineCa
             <div><Label>Joueur</Label><Select value={v.player_id ?? ''} onValueChange={(x) => setV({ ...v, player_id: x })} disabled={!!init.event_id || !v.team_id}><SelectTrigger className="mt-1"><SelectValue placeholder="Choisir" /></SelectTrigger><SelectContent>{players.map((p) => <SelectItem key={p.id} value={p.id}>{p.first_name} {p.last_name}</SelectItem>)}</SelectContent></Select></div>
           </div>
           <div><Label>Match (facultatif)</Label><Select value={v.match_id ?? 'none'} onValueChange={(x) => setV({ ...v, match_id: x === 'none' ? undefined : x })} disabled={!!init.event_id || !v.team_id}><SelectTrigger className="mt-1"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="none">Hors match</SelectItem>{matches.map((m) => <SelectItem key={m.id} value={m.id}>{db.Team.find((t) => t.id === m.home_team_id)?.short_name}–{db.Team.find((t) => t.id === m.away_team_id)?.short_name} · {fmtDate(m.date, 'd MMM')}</SelectItem>)}</SelectContent></Select></div>
-          <div><Label htmlFor="cc-inc">Faits</Label><Textarea id="cc-inc" value={v.incident ?? ''} onChange={(e) => setV({ ...v, incident: e.target.value })} className="mt-1 min-h-20" placeholder="Ce qui s’est passé, selon le rapport de l’arbitre" /></div>
-          <div><Label htmlFor="cc-n">Suspension soumise au vote (matchs)</Label><Input id="cc-n" type="number" min={1} value={v.proposed_matches ?? 1} onChange={(e) => setV({ ...v, proposed_matches: Math.max(1, +e.target.value || 1) })} className="mt-1 w-24" /><p className="mt-1 text-xs text-muted-foreground">Le vote oppose un avertissement à cette suspension ; le nombre est fixé avant le vote (Art. 19.4).</p></div>
+          <div><Label htmlFor="cc-inc">Pourquoi le carton rouge a été donné</Label><Textarea id="cc-inc" value={v.incident ?? ''} onChange={(e) => setV({ ...v, incident: e.target.value })} className="mt-1 min-h-20" placeholder="Ce qui s’est passé, selon le rapport de l’arbitre" /></div>
+          <div><Label htmlFor="cc-why">Pourquoi le joueur passe au conseil</Label><Textarea id="cc-why" value={v.council_reason ?? ''} onChange={(e) => setV({ ...v, council_reason: e.target.value })} className="mt-1 min-h-16" placeholder="Récidive, comportement, insulte, agression…" /></div>
+          <PlayerCouncilHistory playerId={v.player_id} />
         </div>
-        <DialogFooter><Button variant="ghost" onClick={onClose}>Annuler</Button><Button disabled={!ok} onClick={create}><Gavel />Ouvrir l’affaire</Button></DialogFooter>
+        <DialogFooter><Button variant="ghost" onClick={onClose}>Annuler</Button><Button disabled={!ok} onClick={create}><Gavel />Ouvrir le dossier</Button></DialogFooter>
       </DialogContent>
     </Dialog>
   )

@@ -17,6 +17,7 @@ const ROUTES: [RegExp, string, string][] = [
   [/^\/match-des-capitaines/, 'Match des capitaines', 'Le match des capitaines de la Morocco Business League.'],
   [/^\/badges/, 'Badges', 'Les badges des joueurs de la Morocco Business League et comment les obtenir.'],
   [/^\/challenge-cup-2027/, 'Inscription Challenge Cup 2027', 'Inscrivez votre entreprise à la Challenge Cup 2027 : tournoi de foot à 6 inter-entreprises à Casablanca, du 29 mars au 10 mai 2027, 32 équipes. Quatre packs, réponse sous 24 à 48 heures.'],
+  [/^\/conseil\//, 'Vote du conseil de discipline', 'Page de vote réservée aux membres du conseil de discipline.'],
   [/^\/confidentialite/, 'Confidentialité', 'Protection des données personnelles (loi 09-08) : données publiées, données privées, conservation et droits.'],
   [/^\/glossaire/, 'Glossaire', 'Les termes de la Morocco Business League expliqués : XP, niveaux, badges, classements.'],
   [/^\/media/, 'Médias', 'Photos et vidéos de la Morocco Business League.'],
@@ -31,16 +32,19 @@ function meta(name: string, attr: 'name' | 'property' = 'name') {
   return el
 }
 
+/** adresse publique de la page ; le jeton d'un lien de vote n'est jamais recopié */
+const publicPath = () => location.pathname.replace(/^\/conseil\/.*/, '/conseil')
+
 export function setPageMeta(title: string, desc = DEFAULT_DESC) {
   const full = title.includes(SITE) ? title : `${title} — ${SITE}`
   document.title = full
   meta('description').content = desc
   meta('og:title', 'property').content = full
   meta('og:description', 'property').content = desc
-  meta('og:url', 'property').content = location.origin + location.pathname
+  meta('og:url', 'property').content = location.origin + publicPath()
   let link = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')
   if (!link) { link = document.createElement('link'); link.rel = 'canonical'; document.head.appendChild(link) }
-  link.href = 'https://www.ardentia-foot.com' + location.pathname
+  link.href = 'https://www.ardentia-foot.com' + publicPath()
 }
 
 /** Pages de liste : titre selon l'adresse (les fiches match / équipe / joueur posent le leur) */

@@ -490,16 +490,15 @@ function ShootoutPanel({ match, events, onKick }: { match: Match; events: MatchE
 //  Dialogues d'action
 // ---------------------------------------------------------------------------
 /** Après un rouge (règlement v8) : aucune suspension automatique ; Ardentia peut saisir le conseil de discipline (Art. 11.6, 19). */
-function CouncilReferralForm({ player, defaultIncident, onSave, onCancel }: { player?: Player; defaultIncident: string; onSave: (x: { incident: string; matches: number }) => void; onCancel: () => void }) {
-  const [v, setV] = useState({ incident: defaultIncident, matches: 1 })
+function CouncilReferralForm({ player, defaultIncident, onSave, onCancel }: { player?: Player; defaultIncident: string; onSave: (x: { incident: string }) => void; onCancel: () => void }) {
+  const [v, setV] = useState({ incident: defaultIncident })
   return (
     <form className="space-y-3 text-sm" onSubmit={(e) => { e.preventDefault(); onSave(v) }}>
       <p><b>{player?.first_name} {player?.last_name}</b> est expulsé. <b>Pas de suspension automatique</b> : il peut jouer le match suivant, sauf si le conseil de discipline le suspend. <ArtLink art={REGLEMENT.cards.artRed} /></p>
       <fieldset className="space-y-2 rounded-xl border border-white/10 p-3">
         <legend className="px-1 text-xs font-semibold">Saisir le conseil de discipline <ArtLink art="19" /></legend>
         <textarea value={v.incident} onChange={(e) => setV({ ...v, incident: e.target.value })} aria-label="Faits" className="min-h-16 w-full rounded-lg border border-input bg-night-950/40 p-2 text-sm" />
-        <label className="flex items-center gap-2 text-xs">Suspension soumise au vote<Input type="number" min={1} max={20} value={v.matches} onChange={(e) => setV({ ...v, matches: Math.max(1, +e.target.value || 1) })} className="h-8 w-20" />match(s), contre un avertissement</label>
-        <p className="text-[11px] text-muted-foreground">Le vote, la décision et le PV se gèrent ensuite dans Admin → Discipline.</p>
+        <p className="text-[11px] text-muted-foreground">Le lien de vote, la décision et le PV se gèrent ensuite dans Admin → Conseil de discipline.</p>
       </fieldset>
       <div className="flex gap-2"><Button type="submit" disabled={!v.incident.trim()}>Ouvrir l’affaire</Button><Button type="button" variant="ghost" onClick={onCancel}>Plus tard</Button></div>
     </form>
@@ -657,7 +656,7 @@ function FlowDialog({ flow, setFlow, match, events, act, ls, d }: { d: ReturnTyp
         const ev = events.find((e) => e.id === flow.event)
         title = 'Expulsion — conseil de discipline'
         body = <CouncilReferralForm player={p} defaultIncident={`${ev?.type === 'second_yellow' ? 'Expulsion (2e avertissement)' : 'Carton rouge direct'}${ev?.minute ? ` à la ${ev.minute}e minute` : ''} lors de ${teamName(match.home_team_id)} – ${teamName(match.away_team_id)}.`} onCancel={close} onSave={async (x) => {
-          await base44.entities.DisciplineCase.create({ season_id: match.season_id, player_id: flow.player, team_id: p?.team_id ?? '', match_id: match.id, event_id: flow.event, incident: x.incident.trim(), proposed_matches: x.matches, status: 'open', created_by: user?.email })
+          await base44.entities.DisciplineCase.create({ season_id: match.season_id, player_id: flow.player, team_id: p?.team_id ?? '', match_id: match.id, event_id: flow.event, incident: x.incident.trim(), proposed_matches: 1, status: 'open', created_by: user?.email })
           toast.success('Affaire ouverte au conseil de discipline'); close()
         }} />
         break

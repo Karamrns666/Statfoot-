@@ -18,7 +18,8 @@ type Choice = 'granted' | 'denied'
 type W = Window & { dataLayer?: unknown[]; gtag?: (...a: unknown[]) => void } & Record<string, unknown>
 const w = () => window as unknown as W
 
-export const isAdminPath = (p: string) => /^\/admin(\/|$)/.test(p)
+/** jamais mesuré : administration, et lien de vote du conseil (l'adresse contient un jeton secret) */
+export const isAdminPath = (p: string) => /^\/(admin|conseil)(\/|$)/.test(p)
 /** Mesure possible sur ce site (ID présent, site en ligne) */
 export const analyticsAvailable = () => typeof window !== 'undefined' && (!!testId() || (!!ENV_ID && location.hostname === PROD_HOST))
 

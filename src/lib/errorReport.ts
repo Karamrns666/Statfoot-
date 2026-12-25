@@ -11,7 +11,7 @@ const done = new Set<string>()
 function send(kind: string, message: string, stack?: string) {
   if (!cloudEnabled || sent >= 5 || !message || IGNORE.test(message) || IGNORE.test(stack ?? '') || done.has(message)) return
   done.add(message); sent++
-  const body = JSON.stringify({ kind, message, stack, url: location.href, release: import.meta.env.MODE })
+  const body = JSON.stringify({ kind, message, stack, url: location.href.replace(/(\/conseil\/vote\/).+/, '$1…'), release: import.meta.env.MODE })
   try { navigator.sendBeacon?.('/api/client-error', new Blob([body], { type: 'application/json' })) || fetch('/api/client-error', { method: 'POST', body, headers: { 'Content-Type': 'application/json' }, keepalive: true }) } catch { /* rien */ }
 }
 

@@ -211,6 +211,10 @@ export interface SuspensionRecord {
   /** date à partir de laquelle la suspension se purge */
   start: string
   reason?: string
+  /** jusqu'à la fin de la compétition ou de la saison (et non un nombre de matchs) */
+  until?: 'competition' | 'season'
+  /** encore en cours */
+  active: boolean
   served: string[]
   art: string
 }
@@ -253,7 +257,7 @@ function suspensionStart(s: Suspension, matches: Map<string, Match>) {
  * Discipline d'une saison : suspensions purgées dans l'ordre (la plus ancienne d'abord), un match disputé par l'équipe
  * (toutes compétitions de la saison) = un match purgé. `before` : état à la veille de ce match (feuille de match).
  */
-export function computeDiscipline(seasonId: string, data: DisciplineData, opts: { before?: Pick<Match, 'id' | 'date'> } = {}) {
+export function computeDiscipline(seasonId: string, data: DisciplineData, opts: { before?: Pick<Match, 'id' | 'date'> & { competition_id?: string }; now?: string } = {}) {
   const byId = new Map(data.matches.map((m) => [m.id, m]))
   const ms = data.matches.filter((m) => m.season_id === seasonId && isDisputed(m) && (!opts.before || (m.id !== opts.before.id && (m.date ?? '') < (opts.before.date ?? '\uffff')))).sort(byDate)
   const msIds = new Set(ms.map((m) => m.id))
@@ -272,21 +276,35 @@ export function computeDiscipline(seasonId: string, data: DisciplineData, opts: 
   const sus = (data.suspensions ?? []).filter((s) => s.season_id === seasonId && s.player_id && s.matches > 0)
     .map((s) => ({ s, start: suspensionStart(s, byId) }))
     .sort((a, b) => a.start.localeCompare(b.start) || a.s.id.localeCompare(b.s.id))
+  const susById = new Map(sus.map(({ s }) => [s.id, s]))
   for (const { s, start } of sus) {
     const d = get(s.player_id, s.team_id)
-    d.suspensions.push({ id: s.id, kind: suspensionKind(s), matches: s.matches, origin_match_id: s.origin_match_id, case_id: s.case_id, start, reason: s.reason, served: [], art: s.kind === 'council' ? '19' : REGLEMENT.cards.artRed })
+    d.suspensions.push({ id: s.id, kind: suspensionKind(s), matches: s.matches, origin_match_id: s.origin_match_id, case_id: s.case_id, start, reason: s.reason, until: s.until, active: true, served: [], art: s.kind === 'council' ? '19' : REGLEMENT.cards.artRed })
   }
   for (const d of players.values()) {
     const used = new Set<string>()
     const teamMs = ms.filter((m) => m.home_team_id === d.team_id || m.away_team_id === d.team_id)
     for (const r of d.suspensions) {
+      if (r.until) {
+        // fin de la compétition ou de la saison : tous les matchs de l'équipe concernés, à partir de la décision
+        const s = susById.get(r.id)!
+        const inScope = (m: { competition_id?: string }) => !s.scope_competition_id || !m.competition_id || m.competition_id === s.scope_competition_id
+        const after = (m: { date?: string }) => !m.date || !r.start || m.date > r.start
+        for (const m of teamMs) if (m.id !== r.origin_match_id && inScope(m) && after(m)) { r.served.push(m.id); if (appeared(m, d.player_id, data)) d.violations.push(m.id) }
+        const left = data.matches.filter((m) => m.season_id === seasonId && (m.home_team_id === d.team_id || m.away_team_id === d.team_id) && inScope(m) && after(m) && m.status !== 'cancelled' && !msIds.has(m.id) && (!opts.before || (m.date ?? '\uffff') >= (opts.before.date ?? ''))).length
+        const now = opts.now ?? new Date().toISOString()
+        r.active = opts.before ? inScope(opts.before) && after(opts.before) : left > 0 || !r.served.length || (!!s.until_date && now.slice(0, 10) <= s.until_date.slice(0, 10))
+        r.matches = r.served.length + (r.active ? Math.max(1, left) : 0)
+        continue
+      }
       for (const m of teamMs) {
         if (r.served.length >= r.matches) break
         // seuls les matchs disputés APRÈS la décision (ou après le match d'origine) purgent la suspension
         if (used.has(m.id) || m.id === r.origin_match_id || (r.start && (m.date ?? '') <= r.start)) continue
         r.served.push(m.id); used.add(m.id)
-        if (appeared(m, d.player_id, data)) d.violations.push(m.id)
+        if (appeared(m, d.player_id, data) && !d.violations.includes(m.id)) d.violations.push(m.id)
       }
+      r.active = r.served.length < r.matches
     }
     d.remaining = d.suspensions.reduce((a, r) => a + r.matches - r.served.length, 0)
   }
@@ -294,7 +312,7 @@ export function computeDiscipline(seasonId: string, data: DisciplineData, opts: 
 }
 
 /** Joueurs suspendus pour un match donné (état à la veille du match). */
-export function suspendedFor(match: Pick<Match, 'id' | 'date' | 'season_id' | 'home_team_id' | 'away_team_id'>, data: DisciplineData) {
+export function suspendedFor(match: Pick<Match, 'id' | 'date' | 'season_id' | 'competition_id' | 'home_team_id' | 'away_team_id'>, data: DisciplineData) {
   const { players } = computeDiscipline(match.season_id, data, { before: match })
   const out = new Map<string, PlayerDiscipline>()
   for (const d of players.values()) if (d.remaining > 0 && (d.team_id === match.home_team_id || d.team_id === match.away_team_id)) out.set(d.player_id, d)
@@ -305,6 +323,15 @@ export function suspendedFor(match: Pick<Match, 'id' | 'date' | 'season_id' | 'h
 //  Conseil de discipline (Art. 19)
 // ---------------------------------------------------------------------------
 export type Sanction = 'warning' | 'suspension'
+export const UNTIL_LABEL = { competition: 'jusqu’à la fin de la compétition', season: 'jusqu’à la fin de la saison' } as const
+/** Sanction retenue d'un dossier (nom choisi dans les réglages, sinon ancien format) */
+export const decisionLabel = (c: { decision?: Sanction; decision_label?: string; decision_matches?: number }) => c.decision_label ?? sanctionLabel(c.decision ?? 'warning', c.decision_matches ?? 0)
+/** « 2 matchs restants » ou « jusqu'à la fin de la saison » */
+export function remainingText(d: Pick<PlayerDiscipline, 'remaining' | 'suspensions'>) {
+  const until = d.suspensions.filter((s) => s.active && s.until).map((s) => s.until!)
+  if (until.length) return UNTIL_LABEL[until.includes('season') ? 'season' : 'competition']
+  return `${d.remaining} match${d.remaining > 1 ? 's' : ''} restant${d.remaining > 1 ? 's' : ''}`
+}
 export const COUNCIL = { voteHours: 8, art: '19', artVoters: '19.3', artSanctions: '19.4', artVote: '19.5', artDecision: '19.8', artCommunication: '19.9', artPv: '17.7' } as const
 export const sanctionLabel = (s: Sanction, matches = 0) => (s === 'warning' ? 'Avertissement' : `Suspension de ${matches} match${matches > 1 ? 's' : ''}`)
 

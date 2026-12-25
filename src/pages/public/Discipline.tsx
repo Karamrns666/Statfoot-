@@ -11,7 +11,7 @@ import { PageHeader } from '@/components/league/Bits'
 import { TeamLogo, PlayerAvatar } from '@/components/league/Identity'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ArtLink } from '@/components/reglement/ArtLink'
-import { REGLEMENT, SUSPENSION_LABEL, isDisputed, sanctionLabel, type PlayerDiscipline } from '@/lib/reglement'
+import { REGLEMENT, SUSPENSION_LABEL, isDisputed, decisionLabel, remainingText, type PlayerDiscipline } from '@/lib/reglement'
 import { phaseLabel } from '@/lib/disciplineLabels'
 import { fmtDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -71,7 +71,7 @@ export default function Discipline() {
                 <li key={c.id} className="flex items-center gap-3 py-2.5 text-sm">
                   <PlayerAvatar player={p} team={t} size={34} />
                   <div className="min-w-0 flex-1"><Link to={`/joueurs/${c.player_id}`} className="block truncate font-semibold hover:text-neon">{p?.first_name} {p?.last_name} <span className="font-normal text-muted-foreground">· {t?.short_name}</span></Link><p className="text-xs text-muted-foreground">Décision du {fmtDate(c.decided_at, 'd MMMM')}</p></div>
-                  <span className={cn('shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold', c.decision === 'suspension' ? 'bg-red-500/15 text-red-200' : 'bg-white/10 text-foreground')}>{sanctionLabel(c.decision ?? 'warning', c.decision_matches ?? 0)}</span>
+                  <span className={cn('shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold', c.decision === 'suspension' ? 'bg-red-500/15 text-red-200' : 'bg-white/10 text-foreground')}>{decisionLabel(c)}</span>
                 </li>
               )
             })}</ul>
@@ -104,7 +104,7 @@ export default function Discipline() {
 function SuspendedRow({ d }: { d: PlayerDiscipline }) {
   const L = useLookup()
   const p = L.player.get(d.player_id), t = L.team.get(d.team_id)
-  const open = d.suspensions.filter((s) => s.served.length < s.matches)
+  const open = d.suspensions.filter((s) => s.active)
   return (
     <li className="flex items-center gap-3 py-2.5 text-sm">
       <PlayerAvatar player={p} team={t} size={34} />
@@ -112,7 +112,7 @@ function SuspendedRow({ d }: { d: PlayerDiscipline }) {
         <Link to={`/joueurs/${d.player_id}`} className="block truncate font-semibold hover:text-neon">{p?.first_name} {p?.last_name} <span className="font-normal text-muted-foreground">· {t?.short_name}</span></Link>
         <p className="text-xs text-muted-foreground">{open.map((s) => (s.kind === 'council' ? `${SUSPENSION_LABEL.council} du ${fmtDate(s.start, 'd MMM')}` : SUSPENSION_LABEL[s.kind])).join(' + ')}</p>
       </div>
-      <span className="shrink-0 rounded-full bg-red-500/15 px-2.5 py-0.5 text-xs font-bold text-red-200">{d.remaining} match{d.remaining > 1 ? 's' : ''}</span>
+      <span className="shrink-0 rounded-full bg-red-500/15 px-2.5 py-0.5 text-xs font-bold text-red-200">{remainingText(d)}</span>
     </li>
   )
 }

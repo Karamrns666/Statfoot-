@@ -2,7 +2,7 @@
 // discipline (Art. 19) — ou saisies à la main sur les anciennes saisons. Aucun cumul, aucune suspension automatique.
 import { useMemo } from 'react'
 import { useData } from './useData'
-import { computeDiscipline, rulesForSeason, suspendedFor, type DisciplineData, type PlayerDiscipline } from '@/lib/reglement'
+import { computeDiscipline, remainingText, rulesForSeason, suspendedFor, type DisciplineData, type PlayerDiscipline } from '@/lib/reglement'
 import type { Match } from '@/types/entities'
 import { disciplineFromDb } from '@/lib/leagueData'
 
@@ -28,12 +28,10 @@ export function useSuspendedFor(match?: Match): Map<string, { remaining: number;
   return useMemo(() => {
     const out = new Map<string, { remaining: number; label: string; discipline?: PlayerDiscipline }>()
     if (!match) return out
-    for (const [pid, d] of suspendedFor(match, data)) out.set(pid, { remaining: d.remaining, label: suspensionLabel(d.remaining), discipline: d })
+    for (const [pid, d] of suspendedFor(match, data)) out.set(pid, { remaining: d.remaining, label: `Suspendu (${remainingText(d)})`, discipline: d })
     return out
   }, [match, data])
 }
-
-export const suspensionLabel = (n: number) => `Suspendu (${n} match${n > 1 ? 's' : ''} restant${n > 1 ? 's' : ''})`
 
 /** Discipline d'un joueur sur la saison. */
 export function usePlayerDiscipline(playerId?: string, seasonId?: string | null) {

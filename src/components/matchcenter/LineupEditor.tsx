@@ -26,7 +26,7 @@ export function useEligibility(match: Match) {
   return useMemo(() => {
     const out = new Map<string, ReturnType<typeof eligibility>>()
     for (const p of db.Player.filter((x) => x.team_id === match.home_team_id || x.team_id === match.away_team_id))
-      out.set(p.id, eligibility(p, { suspendedMatchesLeft: suspended.get(p.id)?.remaining ?? 0 }))
+      out.set(p.id, eligibility(p, { suspendedMatchesLeft: suspended.get(p.id)?.remaining ?? 0, suspendedLabel: suspended.get(p.id)?.label }))
     return out
   }, [db.Player, match, suspended])
 }

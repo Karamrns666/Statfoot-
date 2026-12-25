@@ -380,6 +380,13 @@ export interface DisciplineCase extends BaseEntity {
   status: 'open' | 'decided'
   decision?: 'warning' | 'suspension'
   decision_matches?: number
+  /** pourquoi le joueur passe au conseil (affiché aux votants) */
+  council_reason?: string
+  /** vote par lien (voir api/_lib/councilVote.js) */
+  vote_link?: boolean
+  /** nom de la sanction retenue, et portée si elle court jusqu'à la fin de la compétition ou de la saison */
+  decision_label?: string
+  decision_until?: 'competition' | 'season'
   decided_at?: string
   /** suspension créée par la décision (bloque le joueur sur les feuilles de match) */
   suspension_id?: string
@@ -417,6 +424,11 @@ export interface Suspension extends BaseEntity {
   team_id?: string
   reason?: string
   referee_report?: string
+  /** suspension jusqu'à la fin de la compétition ou de la saison (`matches` = matchs prévus au moment de la décision) */
+  until?: 'competition' | 'season'
+  until_date?: string
+  scope_competition_id?: string
+  label?: string
   /** date de notification de la décision au capitaine */
   notified_at?: string
 }
@@ -574,6 +586,8 @@ export interface Settings extends BaseEntity {
   announce_title?: string
   /** Challenge Cup 2027 : prix des packs, compteur de places, ouverture (voir api/_lib/challengeCup.js) */
   challenge_cup?: Record<string, unknown>
+  /** conseil de discipline : poids des groupes, durée du vote, Sifflet d'or, sanctions (voir api/_lib/councilVote.js) */
+  council?: Record<string, unknown>
   announce_text?: string
   announce_cta?: string
   announce_url?: string

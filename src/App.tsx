@@ -18,6 +18,7 @@ const P = {
   Badges: lazy(() => import('@/pages/public/Badges')),
   Glossary: lazy(() => import('@/pages/public/Glossary')),
   Privacy: lazy(() => import('@/pages/public/Privacy')),
+  CouncilVote: lazy(() => import('@/pages/public/CouncilVotePage')),
   CupSignup: lazy(() => import('@/pages/public/ChallengeCupSignup')),
   TeamDetail: lazy(() => import('@/pages/public/TeamDetail')),
   Players: lazy(() => import('@/pages/public/Players')),
@@ -90,6 +91,7 @@ export default function App() {
       <Routes>
         <Route path="/tv" element={<P.Tv />} />
         <Route path="/live/:terrain" element={<P.Tv />} />
+        <Route path="/conseil/vote/:token" element={<P.CouncilVote />} />
         <Route path="/admin/login" element={<A.Login />} />
         <Route path="/admin/mot-de-passe" element={<A.ChangePassword />} />
         <Route path="/admin/double-authentification" element={<A.TwoFactor />} />

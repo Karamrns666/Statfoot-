@@ -360,9 +360,9 @@ export function suspensionRemaining(s: Suspension, teamMatchesAfterOrigin: numbe
   return Math.max(0, s.matches - teamMatchesAfterOrigin)
 }
 
-export function eligibility(player: Player, opts: { suspendedMatchesLeft: number }) {
+export function eligibility(player: Player, opts: { suspendedMatchesLeft: number; suspendedLabel?: string }) {
   const reasons: { reason: 'suspended' | 'documents'; label: string }[] = []
-  if (opts.suspendedMatchesLeft > 0) reasons.push({ reason: 'suspended', label: `Suspendu (${opts.suspendedMatchesLeft} match${opts.suspendedMatchesLeft > 1 ? 's' : ''} restant${opts.suspendedMatchesLeft > 1 ? 's' : ''})` })
+  if (opts.suspendedMatchesLeft > 0) reasons.push({ reason: 'suspended', label: opts.suspendedLabel ?? `Suspendu (${opts.suspendedMatchesLeft} match${opts.suspendedMatchesLeft > 1 ? 's' : ''} restant${opts.suspendedMatchesLeft > 1 ? 's' : ''})` })
   const docs = player.documents ?? {}
   const missing = (['id_card', 'medical', 'license'] as const).filter((k) => docs[k]?.status !== 'valid')
   if (missing.length) reasons.push({ reason: 'documents', label: `Documents non validés : ${missing.map((k) => ({ id_card: 'CIN', medical: 'certificat médical', license: 'licence' })[k]).join(', ')}` })

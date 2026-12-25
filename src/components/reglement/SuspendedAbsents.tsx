@@ -17,7 +17,7 @@ export function SuspendedAbsents({ match, teamId }: { match: Match; teamId: stri
       <Ban className="size-4 text-red-300" aria-hidden /><span className="font-semibold text-red-200">Absents (suspendus) :</span>
       {list.map(([pid, s], i) => {
         const p = L.player.get(pid)
-        const kinds = s.discipline?.suspensions.filter((x) => x.served.length < x.matches).map((x) => SUSPENSION_LABEL[x.kind].toLowerCase()).join(', ')
+        const kinds = s.discipline?.suspensions.filter((x) => x.active).map((x) => SUSPENSION_LABEL[x.kind].toLowerCase()).join(', ')
         return <span key={pid}><Link to={`/joueurs/${pid}`} className="hover:text-neon">{p?.first_name} {p?.last_name}</Link>{kinds ? <span className="text-xs text-muted-foreground"> ({kinds})</span> : null}{i < list.length - 1 ? ',' : ''}</span>
       })}
       <span className="ml-auto flex gap-2"><ArtLink art="19" /></span>

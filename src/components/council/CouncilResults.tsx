@@ -72,7 +72,7 @@ export function CouncilResults({ s, onCancelVote }: { s: CouncilSession; onCance
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
               {v.team_id && <TeamLogo team={L.team.get(v.team_id)} size="xs" />}
               <span className="min-w-0 flex-1"><b>{v.team_name ?? v.name}</b><span className="text-muted-foreground"> · {v.group === 'captains' ? `${v.name}, capitaine` : v.group === 'referees' ? 'Arbitre' : 'Vote Ardentia'} · {fmtMoment(v.at)}</span></span>
-              <b className={cn(v.cancelled && 'line-through')}>{label(v.sanction_id)}</b>
+              <b className={cn('max-sm:order-last max-sm:w-full', v.cancelled && 'line-through')}>{label(v.sanction_id)}</b>
               {v.verify && !v.cancelled && <span className="rounded-full bg-amber-400/20 px-2 py-0.5 text-xs font-bold text-amber-100">À vérifier</span>}
               {v.cancelled && <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs font-bold">Annulé</span>}
             </div>

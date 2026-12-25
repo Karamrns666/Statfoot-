@@ -25,8 +25,8 @@ export function councilVoters(teamId: string, seasonTeams: string[], comps: Pick
 }
 
 /** Numéro de PV : année de la saison + rang chronologique (« PV 2026-03 »). */
-export function pvNumber(pv: Pick<ProcesVerbal, 'id' | 'date'>, all: Pick<ProcesVerbal, 'id' | 'date'>[], year: string) {
-  const i = [...all].sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id)).findIndex((x) => x.id === pv.id)
+export function pvNumber(pv: Pick<ProcesVerbal, 'id' | 'date'>, all: Pick<ProcesVerbal, 'id' | 'date' | 'created_date'>[], year: string) {
+  const i = [...all].sort((a, b) => a.date.localeCompare(b.date) || (a.created_date ?? '').localeCompare(b.created_date ?? '') || a.id.localeCompare(b.id)).findIndex((x) => x.id === pv.id)
   return `PV ${year}-${String(i + 1).padStart(2, '0')}`
 }
 

@@ -42,5 +42,8 @@ describe('procès-verbal (Art. 17.7, 19.9)', () => {
     expect(plainPv(text)).not.toMatch(/\*/)
     const all = [{ id: 'b', date: '2026-09-10' }, { id: 'a', date: '2026-09-01' }]
     expect(pvNumber(all[0], all, '2026')).toBe('PV 2026-02')
+    // même jour : ordre de création, le numéro déjà donné ne change pas
+    const day = [{ id: 'z', date: '2026-09-01', created_date: '2026-09-01T10:00:00Z' }, { id: 'a', date: '2026-09-01', created_date: '2026-09-01T11:00:00Z' }]
+    expect(day.map((p) => pvNumber(p, day, '2026'))).toEqual(['PV 2026-01', 'PV 2026-02'])
   })
 })

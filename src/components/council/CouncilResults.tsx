@@ -16,16 +16,16 @@ export const whatsappUrl = (text: string, phone?: string | null) => `https://wa.
 
 export function ScoreTable({ result, weights, caption }: { result: TallyResult; weights: CouncilWeights; caption: string }) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[34rem] text-sm">
+    <div>
+      <table className="w-full text-sm">
         <caption className="sr-only">{caption}</caption>
-        <thead><tr className="text-xs text-muted-foreground"><th className="py-1.5 text-left font-semibold">Sanction</th>{GROUPS.map((g) => <th key={g} className="px-2 text-right font-semibold">{GROUP_LABEL[g]}<span className="block font-normal">{pct(result.winner ? result.effective[g] : weights[g])}</span></th>)}<th className="w-[38%] pl-3 text-left font-semibold">Score total</th></tr></thead>
+        <thead><tr className="text-xs text-muted-foreground"><th className="py-1.5 text-left font-semibold">Sanction</th>{GROUPS.map((g) => <th key={g} className="hidden px-2 text-right font-semibold sm:table-cell">{GROUP_LABEL[g]}<span className="block font-normal">{pct(result.winner ? result.effective[g] : weights[g])}</span></th>)}<th className="w-[46%] pl-3 sm:w-[38%] text-left font-semibold">Score total</th></tr></thead>
         <tbody>{result.rows.map((r) => {
           const win = r.id === result.winner
           return (
             <tr key={r.id} className={cn('border-t border-white/8', win && 'bg-neon/12')} data-winner={win || undefined}>
-              <th scope="row" className="py-2 pl-1 pr-2 text-left font-semibold">{win && <Trophy className="mr-1.5 inline size-4 text-neon-soft" aria-label="Sanction en tête" />}{r.label}</th>
-              {GROUPS.map((g) => <td key={g} className={cn('whitespace-nowrap px-2 text-right tabular-nums', !r[g] && 'text-muted-foreground')}>{pct(r[g])}</td>)}
+              <th scope="row" className="py-2 pl-1 pr-2 text-left font-semibold">{win && <Trophy className="mr-1.5 inline size-4 text-neon-soft" aria-label="Sanction en tête" />}{r.label}{r.total > 0 && <span className="mt-0.5 block text-xs font-normal text-muted-foreground sm:hidden">{GROUPS.filter((g) => r[g] > 0).map((g) => `${GROUP_LABEL[g]} ${pct(r[g])}`).join(' + ')}</span>}</th>
+              {GROUPS.map((g) => <td key={g} className={cn('hidden whitespace-nowrap px-2 text-right tabular-nums sm:table-cell', !r[g] && 'text-muted-foreground')}>{pct(r[g])}</td>)}
               <td className="pl-3"><span className="flex items-center gap-2"><span className="h-2.5 flex-1 overflow-hidden rounded-full bg-white/10" aria-hidden><span className="block h-full rounded-full" style={{ width: `${r.total}%`, background: win ? 'var(--color-neon)' : 'var(--color-sky)' }} /></span><b className="w-16 text-right tabular-nums">{pct(r.total)}</b></span></td>
             </tr>
           )

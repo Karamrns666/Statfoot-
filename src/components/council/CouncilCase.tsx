@@ -66,7 +66,7 @@ export function CouncilCase({ c, s, ready, onChange, onReload }: { c: Discipline
       <div className="mt-3"><PlayerCouncilHistory playerId={c.player_id} except={c.id} /></div>
 
       {!s ? <div className="mt-4"><Button size="lg" disabled={!ready} onClick={() => setEdit(true)}><Link2 />Générer le lien de vote</Button></div> : (
-        <div className="mt-5 grid gap-6 xl:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
+        <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
           <div className="space-y-5">
             <section aria-label="Lien de vote" className="space-y-2">
               <h4 className="font-bold">Lien de vote</h4>

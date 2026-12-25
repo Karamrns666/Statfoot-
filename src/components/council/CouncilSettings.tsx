@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
 import { useData } from '@/hooks/useData'
+import { cn } from '@/lib/utils'
 import { refereeName } from '@/lib/referee'
 import { GROUPS, GROUP_LABEL, councilConfig, councilConfigErrors, matchesLabel, tally, type CouncilSanction, type SanctionKind } from '../../../api/_lib/councilVote.js'
 import { SELECT, errorText } from './CouncilCase'
@@ -47,7 +48,7 @@ export function CouncilSettings({ onClose }: { onClose: () => void }) {
           <ul className="space-y-2">{v.sanctions.map((s, i) => (
             <li key={s.id} className="grid grid-cols-[1fr_auto] gap-2 rounded-lg bg-white/[.04] p-2 sm:grid-cols-[minmax(0,1fr)_170px_80px_auto]">
               <Input aria-label={`Nom de la sanction ${i + 1}`} className="col-span-2 h-10 sm:col-span-1" maxLength={80} value={s.label} onChange={(e) => edit(i, { label: e.target.value })} />
-              <select aria-label={`Type de la sanction ${i + 1}`} className={`${SELECT} h-10`} value={s.kind} onChange={(e) => edit(i, { kind: e.target.value as SanctionKind })}>{(Object.keys(KIND_LABEL) as SanctionKind[]).map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}</select>
+              <select aria-label={`Type de la sanction ${i + 1}`} className={cn(SELECT, 'h-10')} value={s.kind} onChange={(e) => edit(i, { kind: e.target.value as SanctionKind })}>{(Object.keys(KIND_LABEL) as SanctionKind[]).map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}</select>
               {s.kind === 'matches' ? <Input type="number" min={1} max={50} aria-label={`Nombre de matchs de la sanction ${i + 1}`} className="h-10 w-20" value={s.matches} onChange={(e) => edit(i, { matches: Math.max(1, e.target.valueAsNumber || 1) })} /> : <span className="w-20" />}
               <span className="col-span-2 flex sm:col-span-1"><Button size="icon" variant="ghost" aria-label={`Monter ${s.label}`} disabled={!i} onClick={() => move(i, -1)}><ArrowUp /></Button><Button size="icon" variant="ghost" aria-label={`Descendre ${s.label}`} disabled={i === v.sanctions.length - 1} onClick={() => move(i, 1)}><ArrowDown /></Button><Button size="icon" variant="ghost" aria-label={`Retirer ${s.label}`} disabled={v.sanctions.length <= 2} onClick={() => setV({ ...v, sanctions: v.sanctions.filter((_, j) => j !== i) })}><Trash2 /></Button></span>
             </li>

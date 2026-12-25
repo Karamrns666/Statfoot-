@@ -24,7 +24,7 @@ const seedCouncil = (page) => page.evaluate((DAY) => {
   add('Referee', [{ id: 'ra', first_name: 'Hassan', last_name: 'Arbitre-Un', active: true }, { id: 'rb', first_name: 'Driss', last_name: 'Arbitre-Deux', active: true }, { id: 'rc', first_name: 'Said', last_name: 'Arbitre-Trois', active: true }])
   const day = (n) => new Date(Date.now() + n * DAY).toISOString()
   const g = (id, comp, h, a, n, round) => ({ id, season_id: season, competition_id: comp, round, home_team_id: h.id, away_team_id: a.id, date: day(n), status: n < 0 ? 'finished' : 'scheduled', published: true, ...(n < 0 ? { home_score: 3, away_score: 2, referee_id: 'ra', referee_name: 'Hassan Arbitre-Un', notes: 'Le joueur a quitté le terrain après 2 minutes.' } : {}) })
-  add('Match', [g('gm0', 'tm', master[0], master[1], -4, 1), g('gc0', 'tc', challenger[0], challenger[1], -3, 1), ...[7, 14, 21].flatMap((n, i) => [g(`gm${i + 1}`, 'tm', master[0], master[i + 2] ?? master[1], n, i + 2), g(`gc${i + 1}`, 'tc', challenger[0], challenger[i + 2] ?? challenger[1], n, i + 2)])])
+  add('Match', [g('gm0', 'tm', master[0], master[1], -4, 1), g('gc0', 'tc', challenger[0], challenger[1], -3, 1), ...[7, 14, 21].flatMap((n, i) => [g(`gm${i + 1}`, 'tm', master[0], master[i + 2] ?? master[1], n, i + 2), g(`gc${i + 1}`, 'tc', challenger[1], challenger[i + 2], n, i + 2)])])
   const c = (id, i, match) => ({ id, season_id: season, player_id: `tj_${i}`, team_id: teams[i].id, match_id: match, incident: 'Carton rouge direct à la 31e minute : tacle par derrière sans jouer le ballon.', proposed_matches: 1, status: 'open', created_date: day(-1) })
   add('DisciplineCase', [c('dm', 0, 'gm0'), c('dc', 5, 'gc0'), c('dv', 1, 'gm0'), c('ds', 6, 'gc0')])
   return { master: master.map((t) => t.name), challenger: challenger.map((t) => t.name), players: ['dm', 'dc', 'dv', 'ds'].map((_, k) => `${FIRST[([0, 5, 1, 6][k] + 3) % 10]} Joueur-Test`), first: FIRST }
@@ -34,11 +34,13 @@ test('conseil de discipline : lien de vote, résultats, sanction', async ({ page
   void browserName
   fs.mkdirSync(DIR, { recursive: true })
   const phone = info.project.name.includes('mobile')
-  const shot = async (n, target) => { await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(300); return (target ?? page).screenshot({ path: `${DIR}/${info.project.name}-${n}.png`, ...(target ? {} : { fullPage: true }) }) }
+  const shot = async (n, target) => { await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(300); return (target ?? page).screenshot({ path: `${DIR}/${info.project.name}-${n}.png`, ...(target ? {} : { fullPage: true }), style: 'header.sticky{position:static!important} .fixed.bottom-4{display:none!important}' }) }
   page.setDefaultTimeout(20_000)
   await page.goto('/')
   await page.waitForFunction(() => !!localStorage.getItem('statfoot:v1:seeded'))
   const T = await seedCouncil(page)
+  /** téléphone : rien ne dépasse de l'écran (sinon les boutons deviennent impossibles à toucher) */
+  const fits = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth - window.screen.width * (innerWidth <= 900 ? 1 : 100))).toBeLessThanOrEqual(1)
   const go = async (path) => { for (let i = 0; i < 3; i++) { try { await page.goto(path); return } catch (e) { if (i === 2 || !/interrupted/.test(e.message)) throw e; await page.waitForTimeout(1000) } } }
   await go('/admin')
   await page.locator('#email').fill('superadmin@mbl.ma')
@@ -103,6 +105,7 @@ test('conseil de discipline : lien de vote, résultats, sanction', async ({ page
   await pick('Capitaine')
   await expect(teams()).toHaveCount(5)
   expect(await listed()).toEqual([...T.challenger].sort())
+  await fits()
   await shot('3-lien-joueur-master')
   await page.getByRole('button', { name: 'Voter', exact: true }).click()
   await expect(page.getByRole('alert')).toHaveText('Choisissez votre équipe.')
@@ -155,6 +158,7 @@ test('conseil de discipline : lien de vote, résultats, sanction', async ({ page
   // arbitre 50 % sur 3 matchs ; Ardentia 25 % + 3 capitaines sur 4 (18,75 %) sur 2 matchs
   await expect(res.locator('[data-winner]')).toContainText('3 matchs de suspension'); await expect(res.locator('[data-winner]')).toContainText('50 %')
   await expect(res).toContainText('43,75 %')
+  await fits()
   await shot('8-resultats', card(M))
   await res.getByRole('button', { name: 'Annuler ce vote' }).click()
   await res.getByLabel('Motif de l’annulation').fill('Ce n’est pas le capitaine')
@@ -191,7 +195,7 @@ test('conseil de discipline : lien de vote, résultats, sanction', async ({ page
     await expect(card(name)).toHaveCount(0)
   }
   const sus = await page.evaluate(() => JSON.parse(localStorage.getItem('statfoot:v1:Suspension')).filter((s) => s.kind === 'council').map((s) => [s.player_id, s.matches, s.until ?? null]))
-  expect(sus).toEqual([['tj_0', 2, null], ['tj_6', 3, 'season']]) // l'avertissement ne suspend pas
+  expect(sus).toEqual([['tj_0', 2, null], ['tj_6', 4, 'season']]) // 3 matchs de championnat + 1 de pré-saison ; l'avertissement ne suspend pas
   await expect(page.getByText('2 matchs restants')).toBeVisible()
   await expect(page.getByText('bloqué jusqu’à la fin de la saison')).toBeVisible()
 
@@ -205,6 +209,7 @@ test('conseil de discipline : lien de vote, résultats, sanction', async ({ page
   await page.waitForTimeout(200)
   await page.screenshot({ path: `${DIR}/${info.project.name}-11-proces-verbal.png` })
   await dlg.getByRole('button', { name: 'Annuler' }).click()
+  await fits()
   await shot('12-decisions-rendues')
   if (!phone) { const [f] = await Promise.all([page.waitForEvent('download'), pvRow.getByRole('button', { name: 'PDF' }).click()]); await f.saveAs(`${DIR}/proces-verbal.pdf`) }
 

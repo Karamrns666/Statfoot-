@@ -1,4 +1,4 @@
-// Résultats du vote d'un dossier (admin seulement) : participation, score de chaque sanction, détail des votes.
+// Résultats du vote d'un dossier (admin seulement) : participation, voix de chaque sanction, détail des votes.
 import { useState } from 'react'
 import { AlertTriangle, Trophy } from 'lucide-react'
 import { IconWhatsapp } from '@/components/layout/SocialIcons'
@@ -9,29 +9,33 @@ import { useData, useLookup } from '@/hooks/useData'
 import { captainOf } from '@/lib/council'
 import { cn } from '@/lib/utils'
 import { normalizePhone } from '../../../api/_lib/challengeCup.js'
-import { GROUPS, GROUP_LABEL, TIE_LABEL, fmtMoment, missingText, pct, type CouncilSession, type CouncilVote, type CouncilWeights, type TallyResult } from '../../../api/_lib/councilVote.js'
+import { GROUPS, GROUP_LABEL, fmtMoment, resultNotes, type CouncilSession, type CouncilVote, type TallyResult, type VoteGroup } from '../../../api/_lib/councilVote.js'
 
 export const voteUrl = (token: string) => `${location.origin}/conseil/vote/${token}`
 export const whatsappUrl = (text: string, phone?: string | null) => `https://wa.me/${phone ? phone.replace('+', '') : ''}?text=${encodeURIComponent(text)}`
 
-export function ScoreTable({ result, weights, caption }: { result: TallyResult; weights: CouncilWeights; caption: string }) {
+/** Voix de chaque groupe et total sur 3 (Art. 19.2, 19.8) */
+export function VoiceTable({ result, caption }: { result: TallyResult; caption: string }) {
+  const cell = (r: TallyResult['rows'][number], g: VoteGroup) => {
+    const on = result.voices[g] === r.id, n = r.votes[g]
+    return <span className={cn(on ? 'font-bold text-white' : 'text-muted-foreground')}>{on ? '1 voix' : '–'}{g !== 'ardentia' && n > 0 && <span className="block text-xs font-normal text-muted-foreground">{n} vote{n > 1 ? 's' : ''}</span>}</span>
+  }
   return (
-    <div>
-      <table className="w-full text-sm">
-        <caption className="sr-only">{caption}</caption>
-        <thead><tr className="text-xs text-muted-foreground"><th className="py-1.5 text-left font-semibold">Sanction</th>{GROUPS.map((g) => <th key={g} className="hidden px-2 text-right font-semibold sm:table-cell">{GROUP_LABEL[g]}<span className="block font-normal">{pct(result.winner ? result.effective[g] : weights[g])}</span></th>)}<th className="w-[46%] pl-3 sm:w-[38%] text-left font-semibold">Score total</th></tr></thead>
-        <tbody>{result.rows.map((r) => {
-          const win = r.id === result.winner
-          return (
-            <tr key={r.id} className={cn('border-t border-white/8', win && 'bg-neon/12')} data-winner={win || undefined}>
-              <th scope="row" className="py-2 pl-1 pr-2 text-left font-semibold">{win && <Trophy className="mr-1.5 inline size-4 text-neon-soft" aria-label="Sanction en tête" />}{r.label}{r.total > 0 && <span className="mt-0.5 block text-xs font-normal text-muted-foreground sm:hidden">{GROUPS.filter((g) => r[g] > 0).map((g) => `${GROUP_LABEL[g]} ${pct(r[g])}`).join(' + ')}</span>}</th>
-              {GROUPS.map((g) => <td key={g} className={cn('hidden whitespace-nowrap px-2 text-right tabular-nums sm:table-cell', !r[g] && 'text-muted-foreground')}>{pct(r[g])}</td>)}
-              <td className="pl-3"><span className="flex items-center gap-2"><span className="h-2.5 flex-1 overflow-hidden rounded-full bg-white/10" aria-hidden><span className="block h-full rounded-full" style={{ width: `${r.total}%`, background: win ? 'var(--color-neon)' : 'var(--color-sky)' }} /></span><b className="w-16 text-right tabular-nums">{pct(r.total)}</b></span></td>
-            </tr>
-          )
-        })}</tbody>
-      </table>
-    </div>
+    <table className="w-full text-sm">
+      <caption className="sr-only">{caption}</caption>
+      <thead><tr className="text-xs text-muted-foreground"><th className="py-1.5 text-left font-semibold">Sanction</th>{GROUPS.map((g) => <th key={g} className="hidden px-2 text-center font-semibold sm:table-cell">{GROUP_LABEL[g]}</th>)}<th className="w-[42%] pl-3 text-left font-semibold sm:w-[30%]">Voix</th></tr></thead>
+      <tbody>{result.rows.map((r) => {
+        const win = r.id === result.winner
+        return (
+          <tr key={r.id} className={cn('border-t border-white/8', win && 'bg-neon/12')} data-winner={win || undefined}>
+            <th scope="row" className="py-2 pl-1 pr-2 text-left font-semibold">{win && <Trophy className="mr-1.5 inline size-4 text-neon-soft" aria-label="Sanction retenue" />}{r.label}
+              {r.voices + r.votes.captains + r.votes.referees > 0 && <span className="mt-0.5 block text-xs font-normal text-muted-foreground sm:hidden">{[GROUPS.filter((g) => result.voices[g] === r.id).map((g) => GROUP_LABEL[g]).join(' + '), r.votes.captains ? `${r.votes.captains} vote${r.votes.captains > 1 ? 's' : ''} de capitaines` : ''].filter(Boolean).join(', ')}</span>}</th>
+            {GROUPS.map((g) => <td key={g} className="hidden px-2 text-center tabular-nums sm:table-cell">{cell(r, g)}</td>)}
+            <td className="pl-3"><span className="flex items-center gap-2"><span className="flex flex-1 gap-1" aria-hidden>{[0, 1, 2].map((i) => <span key={i} className="h-2.5 flex-1 rounded-full" style={{ background: i < r.voices ? (win ? 'var(--color-neon)' : 'var(--color-sky)') : 'rgb(255 255 255 / .1)' }} />)}</span><b className="w-9 text-right tabular-nums">{r.voices}/3</b></span></td>
+          </tr>
+        )
+      })}</tbody>
+    </table>
   )
 }
 
@@ -42,7 +46,7 @@ export function CouncilResults({ s, onCancelVote }: { s: CouncilSession; onCance
   const label = (id: string) => s.sanctions.find((x) => x.id === id)?.label ?? id
   const live = s.votes.filter((v) => !v.cancelled)
   const missing = s.teams.filter((t) => !live.some((v) => v.team_id === t.id))
-  const note = missingText(s.result, s.weights)
+  const notes = resultNotes(s.result)
   const remind = (teamId: string, name: string) => {
     const team = L.team.get(teamId), cap = team ? captainOf(team, db.Player) : undefined
     const phone = normalizePhone(team?.contact_phone ?? '')
@@ -56,9 +60,8 @@ export function CouncilResults({ s, onCancelVote }: { s: CouncilSession; onCance
 
       <div>
         <h4 className="mb-1 font-bold">{s.closed ? 'Résultat du vote' : 'Résultat provisoire'}</h4>
-        <ScoreTable result={s.result} weights={s.weights} caption="Score de chaque sanction" />
-        {note && <p className="mt-2 flex gap-2 rounded-xl bg-amber-400/12 p-3 text-sm text-amber-100"><AlertTriangle className="size-4 shrink-0" aria-hidden />{note}</p>}
-        {s.result.tie && <p className="mt-2 rounded-xl bg-white/[.06] p-3 text-sm">{TIE_LABEL[s.result.tie.by]} À égalité : {s.result.tie.ids.map(label).join(', ')}.</p>}
+        <VoiceTable result={s.result} caption="Voix de chaque sanction" />
+        {notes.length > 0 && <div className="mt-2 flex gap-2 rounded-xl bg-amber-400/12 p-3 text-sm text-amber-100"><AlertTriangle className="size-4 shrink-0" aria-hidden /><ul className="space-y-1">{notes.map((n) => <li key={n}>{n}</li>)}</ul></div>}
       </div>
 
       {missing.length > 0 && !s.applied && (
@@ -98,5 +101,5 @@ export function CouncilResults({ s, onCancelVote }: { s: CouncilSession; onCance
 const HISTORY: Record<string, (h: CouncilSession['history'][number]) => string> = {
   opened: () => 'Lien de vote généré', regenerated: () => 'Dossier modifié, nouveau lien généré', closed: () => 'Vote fermé',
   ardentia_voted: (h) => `Vote Ardentia : ${h.to}`, ardentia_changed: (h) => `Vote Ardentia modifié : ${h.from} → ${h.to}`,
-  vote_cancelled: (h) => `Vote annulé (${h.team}, ${h.name}) : ${h.reason}`, applied: (h) => `Sanction appliquée : ${h.to}${h.reason ? ` (motif : ${h.reason})` : ''}`,
+  vote_cancelled: (h) => `Vote annulé (${h.team}, ${h.name}) : ${h.reason}`, applied: (h) => `Sanction appliquée : ${h.to}`,
 }

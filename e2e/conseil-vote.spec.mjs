@@ -51,16 +51,13 @@ test('conseil de discipline : lien de vote, résultats, sanction', async ({ page
   const admin = async () => { await go('/admin/discipline'); await expect(page.getByRole('heading', { name: 'Conseil de discipline', level: 1 })).toBeVisible({ timeout: 30_000 }) }
   const card = (name) => page.getByRole('article', { name: `Dossier ${name}` })
 
-  // paramètres : poids, sanctions, Sifflet d'or, exemple chiffré
+  // paramètres : sanctions, Sifflet d'or, exemple chiffré
   await admin()
   await page.getByRole('button', { name: 'Paramètres' }).click()
   const dlg = page.getByRole('dialog')
   await dlg.getByLabel('Arbitre Sifflet d’or').selectOption({ label: 'Driss Arbitre-Deux' })
-  await dlg.getByLabel('Arbitres (%)').fill('40')
-  await expect(dlg.getByText('Le total des poids doit faire 100 % (actuellement 90 %).')).toBeVisible()
-  await expect(dlg.getByRole('button', { name: 'Enregistrer' })).toBeDisabled()
-  await dlg.getByLabel('Arbitres (%)').fill('50')
-  await expect(dlg.getByRole('region', { name: 'Exemple chiffré' })).toContainText('43,75 %')
+  await expect(dlg).toContainText('3 voix égales (arbitres, Ardentia, capitaines), vote ouvert 8 heures')
+  await expect(dlg.getByRole('region', { name: 'Exemple chiffré' }).locator('[data-winner]')).toContainText('2/3')
   await dlg.getByRole('region', { name: 'Exemple chiffré' }).scrollIntoViewIfNeeded()
   await page.screenshot({ path: `${DIR}/${info.project.name}-1-parametres.png` })
   await dlg.getByRole('button', { name: 'Enregistrer' }).click()
@@ -155,27 +152,22 @@ test('conseil de discipline : lien de vote, résultats, sanction', async ({ page
   await expect(res.getByRole('list', { name: 'Équipes qui n’ont pas voté' }).getByRole('listitem')).toHaveCount(1)
   await expect(res.getByRole('link', { name: /Relancer/ })).toHaveAttribute('href', /^https:\/\/wa\.me\//)
   await expect(res.getByText('À vérifier')).toBeVisible()
-  // arbitre 50 % sur 3 matchs ; Ardentia 25 % + 3 capitaines sur 4 (18,75 %) sur 2 matchs
-  await expect(res.locator('[data-winner]')).toContainText('3 matchs de suspension'); await expect(res.locator('[data-winner]')).toContainText('50 %')
-  await expect(res).toContainText('43,75 %')
+  // Ardentia et les capitaines (3 votes sur 4) : 2 matchs, 2 voix sur 3 ; arbitre : 3 matchs, 1 voix
+  await expect(res.locator('[data-winner]')).toContainText('2 matchs de suspension'); await expect(res.locator('[data-winner]')).toContainText('2/3')
   await fits()
   await shot('8-resultats', card(M))
   await res.getByRole('button', { name: 'Annuler ce vote' }).click()
   await res.getByLabel('Motif de l’annulation').fill('Ce n’est pas le capitaine')
   await res.getByRole('button', { name: 'Annuler le vote' }).click()
   await expect(res).toContainText('Annulé par'); await expect(res).toContainText('3/5')
-  // 3 capitaines sur 3 : 25 % + 25 % = 50 %, à égalité avec l'arbitre, qui l'emporte
-  await expect(res).toContainText('Égalité : la sanction choisie par l’arbitre l’emporte.')
 
-  // fermer, puis appliquer une AUTRE sanction : motif obligatoire
+  // fermer, puis appliquer la sanction retenue
   const close = async (name) => { await card(name).getByRole('button', { name: 'Fermer le vote' }).click(); await card(name).getByRole('button', { name: 'Fermer', exact: true }).click(); await expect(card(name).getByText('Vote clos', { exact: true })).toBeVisible() }
   await close(M)
   const dec = (name) => card(name).getByRole('region', { name: 'Décision finale' })
-  await dec(M).getByLabel('Sanction à appliquer').selectOption({ label: '2 matchs de suspension' })
-  await expect(dec(M).getByRole('button', { name: 'Appliquer cette sanction' })).toBeDisabled()
-  await dec(M).getByLabel(/^Motif/).fill('Excuses écrites du joueur')
+  await expect(dec(M)).toContainText('Sanction retenue par le vote : 2 matchs de suspension')
   await shot('9-decision', card(M))
-  await dec(M).getByRole('button', { name: 'Appliquer cette sanction' }).click(); await dec(M).getByRole('button', { name: 'Confirmer' }).click()
+  await dec(M).getByRole('button', { name: 'Appliquer la sanction retenue' }).click(); await dec(M).getByRole('button', { name: 'Confirmer' }).click()
   await expect(card(M)).toHaveCount(0)
 
   // lien fermé
@@ -189,8 +181,13 @@ test('conseil de discipline : lien de vote, résultats, sanction', async ({ page
     await card(name).getByLabel('Sanction choisie par Ardentia').selectOption({ label })
     await card(name).getByRole('button', { name: 'Enregistrer le vote Ardentia' }).click()
     await expect(card(name)).toContainText(`Dernier vote : ${label}`)
+    if (label !== 'Avertissement verbal') {
+      // l'arbitre vote comme Ardentia : 2 voix sur 3
+      const link = (await card(name).getByLabel('Adresse du lien de vote').inputValue()).replace(/^https?:\/\/[^/]+/, '')
+      await go(link); await pick('Arbitre'); await refs.locator('label').filter({ hasText: 'Hassan Arbitre-Un' }).click(); await vote(label); await send(); await admin()
+    }
     await close(name)
-    await expect(card(name)).toContainText('Aucun vote reçu : Arbitres (50 %) et Capitaines (25 %)')
+    await expect(card(name)).toContainText('Aucun capitaine n’a voté : la voix des capitaines va à l’avertissement')
     await dec(name).getByRole('button', { name: 'Appliquer la sanction retenue' }).click(); await dec(name).getByRole('button', { name: 'Confirmer' }).click()
     await expect(card(name)).toHaveCount(0)
   }
@@ -203,8 +200,8 @@ test('conseil de discipline : lien de vote, résultats, sanction', async ({ page
   const pvRow = page.getByRole('listitem').filter({ hasText: 'PV 2026-' }).filter({ hasText: M })
   await pvRow.getByRole('button', { name: 'Modifier' }).click()
   const pv = await dlg.getByLabel(/^Texte du PV/).inputValue()
-  for (const x of ['Arbitres 50 %, Ardentia 25 %, Capitaines 25 %', '- 3 matchs de suspension : 50 %', '- 2 matchs de suspension : 50 %', 'SANCTION RETENUE : 2 MATCHS DE SUSPENSION', 'Motif de la décision d’Ardentia : Excuses écrites du joueur']) expect(pv).toContain(x)
-  expect(pv).not.toContain('Capitaine-Test')
+  for (const x of ['DÉCISION RETENUE : 2 MATCHS DE SUSPENSION', 'sans le détail des votes (Art. 19.9)']) expect(pv).toContain(x)
+  expect(pv).not.toMatch(/Capitaine-Test|Arbitre-|voix|%/)
   await dlg.getByLabel(/^Texte du PV/).evaluate((x) => { x.style.height = `${x.scrollHeight + 8}px` })
   await page.waitForTimeout(200)
   await page.screenshot({ path: `${DIR}/${info.project.name}-11-proces-verbal.png` })

@@ -1,8 +1,7 @@
 export type VoteGroup = 'referees' | 'ardentia' | 'captains'
 export type SanctionKind = 'warning' | 'matches' | 'competition' | 'season'
 export interface CouncilSanction { id: string; label: string; kind: SanctionKind; matches: number }
-export type CouncilWeights = Record<VoteGroup, number>
-export interface CouncilConfig { weights: CouncilWeights; hours: number; golden_referee_id: string; sanctions: CouncilSanction[] }
+export interface CouncilConfig { golden_referee_id: string; sanctions: CouncilSanction[] }
 export interface CouncilArticle { ref: string; title: string }
 export interface CouncilFile {
   player_id: string; player_name: string; team_id: string; team_name: string; competition: string
@@ -16,14 +15,16 @@ export interface CouncilVote {
   cancelled?: { at: string; by: string; reason: string }
   changes?: { at: string; name?: string; sanction_id: string; comment?: string }[]
 }
-export interface TallyRow { id: string; label: string; referees: number; ardentia: number; captains: number; total: number; count: number }
-export interface TallyResult { rows: TallyRow[]; effective: CouncilWeights; counts: Record<VoteGroup, number>; missing: VoteGroup[]; winner: string | null; tie: { ids: string[]; by: 'referees' | 'ardentia' | 'lightest' } | null }
+/** `votes` : votes reçus par groupe ; `voices` : voix obtenues (0 à 3) */
+export interface TallyRow { id: string; label: string; votes: Record<VoteGroup, number>; voices: number }
+/** `split` : groupes à égalité interne ; `tie` : égalité entre les voix */
+export interface TallyResult { rows: TallyRow[]; voices: Record<VoteGroup, string | null>; counts: Record<VoteGroup, number>; split: VoteGroup[]; tie: boolean; winner: string }
 export interface CouncilHistory { at: string; by: string; action: string; from?: string; to?: string; team?: string; name?: string; reason?: string }
 export interface CouncilSessionBase {
   id: string; case_id: string; season_id: string; season_name: string; opened_at: string; ends_at: string; closed_at?: string
-  weights: CouncilWeights; sanctions: CouncilSanction[]; teams: { id: string; name: string }[]; referees: { id: string; name: string; roles: RefereeRole[] }[]
+  sanctions: CouncilSanction[]; teams: { id: string; name: string }[]; referees: { id: string; name: string; roles: RefereeRole[] }[]
   voters: 'MASTER' | 'CHALLENGER' | null; file: CouncilFile; history: CouncilHistory[]
-  applied?: { at: string; by: string; sanction_id: string; by_vote: boolean; reason?: string }
+  applied?: { at: string; by: string; sanction_id: string }
 }
 /** Dossier de vote vu par un admin connecté */
 export interface CouncilSession extends CouncilSessionBase { token: string; closed: boolean; votes: CouncilVote[]; result: TallyResult }
@@ -35,21 +36,20 @@ export const GROUP_LABEL: Record<VoteGroup, string>
 export const SANCTION_KINDS: SanctionKind[]
 export const DEFAULT_COUNCIL: CouncilConfig
 export const COUNCIL_ARTICLES: CouncilArticle[]
+export const VOTE_HOURS: number
 export const COMMENT_MAX: number
 export const TEXT_MAX: number
-export const TIE_LABEL: Record<'referees' | 'ardentia' | 'lightest', string>
 export function matchesLabel(n: number): string
 export function councilConfigErrors(c: unknown): string[]
 export function councilConfig(raw?: unknown): CouncilConfig
-export function tally(x: { sanctions: { id: string; label: string }[]; weights: CouncilWeights; votes: Pick<CouncilVote, 'group' | 'sanction_id' | 'cancelled'>[] }): TallyResult
-export function pct(n: number): string
-export function missingText(r: TallyResult, weights: CouncilWeights): string
+export function tally(x: { sanctions: { id: string; label: string; kind: SanctionKind }[]; votes: Pick<CouncilVote, 'group' | 'sanction_id' | 'cancelled'>[] }): TallyResult
+export function resultNotes(r: TallyResult): string[]
 export function votingSide(teamId: string, comps: { season_id: string; phase: string; team_ids?: string[] }[], seasonId: string): { division: 'master' | 'challenger' | null; voters: 'master' | 'challenger' | null; teams: string[]; error?: undefined } | { error: string; division?: undefined; voters?: undefined; teams?: undefined }
 export function sameName(a: string, b: string): boolean
 export function privateDataIn(t: string): string
 export function fmtDay(iso?: string): string
 export function fmtMoment(iso?: string): string
-export function councilVotePv(x: { session: CouncilSessionBase; result: TallyResult; sanction: CouncilSanction; reason: string; at: string; season: string }): string
+export function councilVotePv(x: { session: CouncilSessionBase; sanction: CouncilSanction; at: string; season: string }): string
 export function isClosed(s: Pick<CouncilSessionBase, 'closed_at' | 'ends_at'>, now?: number): boolean
 
 type Json = Record<string, unknown>

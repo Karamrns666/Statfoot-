@@ -1,68 +1,57 @@
-// Vote du conseil de discipline : calcul pondéré, et SERVEUR complet sur une base simulée (lien, votants autorisés, double
+// Vote du conseil de discipline : 3 voix égales (Art. 19), et SERVEUR complet sur une base simulée (lien, votants autorisés, double
 // vote, expiration, confidentialité, application de chaque type de sanction).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import handler from '../../api/_lib/councilServer.js'
 import { publicRow } from '../../api/_lib/publicFields.js'
-import { DEFAULT_COUNCIL, councilConfig, councilConfigErrors, missingText, privateDataIn, sameName, tally, votingSide, type CouncilSession, type CouncilWeights, type VoteGroup } from '../../api/_lib/councilVote.js'
+import { DEFAULT_COUNCIL, councilConfig, councilConfigErrors, privateDataIn, resultNotes, sameName, tally, votingSide, type CouncilSession, type VoteGroup } from '../../api/_lib/councilVote.js'
 import { computeDiscipline, remainingText, suspendedFor } from './reglement'
 import type { Match, Suspension } from '@/types/entities'
 
-const S = DEFAULT_COUNCIL.sanctions, W = DEFAULT_COUNCIL.weights
+const S = DEFAULT_COUNCIL.sanctions
 const votes = (o: Partial<Record<VoteGroup, string[]>>) => (Object.entries(o) as [VoteGroup, string[]][]).flatMap(([group, l]) => l.map((sanction_id) => ({ group, sanction_id })))
-const run = (o: Partial<Record<VoteGroup, string[]>>, weights: CouncilWeights = W) => tally({ sanctions: S, weights, votes: votes(o) })
-const score = (r: ReturnType<typeof tally>, id: string) => r.rows.find((x) => x.id === id)!
+const run = (o: Partial<Record<VoteGroup, string[]>>) => tally({ sanctions: S, votes: votes(o) })
+const voices = (r: ReturnType<typeof tally>, id: string) => r.rows.find((x) => x.id === id)!.voices
 const rep = (id: string, n: number) => Array<string>(n).fill(id)
+const W = 'avertissement'
 
-describe('calcul pondéré 50 / 25 / 25', () => {
-  it('1 arbitre = 50 % ; 6 capitaines sur 8 = 18,75 %', () => {
-    const r = run({ referees: ['m3'], ardentia: ['m2'], captains: [...rep('m2', 6), ...rep('avertissement', 2)] })
-    expect(score(r, 'm3')).toMatchObject({ referees: 50, ardentia: 0, captains: 0, total: 50 })
-    expect(score(r, 'm2')).toMatchObject({ referees: 0, ardentia: 25, captains: 18.75, total: 43.75 })
-    expect(score(r, 'avertissement').total).toBe(6.25)
-    expect(r).toMatchObject({ winner: 'm3', tie: null, missing: [], counts: { referees: 1, ardentia: 1, captains: 8 } })
-    expect(r.rows.reduce((a, x) => a + x.total, 0)).toBeCloseTo(100, 9)
+describe('Art. 19 : trois voix égales', () => {
+  it('1 arbitre, Ardentia, capitaines : la sanction qui a le plus de voix est retenue', () => {
+    const r = run({ referees: ['m3'], ardentia: ['m2'], captains: [...rep('m2', 6), ...rep(W, 2)] })
+    expect(r).toMatchObject({ winner: 'm2', tie: false, voices: { referees: 'm3', ardentia: 'm2', captains: 'm2' }, counts: { referees: 1, ardentia: 1, captains: 8 } })
+    expect([voices(r, 'm2'), voices(r, 'm3'), voices(r, W)]).toEqual([2, 1, 0])
   })
-  it('2 arbitres = 25 % chacun', () => {
-    const r = run({ referees: ['m1', 'm3'], ardentia: ['m3'], captains: rep('m2', 4) })
-    expect([score(r, 'm1').total, score(r, 'm2').total, score(r, 'm3').total]).toEqual([25, 25, 50])
-    expect(r.winner).toBe('m3')
+  it('chaque groupe pèse une seule voix, quel que soit le nombre de votants', () => {
+    expect(run({ referees: ['m1'], ardentia: ['m1'], captains: rep('saison', 12) }).winner).toBe('m1')
   })
-  it('arbitre absent : Ardentia 50 %, capitaines 50 %, et c’est signalé', () => {
-    const r = run({ ardentia: ['m2'], captains: [...rep('m1', 3), 'm2'] })
-    expect(r.effective).toEqual({ referees: 0, ardentia: 50, captains: 50 })
-    expect([score(r, 'm1').total, score(r, 'm2').total]).toEqual([37.5, 62.5])
-    expect(r).toMatchObject({ winner: 'm2', missing: ['referees'] })
-    expect(missingText(r, W)).toBe('Aucun vote reçu : Arbitres (50 %). Poids réparti entre les autres groupes : Ardentia 50 %, Capitaines 50 %.')
+  it('2 arbitres d’accord : une seule voix ; en désaccord : leur voix va à l’avertissement', () => {
+    expect(voices(run({ referees: ['m2', 'm2'], ardentia: ['m2'], captains: ['m1'] }), 'm2')).toBe(2)
+    expect(run({ referees: ['m1', 'm3'], ardentia: ['m3'], captains: ['m3'] })).toMatchObject({ winner: 'm3', split: ['referees'], voices: { referees: W } })
   })
-  it('capitaines absents : arbitres 66,67 %, Ardentia 33,33 % ; un seul groupe : 100 %', () => {
-    const r = run({ referees: ['m1'], ardentia: ['m2'] })
-    expect(score(r, 'm1').total).toBeCloseTo(200 / 3, 9)
-    expect(score(run({ captains: ['m1', 'm2', 'm2'] }), 'm2').total).toBeCloseTo(200 / 3, 9)
+  it('arbitre absent : pas de voix ; 2 voix d’accord suffisent, sinon égalité → avertissement', () => {
+    expect(run({ ardentia: ['m2'], captains: ['m2'] })).toMatchObject({ winner: 'm2', voices: { referees: null } })
+    const r = run({ ardentia: ['m2'], captains: ['m1'] })
+    expect(r).toMatchObject({ winner: W, tie: true })
+    expect(resultNotes(r)).toEqual(['Aucun arbitre n’a voté : les arbitres n’ont pas de voix.', 'Égalité entre les voix : l’avertissement est retenu (Art. 19.8).'])
   })
-  it('égalité : la sanction choisie par l’arbitre l’emporte', () => {
-    const r = run({ referees: ['m1'], ardentia: ['m4'], captains: ['m4', 'm4'] })
-    expect([score(r, 'm1').total, score(r, 'm4').total]).toEqual([50, 50])
-    expect(r).toMatchObject({ winner: 'm1', tie: { ids: ['m1', 'm4'], by: 'referees' } })
+  it('trois voix différentes : égalité, avertissement retenu', () => {
+    expect(run({ referees: ['m1'], ardentia: ['m2'], captains: ['m3'] })).toMatchObject({ winner: W, tie: true })
   })
-  it('égalité, arbitres en désaccord ou absents : la sanction choisie par Ardentia l’emporte', () => {
-    expect(run({ referees: ['m1', 'm3'], ardentia: ['m3'], captains: ['m1'] })).toMatchObject({ winner: 'm3', tie: { by: 'ardentia' } })
-    expect(run({ ardentia: ['m5'], captains: ['m1'] })).toMatchObject({ winner: 'm5', tie: { by: 'ardentia' } })
+  it('capitaines : égalité entre eux, ou aucun vote → avertissement (19.7)', () => {
+    expect(run({ referees: ['m2'], ardentia: ['m1'], captains: ['m1', 'm2'] })).toMatchObject({ winner: W, split: ['captains'] })
+    expect(run({ referees: ['m2'], ardentia: ['m2'] })).toMatchObject({ winner: 'm2', voices: { captains: W } })
+    expect(run({}).winner).toBe(W)
   })
-  it('égalité que personne ne départage : la plus légère ; tiers exacts malgré les arrondis', () => {
-    expect(run({ captains: ['m3', 'm1', 'm2'] })).toMatchObject({ winner: 'm1', tie: { by: 'lightest', ids: ['m1', 'm2', 'm3'] } })
-  })
-  it('aucun vote : pas de gagnant ; vote annulé : pas compté', () => {
-    expect(run({}).winner).toBeNull()
+  it('vote annulé : pas compté', () => {
     const v = [...votes({ captains: ['m1'] }), { group: 'captains' as const, sanction_id: 'm5', cancelled: { at: '', by: '', reason: 'x' } }]
-    expect(tally({ sanctions: S, weights: W, votes: v })).toMatchObject({ winner: 'm1', counts: { captains: 1 } })
+    expect(tally({ sanctions: S, votes: v })).toMatchObject({ winner: 'm1', counts: { captains: 1 } })
   })
 })
 
 describe('réglages et votants', () => {
-  it('poids : total de 100 % obligatoire ; réglages invalides → valeurs de départ', () => {
-    expect(councilConfigErrors({ ...DEFAULT_COUNCIL, weights: { referees: 50, ardentia: 25, captains: 20 } })[0]).toMatch(/100 %.*95/)
-    expect(councilConfig({ weights: { referees: 1, ardentia: 1, captains: 1 } }).weights).toEqual(W)
-    expect(councilConfig({ weights: { referees: 40, ardentia: 30, captains: 30 } }).weights.referees).toBe(40)
+  it('sanctions : un avertissement obligatoire ; réglages invalides → valeurs de départ', () => {
+    expect(councilConfigErrors({ sanctions: S.slice(1) })[0]).toMatch(/avertissement/)
+    expect(councilConfig({ sanctions: S.slice(1) }).sanctions).toEqual(S)
+    expect(councilConfig({ sanctions: S.slice(0, 3) }).sanctions).toHaveLength(3)
     expect(S.map((s) => s.label)).toEqual(['Avertissement verbal', '1 match de suspension', '2 matchs de suspension', '3 matchs de suspension', '4 matchs de suspension', '5 matchs de suspension', 'Suspension jusqu’à la fin de la compétition en cours', 'Exclusion pour toute la saison'])
   })
   const comps = [{ season_id: 's', phase: 'gold', team_ids: ['a', 'b'] }, { season_id: 's', phase: 'silver', team_ids: ['c', 'd'] }, { season_id: 's', phase: 'league_phase', team_ids: ['a', 'b', 'c', 'd'] }]
@@ -116,7 +105,7 @@ const put = (entity: string, data: Record<string, unknown>) => db.push({ entity,
 const entity = (e: string) => db.filter((r) => r.entity === e && !r.deleted).map((r) => r.data)
 const T0 = Date.parse('2027-01-10T10:00:00Z'), H = 3_600_000
 const TEAMS = ['m1', 'm2', 'm3', 'c1', 'c2', 'c3']
-const OPEN = (case_id = 'k1') => ({ action: 'open', case_id, red_reason: 'Tacle par derrière.', council_reason: 'Récidive.', article: '11.6', sanction_ids: S.map((s) => s.id), golden: true, match_referee: true, ends_at: new Date(T0 + 48 * H).toISOString() })
+const OPEN = (case_id = 'k1') => ({ action: 'open', case_id, red_reason: 'Tacle par derrière.', council_reason: 'Récidive.', article: '11.6', sanction_ids: S.map((s) => s.id), golden: true, match_referee: true })
 const captain = (token: string, team: string, sanction_id = 'm2', extra = {}) => ({ action: 'vote', token, profile: 'captain', team_id: team, first_name: 'Cap', last_name: `Equipe ${team}`.replace(/\d/, (d) => 'abcd'[+d]), sanction_id, comment: '', ...extra })
 const referee = (token: string, id: string, sanction_id = 'm2') => ({ action: 'vote', token, profile: 'referee', referee_id: id, sanction_id, comment: '' })
 
@@ -166,9 +155,9 @@ describe('serveur /api/conseil', () => {
   })
   it('texte avec une donnée personnelle, moins de 2 sanctions, aucun arbitre : refusé', async () => {
     expect((await as({ ...OPEN(), red_reason: 'Appeler le 06 12 34 56 78' })).body.error).toMatch(/numéro de téléphone/)
-    expect((await as({ ...OPEN(), sanction_ids: ['m1'] })).body.error).toMatch(/au moins 2/)
+    expect((await as({ ...OPEN(), sanction_ids: ['avertissement'] })).body.error).toMatch(/au moins 2/)
     expect((await as({ ...OPEN(), golden: false, match_referee: false })).body.error).toMatch(/au moins un arbitre/)
-    expect((await as({ ...OPEN(), ends_at: new Date(T0 - 1).toISOString() })).body.error).toMatch(/futur/)
+    expect((await open({ sanction_ids: ['m1', 'm2'] })).sanctions.map((s) => s.id)).toEqual(['avertissement', 'm1', 'm2']) // toujours proposé
   })
   it('un seul vote par équipe et par arbitre, même en cas d’envois simultanés', async () => {
     const s = await open()
@@ -195,20 +184,22 @@ describe('serveur /api/conseil', () => {
     expect(a.token).not.toBe(b.token)
     expect((await call({ action: 'dossier', token: a.token })).body.state).toBe('invalid')
     expect((await call({ action: 'dossier', token: 'x'.repeat(43) })).status).toBe(404)
-    vi.setSystemTime(T0 + 48 * H)
+    vi.setSystemTime(T0 + 8 * H - 1000)
+    expect((await call({ action: 'dossier', token: b.token })).status).toBe(200)
+    vi.setSystemTime(T0 + 8 * H) // 8 heures (Art. 19.5)
     expect((await call({ action: 'dossier', token: b.token })).body.state).toBe('closed')
     expect((await call(captain(b.token, 'c1'))).status).toBe(410)
-    const c = await open({ case_id: 'k2', ends_at: new Date(T0 + 60 * H).toISOString() })
+    const c = await open({ case_id: 'k2' })
     await as({ action: 'close', case_id: 'k2' })
     expect((await call(captain(c.token, 'm1'))).status).toBe(410)
     expect((await as({ action: 'ardentia', case_id: 'k2', sanction_id: 'm1' })).status).toBe(409)
   })
-  it('dossier figé dès le premier vote ; poids gardés si les réglages changent', async () => {
+  it('dossier figé dès le premier vote ; sanctions gardées si les réglages changent', async () => {
     const s = await open()
     await call(captain(s.token, 'c1'))
     expect((await as(OPEN())).status).toBe(409)
-    db.find((r) => r.entity === 'Settings')!.data.council = { ...DEFAULT_COUNCIL, weights: { referees: 0, ardentia: 0, captains: 100 } }
-    expect((await as({ action: 'close', case_id: 'k1' })).body.session.weights).toEqual(W)
+    db.find((r) => r.entity === 'Settings')!.data.council = { sanctions: S.slice(0, 2) }
+    expect((await as({ action: 'close', case_id: 'k1' })).body.session.sanctions).toEqual(S)
   })
   it('nom différent du capitaine : accepté, « à vérifier », annulable avec un motif, puis l’équipe revote', async () => {
     const s = await open()
@@ -256,9 +247,9 @@ describe('serveur /api/conseil', () => {
   const decide = async (sanction: string) => {
     const s = await open()
     await call(referee(s.token, 'r_or', sanction)); await call(referee(s.token, 'r_match', sanction)); await as({ action: 'ardentia', case_id: 'k1', sanction_id: sanction })
-    expect((await as({ action: 'apply', case_id: 'k1', sanction_id: sanction })).status).toBe(409) // vote encore ouvert
+    expect((await as({ action: 'apply', case_id: 'k1' })).status).toBe(409) // vote encore ouvert
     await as({ action: 'close', case_id: 'k1' })
-    const r = await as({ action: 'apply', case_id: 'k1', sanction_id: sanction })
+    const r = await as({ action: 'apply', case_id: 'k1' })
     expect(r.status).toBe(200)
     return r.body.session
   }
@@ -270,9 +261,9 @@ describe('serveur /api/conseil', () => {
   })
   it('2 matchs : les 2 prochains matchs de l’équipe, avec le compteur des matchs restants', async () => {
     const s = await decide('m2')
-    await as({ action: 'apply', case_id: 'k1', sanction_id: 'm2' }) // double clic
+    await as({ action: 'apply', case_id: 'k1' }) // double clic
     expect(entity('Suspension')).toMatchObject([{ matches: 2, kind: 'council', player_id: 'p_m1' }])
-    expect(s.applied).toMatchObject({ sanction_id: 'm2', by_vote: true })
+    expect(s.applied).toMatchObject({ sanction_id: 'm2' })
     expect([remainingText(discipline()!), blocked('g1'), blocked('g2')]).toEqual(['2 matchs restants', true, true])
     play('g1'); expect(discipline()!.remaining).toBe(1)
     play('g2'); expect([discipline()!.remaining, blocked('g3')]).toEqual([0, false])
@@ -293,18 +284,14 @@ describe('serveur /api/conseil', () => {
     for (const g of ['g1', 'g2', 'g3']) play(g)
     expect(discipline()!.remaining).toBe(0)
   })
-  it('autre sanction que celle du vote : motif obligatoire, inscrit dans le procès-verbal', async () => {
+  it('la sanction appliquée est celle du vote, jamais une autre ; procès-verbal sans aucun détail des votes', async () => {
     const s = await open()
-    await call(captain(s.token, 'c1', 'm2')); await call(captain(s.token, 'c2', 'm3')); await as({ action: 'ardentia', case_id: 'k1', sanction_id: 'm2' }); await as({ action: 'close', case_id: 'k1' })
-    expect((await as({ action: 'apply', case_id: 'k1', sanction_id: 'm1' })).body.error).toMatch(/Motif obligatoire/)
-    await as({ action: 'apply', case_id: 'k1', sanction_id: 'm1', reason: 'Excuses présentées' })
+    await call(captain(s.token, 'c1', 'm2')); await call(captain(s.token, 'c2', 'm2')); await call(referee(s.token, 'r_or', 'm5')); await as({ action: 'ardentia', case_id: 'k1', sanction_id: 'm2' }); await as({ action: 'close', case_id: 'k1' })
+    expect((await as({ action: 'apply', case_id: 'k1', sanction_id: 'saison', reason: 'autre' })).body.session.applied!.sanction_id).toBe('m2')
     const pv = String(entity('ProcesVerbal')[0].text)
-    expect(pv).toContain('*Pondération* : Arbitres 50 %, Ardentia 25 %, Capitaines 25 %')
-    expect(pv).toContain('Aucun vote reçu : Arbitres (50 %). Poids réparti entre les autres groupes : Ardentia 50 %, Capitaines 50 %.')
-    expect(pv).toContain('- 2 matchs de suspension : 75 %')
-    expect(pv).toContain('SANCTION RETENUE : 1 MATCH DE SUSPENSION')
-    expect(pv).toContain('Le vote donnait : 2 matchs de suspension. Motif de la décision d’Ardentia : Excuses présentées')
-    expect(pv).not.toMatch(/Équipe c|Nom super/)
+    expect(pv).toContain('DÉCISION RETENUE : 2 MATCHS DE SUSPENSION')
+    expect(pv).toContain('sans le détail des votes (Art. 19.9). Cette décision est définitive.')
+    expect(pv).not.toMatch(/Équipe c|Nom super|Sifflet|voix|%|sur 3|capitaines|égalité|Ardentia a|autre/i)
   })
   it('suppression : votes, suspension et procès-verbal retirés ; dossier décidé réservé au super-admin', async () => {
     await decide('m2')

@@ -586,7 +586,7 @@ export interface Settings extends BaseEntity {
   announce_title?: string
   /** Challenge Cup 2027 : prix des packs, compteur de places, ouverture (voir api/_lib/challengeCup.js) */
   challenge_cup?: Record<string, unknown>
-  /** conseil de discipline : poids des groupes, durée du vote, Sifflet d'or, sanctions (voir api/_lib/councilVote.js) */
+  /** conseil de discipline : Sifflet d'or, sanctions (voir api/_lib/councilVote.js) */
   council?: Record<string, unknown>
   announce_text?: string
   announce_cta?: string

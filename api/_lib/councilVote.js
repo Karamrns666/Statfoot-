@@ -3,14 +3,14 @@
 //    (src/api/councilApi.ts, navigateur) : ce qui est testé est ce qui tourne en ligne ;
 //  · le lien public permet seulement de LIRE le dossier et d'ENVOYER un vote : jamais les autres votes ;
 //  · votes et noms des votants : lignes « __private », lisibles seulement par un admin connecté ;
-//  · poids et liste des sanctions sont figés dans chaque dossier à la création du lien.
+//  · décision selon l'Art. 19 : 3 voix égales (arbitres, Ardentia, capitaines), vote ouvert 8 heures, la sanction qui a le
+//    plus de voix est retenue, avertissement en cas d'égalité ;
+//  · la liste des sanctions est figée dans chaque dossier à la création du lien.
 export const GROUPS = ['referees', 'ardentia', 'captains']
 export const GROUP_LABEL = { referees: 'Arbitres', ardentia: 'Ardentia', captains: 'Capitaines' }
 export const SANCTION_KINDS = ['warning', 'matches', 'competition', 'season']
 const m = (n) => ({ id: `m${n}`, label: `${n} match${n > 1 ? 's' : ''} de suspension`, kind: 'matches', matches: n })
 export const DEFAULT_COUNCIL = {
-  weights: { referees: 50, ardentia: 25, captains: 25 },
-  hours: 48,
   golden_referee_id: '',
   sanctions: [
     { id: 'avertissement', label: 'Avertissement verbal', kind: 'warning', matches: 0 },
@@ -29,6 +29,8 @@ export const COUNCIL_ARTICLES = [
   { ref: '2.5', title: 'Remplaçants et officiels d’équipe' },
   { ref: '18.1', title: 'Abandon d’un match' },
 ]
+/** Durée du vote (Art. 19.5) */
+export const VOTE_HOURS = 8
 export const COMMENT_MAX = 300, TEXT_MAX = 1500
 
 const str = (v, max) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max)
@@ -38,13 +40,10 @@ export const matchesLabel = (n) => `${n} match${n > 1 ? 's' : ''} de suspension`
 
 /** Erreurs des réglages (liste vide = bons) */
 export function councilConfigErrors(c) {
-  const out = [], w = c?.weights ?? {}
-  const ws = GROUPS.map((g) => Number(w[g]))
-  if (ws.some((x) => !Number.isFinite(x) || x < 0 || x > 100)) out.push('Chaque poids doit être entre 0 et 100.')
-  else if (Math.abs(ws.reduce((a, b) => a + b, 0) - 100) > 1e-9) out.push(`Le total des poids doit faire 100 % (actuellement ${ws.reduce((a, b) => a + b, 0)} %).`)
-  if (!(Number(c?.hours) >= 1 && Number(c?.hours) <= 720)) out.push('La durée du vote doit être entre 1 et 720 heures.')
+  const out = []
   const s = Array.isArray(c?.sanctions) ? c.sanctions : []
   if (s.length < 2) out.push('Il faut au moins 2 sanctions dans la liste.')
+  if (s.filter((x) => x?.kind === 'warning').length !== 1) out.push('La liste doit contenir un avertissement, et un seul : il est retenu en cas d’égalité (Art. 19.8).')
   if (s.some((x) => !str(x?.label, 80) || !okId(x?.id) || !SANCTION_KINDS.includes(x?.kind))) out.push('Chaque sanction doit avoir un nom et un type.')
   if (s.some((x) => x?.kind === 'matches' && !(Number.isInteger(Number(x.matches)) && Number(x.matches) >= 1 && Number(x.matches) <= 50))) out.push('Le nombre de matchs doit être entre 1 et 50.')
   if (new Set(s.map((x) => x?.id)).size !== s.length) out.push('Deux sanctions ont le même identifiant.')
@@ -56,53 +55,45 @@ export function councilConfig(raw) {
   const c = { ...DEFAULT_COUNCIL, ...(raw && typeof raw === 'object' ? raw : {}) }
   const use = councilConfigErrors(c).length ? { ...DEFAULT_COUNCIL, golden_referee_id: c.golden_referee_id } : c
   return {
-    weights: Object.fromEntries(GROUPS.map((g) => [g, Number(use.weights[g])])),
-    hours: Number(use.hours),
     golden_referee_id: okId(use.golden_referee_id) ? String(use.golden_referee_id) : '',
     sanctions: use.sanctions.map((s) => ({ id: String(s.id), label: str(s.label, 80), kind: s.kind, matches: s.kind === 'matches' ? Number(s.matches) : 0 })),
   }
 }
 
 // ---- calcul -------------------------------------------------------------------------------------------------------
-const EPS = 1e-9
 /**
- * Score de chaque sanction (en %). Dans un groupe, chaque sanction reçoit sa part des votes reçus du groupe.
- * Groupe sans vote : son poids est réparti entre les autres au prorata de leurs poids.
- * Égalité : choix de l'arbitre ; arbitres en désaccord ou absents : choix d'Ardentia ; à défaut, la plus légère.
+ * Art. 19 : trois voix égales (arbitres, Ardentia, capitaines).
+ *  · voix d'un groupe = sanction la plus votée dans le groupe ; égalité dans le groupe → avertissement (19.7) ;
+ *  · aucun capitaine n'a voté : leur voix va à l'avertissement (19.7) ; arbitres ou Ardentia sans vote : pas de voix ;
+ *  · la sanction qui a le plus de voix est retenue ; égalité → avertissement (19.8).
  */
-export function tally({ sanctions, weights, votes }) {
+export function tally({ sanctions, votes }) {
   const valid = votes.filter((v) => !v.cancelled && GROUPS.includes(v.group) && sanctions.some((s) => s.id === v.sanction_id))
-  const by = Object.fromEntries(GROUPS.map((g) => [g, valid.filter((v) => v.group === g)]))
-  const present = GROUPS.filter((g) => by[g].length)
-  const missing = GROUPS.filter((g) => !by[g].length && weights[g] > 0)
-  const sum = present.reduce((a, g) => a + weights[g], 0)
-  const effective = Object.fromEntries(GROUPS.map((g) => [g, !by[g].length ? 0 : sum > 0 ? (weights[g] / sum) * 100 : 100 / present.length]))
-  const rows = sanctions.map((s) => {
-    const parts = Object.fromEntries(GROUPS.map((g) => [g, by[g].length ? (by[g].filter((v) => v.sanction_id === s.id).length / by[g].length) * effective[g] : 0]))
-    return { id: s.id, label: s.label, ...parts, total: parts.referees + parts.ardentia + parts.captains, count: valid.filter((v) => v.sanction_id === s.id).length }
-  })
-  const counts = Object.fromEntries(GROUPS.map((g) => [g, by[g].length]))
-  if (!valid.length) return { rows, effective, counts, missing, winner: null, tie: null }
-  const max = Math.max(...rows.map((r) => r.total))
-  const top = rows.filter((r) => max - r.total < EPS).map((r) => r.id)
-  if (top.length === 1) return { rows, effective, counts, missing, winner: top[0], tie: null }
-  const refs = [...new Set(by.referees.map((v) => v.sanction_id))]
-  const ard = by.ardentia[0]?.sanction_id
-  if (refs.length === 1 && top.includes(refs[0])) return { rows, effective, counts, missing, winner: refs[0], tie: { ids: top, by: 'referees' } }
-  if (ard && top.includes(ard)) return { rows, effective, counts, missing, winner: ard, tie: { ids: top, by: 'ardentia' } }
-  return { rows, effective, counts, missing, winner: top[0], tie: { ids: top, by: 'lightest' } }
+  const warning = (sanctions.find((s) => s.kind === 'warning') ?? sanctions[0]).id
+  const n = (g, id) => valid.filter((v) => v.group === g && v.sanction_id === id).length
+  const counts = Object.fromEntries(GROUPS.map((g) => [g, valid.filter((v) => v.group === g).length]))
+  const split = []
+  const voice = (g) => {
+    if (!counts[g]) return g === 'captains' ? warning : null
+    const max = Math.max(...sanctions.map((s) => n(g, s.id))), top = sanctions.filter((s) => n(g, s.id) === max)
+    if (top.length > 1) split.push(g)
+    return top.length > 1 ? warning : top[0].id
+  }
+  const voices = Object.fromEntries(GROUPS.map((g) => [g, voice(g)]))
+  const rows = sanctions.map((s) => ({ id: s.id, label: s.label, votes: Object.fromEntries(GROUPS.map((g) => [g, n(g, s.id)])), voices: GROUPS.filter((g) => voices[g] === s.id).length }))
+  const max = Math.max(...rows.map((r) => r.voices)), top = rows.filter((r) => r.voices === max)
+  return { rows, voices, counts, split, tie: top.length > 1, winner: top.length > 1 ? warning : top[0].id }
 }
-export const pct = (n) => `${(Math.round(n * 100) / 100).toString().replace('.', ',')} %`
-export const TIE_LABEL = {
-  referees: 'Égalité : la sanction choisie par l’arbitre l’emporte.',
-  ardentia: 'Égalité, arbitres en désaccord ou absents : la sanction choisie par Ardentia l’emporte.',
-  lightest: 'Égalité que ni l’arbitre ni Ardentia ne départagent : la sanction la plus légère l’emporte.',
-}
-export function missingText(result, weights) {
-  if (!result.missing.length || !result.winner) return ''
-  const g = result.missing.map((x) => `${GROUP_LABEL[x]} (${pct(weights[x])})`).join(' et ')
-  const rest = GROUPS.filter((x) => result.effective[x] > 0).map((x) => `${GROUP_LABEL[x]} ${pct(result.effective[x])}`).join(', ')
-  return `Aucun vote reçu : ${g}. Poids réparti entre les autres groupes : ${rest}.`
+/** Explications affichées à l'admin (jamais dans le procès-verbal) */
+export function resultNotes(r) {
+  return [
+    !r.counts.captains && 'Aucun capitaine n’a voté : la voix des capitaines va à l’avertissement (Art. 19.7).',
+    !r.counts.referees && 'Aucun arbitre n’a voté : les arbitres n’ont pas de voix.',
+    !r.counts.ardentia && 'Ardentia n’a pas voté : Ardentia n’a pas de voix.',
+    r.split.includes('captains') && 'Égalité entre les capitaines : leur voix va à l’avertissement (Art. 19.7).',
+    r.split.includes('referees') && 'Les arbitres sont en désaccord : leur voix va à l’avertissement.',
+    r.tie && 'Égalité entre les voix : l’avertissement est retenu (Art. 19.8).',
+  ].filter(Boolean)
 }
 
 // ---- votants ------------------------------------------------------------------------------------------------------
@@ -132,29 +123,23 @@ export function privateDataIn(t) {
 const TZ = 'Africa/Casablanca'
 export const fmtDay = (iso) => (iso ? new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: TZ }) : '')
 export const fmtMoment = (iso) => (iso ? new Date(iso).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: TZ }) : '')
-const plural = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`
 
-/** Procès-verbal (format WhatsApp : *gras*) : résumé du vote, sans aucun nom de votant. */
-export function councilVotePv({ session, result, sanction, reason, at, season }) {
-  const f = session.file, w = session.weights
+/** Procès-verbal (format WhatsApp : *gras*). Seule la sanction retenue y figure, jamais le détail des votes (Art. 19.9). */
+export function councilVotePv({ session, sanction, at, season }) {
+  const f = session.file
   const lines = [
     '*PROCÈS-VERBAL — CONSEIL DE DISCIPLINE*', `Ardentia Football · ${season}`, `Décision du ${fmtDay(at)}`, '',
     `*Joueur concerné* : ${f.player_name} (${f.team_name})${f.competition ? `, ${f.competition}` : ''}`,
     f.match ? `*Match* : ${f.match.home} – ${f.match.away}${f.match.score ? ` (${f.match.score})` : ''}, ${fmtDay(f.match.date)}` : '',
     `*Carton rouge* : ${f.red_reason}`, `*Passage au conseil* : ${f.council_reason}`, `*Article concerné* : Art. ${f.article.ref}, ${f.article.title}`, '',
-    `*Vote* : du ${fmtMoment(session.opened_at)} au ${fmtMoment(session.closed_at || session.ends_at)}`,
-    `*Participation* : ${plural(result.counts.captains, 'capitaine')} sur ${session.teams.length}, ${plural(result.counts.referees, 'arbitre')} sur ${session.referees.length}, Ardentia ${result.counts.ardentia ? 'a voté' : 'n’a pas voté'}`,
-    `*Pondération* : Arbitres ${pct(w.referees)}, Ardentia ${pct(w.ardentia)}, Capitaines ${pct(w.captains)}`,
-    missingText(result, w), '',
-    '*Score de chaque sanction*',
-    ...result.rows.map((r) => `- ${r.label} : ${pct(r.total)}`),
-    result.tie ? TIE_LABEL[result.tie.by] : '', '',
-    `*SANCTION RETENUE : ${sanction.label.toUpperCase()}*`,
-    sanction.id !== result.winner ? `${result.winner ? `Le vote donnait : ${session.sanctions.find((s) => s.id === result.winner)?.label}.` : 'Aucun vote reçu.'} Motif de la décision d’Ardentia : ${reason}` : '',
+    `*Sanctions soumises au vote* : ${session.sanctions.map((s) => s.label.charAt(0).toLowerCase() + s.label.slice(1)).join(', ')}.`,
+    `*Vote* : ouvert le ${fmtMoment(session.opened_at)}, clos le ${fmtMoment(session.closed_at || session.ends_at)}.`, '',
+    `*DÉCISION RETENUE : ${sanction.label.toUpperCase()}*`,
     sanction.kind === 'matches' ? 'La suspension se purge sur les prochains matchs disputés par l’équipe. Le joueur ne peut pas figurer sur la feuille de match pendant ce temps.' : '',
     sanction.kind === 'competition' ? 'Le joueur ne peut plus figurer sur les feuilles de match jusqu’à la fin de la compétition en cours.' : '',
     sanction.kind === 'season' ? 'Le joueur ne peut plus figurer sur les feuilles de match jusqu’à la fin de la saison.' : '',
     sanction.kind === 'warning' ? 'Aucune suspension. L’avertissement est inscrit dans l’historique disciplinaire du joueur.' : '',
+    '', 'Seule la sanction retenue est communiquée, sans le détail des votes (Art. 19.9). Cette décision est définitive.',
   ]
   return lines.filter((l, i, a) => l !== '' || (i > 0 && a[i - 1] !== '')).join('\n').trim()
 }
@@ -197,7 +182,7 @@ export function councilCore(repo, env) {
   const adminView = async (s) => {
     const votes = (await repo.votes(s.id)).map(({ net: _n, ...v }) => { void _n; return v }).sort((a, b) => a.at.localeCompare(b.at))
     const { token_hash: _t, nonce, ...rest } = s; void _t
-    return { ...rest, token: await env.token(nonce, s.id), closed: isClosed(s, env.now()), votes, result: tally({ sanctions: s.sanctions, weights: s.weights, votes }) }
+    return { ...rest, token: await env.token(nonce, s.id), closed: isClosed(s, env.now()), votes, result: tally({ sanctions: s.sanctions, votes }) }
   }
   const log = (s, me, action, extra) => ({ ...s, history: [...(s.history ?? []), { at: new Date(env.now()).toISOString(), by: me.full_name || me.email, action, ...extra }].slice(-300) })
   /** équipe ou arbitre autorisé pour ce dossier → clé unique du votant */
@@ -261,11 +246,9 @@ export function councilCore(repo, env) {
       const article = COUNCIL_ARTICLES.find((a) => a.ref === b.article) ?? no(400, 'Choisissez l’article du règlement concerné.')
       const cfg = councilConfig(await repo.council())
       const picked = Array.isArray(b.sanction_ids) ? b.sanction_ids : []
-      const sanctions = cfg.sanctions.filter((s) => picked.includes(s.id))
+      const sanctions = cfg.sanctions.filter((s) => s.kind === 'warning' || picked.includes(s.id)) // l'avertissement est toujours proposé
       if (sanctions.length < 2) no(400, 'Proposez au moins 2 sanctions.')
-      const now = env.now(), end = Date.parse(b.ends_at)
-      if (!(end > now + 5 * MIN)) no(400, 'La fin du vote doit être dans le futur.')
-      if (end > now + 30 * 24 * 60 * MIN) no(400, 'La fin du vote doit être dans moins de 30 jours.')
+      const now = env.now(), end = now + VOTE_HOURS * 60 * MIN
       const [player, team, game, comps, season] = await Promise.all([repo.row('Player', c.player_id), repo.row('Team', c.team_id), c.match_id ? repo.row('Match', c.match_id) : null, repo.rows('Competition', c.season_id), repo.row('Season', c.season_id)])
       if (!player || !team) no(404, 'Joueur ou équipe introuvable.')
       const side = votingSide(team.id, comps, c.season_id)
@@ -287,7 +270,7 @@ export function councilCore(repo, env) {
       const division = side.division ? { master: 'MASTER', challenger: 'CHALLENGER' } : null
       let s = {
         id, case_id: c.id, season_id: c.season_id, season_name: season?.name ?? '', nonce, token_hash: await env.hash(await env.token(nonce, id)), opened_at: at, ends_at: new Date(end).toISOString(),
-        weights: cfg.weights, sanctions, teams, referees: [...refs.values()], voters: division ? division[side.voters] : null,
+        sanctions, teams, referees: [...refs.values()], voters: division ? division[side.voters] : null,
         file: {
           player_id: player.id, player_name: `${player.first_name} ${player.last_name}`.trim(), team_id: team.id, team_name: team.name, competition: division ? division[side.division] : (comps.find((x) => x.id === game?.competition_id)?.name ?? 'Pré-saison'),
           match: game ? { home_id: game.home_team_id, away_id: game.away_team_id, home: home?.name ?? '', away: away?.name ?? '', date: game.date ?? '', round: game.round ?? null, score: typeof game.home_score === 'number' && typeof game.away_score === 'number' ? `${game.home_score} - ${game.away_score}` : '' } : null,
@@ -338,10 +321,7 @@ export function councilCore(repo, env) {
       if (s.applied) return { session: await adminView(s) } // double clic : une seule décision
       if (!isClosed(s, env.now())) no(409, 'Le vote est encore ouvert. Fermez-le avant d’appliquer la sanction.')
       const c = await repo.row('DisciplineCase', s.case_id) ?? no(404, 'Dossier introuvable.')
-      const votes = await repo.votes(s.id), result = tally({ sanctions: s.sanctions, weights: s.weights, votes })
-      const sanction = s.sanctions.find((x) => x.id === b.sanction_id) ?? no(400, 'Choisissez une sanction de la liste du dossier.')
-      const reason = text(b.reason, 600)
-      if (sanction.id !== result.winner && reason.length < 3) no(400, 'Motif obligatoire : la sanction choisie n’est pas celle du vote.')
+      const votes = await repo.votes(s.id), sanction = s.sanctions.find((x) => x.id === tally({ sanctions: s.sanctions, votes }).winner)
       const at = new Date(env.now()).toISOString(), out = []
       let suspension
       if (sanction.kind !== 'warning') {
@@ -358,12 +338,12 @@ export function councilCore(repo, env) {
         }
         out.push({ entity: 'Suspension', data: suspension })
       }
-      const pv = { id: `pv_${c.id}`, created_date: at, updated_date: at, season_id: c.season_id, kind: 'discipline', title: `${s.file.player_name} (${s.file.team_name}) — ${sanction.label}`, date: at.slice(0, 10), text: councilVotePv({ session: s, result, sanction, reason, at, season: s.season_name }), case_id: c.id, match_id: c.match_id, created_by: me.email }
+      const pv = { id: `pv_${c.id}`, created_date: at, updated_date: at, season_id: c.season_id, kind: 'discipline', title: `${s.file.player_name} (${s.file.team_name}) — ${sanction.label}`, date: at.slice(0, 10), text: councilVotePv({ session: s, sanction, at, season: s.season_name }), case_id: c.id, match_id: c.match_id, created_by: me.email }
       out.push({ entity: 'ProcesVerbal', data: pv })
       out.push({ entity: 'DisciplineCase', data: { ...c, status: 'decided', decision: sanction.kind === 'warning' ? 'warning' : 'suspension', decision_label: sanction.label, decision_until: suspension?.until, decision_matches: suspension?.matches ?? 0, decided_at: at, suspension_id: suspension?.id, pv_id: pv.id, updated_date: at } })
-      s = log({ ...s, applied: { at, by: me.full_name || me.email, sanction_id: sanction.id, by_vote: sanction.id === result.winner, ...(sanction.id === result.winner ? {} : { reason }) } }, me, 'applied', { to: sanction.label, ...(sanction.id === result.winner ? {} : { reason }) })
+      s = log({ ...s, applied: { at, by: me.full_name || me.email, sanction_id: sanction.id } }, me, 'applied', { to: sanction.label })
       await repo.commit([...out, { private: s }])
-      await repo.audit(me, 'council_decision', c.id, { decision: sanction.label, vote_suivi: sanction.id === result.winner })
+      await repo.audit(me, 'council_decision', c.id, { decision: sanction.label })
       return { session: await adminView(s) }
     },
     async delete(b, me) {

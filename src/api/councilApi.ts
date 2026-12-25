@@ -78,10 +78,10 @@ export const sendVote = (token: string, b: Ballot & { sanction_id: string; comme
 // ---- admin ----------------------------------------------------------------------------------------------------------
 export const listCouncil = async () => (await call<{ sessions: CouncilSession[] }>('list', {}, true)).sessions
 const act = async (action: string, body: Json) => (await call<{ session: CouncilSession }>(action, body, true)).session
-export interface OpenVote { case_id: string; red_reason: string; council_reason: string; article: string; sanction_ids: string[]; golden: boolean; match_referee: boolean; ends_at: string }
+export interface OpenVote { case_id: string; red_reason: string; council_reason: string; article: string; sanction_ids: string[]; golden: boolean; match_referee: boolean }
 export const openVote = async (b: OpenVote) => { const s = await act('open', { ...b }); await refreshAll(); return s }
 export const closeVote = (case_id: string) => act('close', { case_id })
 export const ardentiaVote = (case_id: string, sanction_id: string, comment: string) => act('ardentia', { case_id, sanction_id, comment })
 export const cancelVote = (case_id: string, vote_id: string, reason: string) => act('cancel', { case_id, vote_id, reason })
-export const applySanction = async (case_id: string, sanction_id: string, reason: string) => { const s = await act('apply', { case_id, sanction_id, reason }); await refreshAll(); return s }
+export const applySanction = async (case_id: string) => { const s = await act('apply', { case_id }); await refreshAll(); return s }
 export const deleteCase = async (case_id: string) => { await call('delete', { case_id }, true); await refreshAll() }

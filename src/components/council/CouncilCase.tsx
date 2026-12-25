@@ -16,7 +16,7 @@ import { fmtDate } from '@/lib/format'
 import { refereeName } from '@/lib/referee'
 import { cn } from '@/lib/utils'
 import type { DisciplineCase } from '@/types/entities'
-import { COMMENT_MAX, COUNCIL_ARTICLES, councilConfig, fmtMoment, votingSide, type CouncilSession } from '../../../api/_lib/councilVote.js'
+import { COMMENT_MAX, COUNCIL_ARTICLES, VOTE_HOURS, councilConfig, fmtMoment, votingSide, type CouncilSession } from '../../../api/_lib/councilVote.js'
 import { CouncilResults, voteUrl, whatsappUrl } from './CouncilResults'
 
 export const SELECT = 'h-11 w-full rounded-lg border border-input bg-night-950 px-3 text-sm text-white'
@@ -86,7 +86,7 @@ export function CouncilCase({ c, s, ready, onChange, onReload }: { c: Discipline
               </>}
             </section>
             <ArdentiaBlock key={s.votes.find((v) => v.group === 'ardentia')?.at ?? 'x'} s={s} busy={busy} onVote={(id, comment) => run(() => ardentiaVote(c.id, id, comment), 'Vote Ardentia enregistré')} />
-            {s.closed && <ApplyBlock s={s} busy={busy} onApply={(id, reason) => run(() => applySanction(c.id, id, reason), 'Sanction appliquée, procès-verbal créé')} />}
+            {s.closed && <ApplyBlock s={s} busy={busy} onApply={() => run(() => applySanction(c.id), 'Sanction appliquée, procès-verbal créé')} />}
           </div>
           <section aria-label="Résultats du vote">
             <div className="mb-2 flex items-center justify-between"><h4 className="title-caps text-lg">Votes reçus</h4><Button size="sm" variant="ghost" onClick={onReload}><RefreshCw />Actualiser</Button></div>
@@ -124,23 +124,19 @@ function ArdentiaBlock({ s, busy, onVote }: { s: CouncilSession; busy: boolean; 
   )
 }
 
-function ApplyBlock({ s, busy, onApply }: { s: CouncilSession; busy: boolean; onApply: (id: string, reason: string) => void }) {
-  const win = s.result.winner
-  const [id, setId] = useState(win ?? ''), [reason, setReason] = useState(''), [sure, setSure] = useState(false)
-  const other = id !== win, label = s.sanctions.find((x) => x.id === id)?.label
+function ApplyBlock({ s, busy, onApply }: { s: CouncilSession; busy: boolean; onApply: () => void }) {
+  const [sure, setSure] = useState(false)
+  const label = s.sanctions.find((x) => x.id === s.result.winner)?.label
   return (
     <section aria-label="Décision finale" className="space-y-2 rounded-xl border border-neon/40 bg-neon/8 p-3">
       <h4 className="font-bold">Décision finale</h4>
-      <p className="text-sm">{win ? <>Sanction retenue par le vote : <b>{s.sanctions.find((x) => x.id === win)?.label}</b></> : 'Aucun vote reçu : choisissez la sanction et indiquez le motif.'}</p>
-      <SanctionSelect s={s} value={id} onChange={(v) => { setId(v); setSure(false) }} label="Sanction à appliquer" />
-      {other && id && <label className="block text-sm font-semibold">Motif (obligatoire, inscrit dans le procès-verbal)<Textarea className="mt-1 min-h-16" value={reason} onChange={(e) => setReason(e.target.value)} /></label>}
-      {sure ? <div className="space-y-2 text-sm"><p>Appliquer « {label} » à {s.file.player_name} ?</p><div className="flex gap-2"><Button disabled={busy} onClick={() => onApply(id, reason)}>Confirmer</Button><Button variant="ghost" onClick={() => setSure(false)}>Revenir</Button></div></div>
-        : <Button className="h-auto min-h-10 whitespace-normal" disabled={!id || (other && reason.trim().length < 3)} onClick={() => setSure(true)}><Gavel />{other ? 'Appliquer cette sanction' : 'Appliquer la sanction retenue'}</Button>}
+      <p className="text-sm">Sanction retenue par le vote : <b>{label}</b></p>
+      <p className="text-xs text-muted-foreground">Le procès-verbal contient seulement cette sanction, sans le détail des votes.</p>
+      {sure ? <div className="space-y-2 text-sm"><p>Appliquer « {label} » à {s.file.player_name} ?</p><div className="flex gap-2"><Button disabled={busy} onClick={onApply}>Confirmer</Button><Button variant="ghost" onClick={() => setSure(false)}>Revenir</Button></div></div>
+        : <Button className="h-auto min-h-10 whitespace-normal" onClick={() => setSure(true)}><Gavel />Appliquer la sanction retenue</Button>}
     </section>
   )
 }
-
-const toLocal = (d: Date) => { const x = new Date(d.getTime() - d.getTimezoneOffset() * 60_000); return x.toISOString().slice(0, 16) }
 
 function OpenDialog({ c, s, onClose, onDone }: { c: DisciplineCase; s?: CouncilSession; onClose: () => void; onDone: (s: CouncilSession) => void }) {
   const { db, settings } = useData()
@@ -151,17 +147,16 @@ function OpenDialog({ c, s, onClose, onDone }: { c: DisciplineCase; s?: CouncilS
   const [v, setV] = useState({
     red_reason: s?.file.red_reason ?? c.incident, council_reason: s?.file.council_reason ?? c.council_reason ?? '', article: s?.file.article.ref ?? '11.6',
     sanction_ids: s?.sanctions.map((x) => x.id) ?? cfg.sanctions.map((x) => x.id), golden: roles ? roles.includes('golden') : !!golden, match_referee: roles ? roles.includes('match') : !!ref,
-    ends_at: toLocal(s ? new Date(s.ends_at) : new Date(Date.now() + cfg.hours * 3_600_000)),
   })
   const [error, setError] = useState(''), [busy, setBusy] = useState(false)
   const side = votingSide(c.team_id, db.Competition, c.season_id)
   const names = side.teams?.map((id) => L.team.get(id)?.short_name).filter(Boolean).sort().join(', ')
   // notes de la feuille de match : proposées, jamais recopiées seules (la page du vote est publique)
   const notes = [m?.notes, m?.sheet?.notes].map((x) => x?.trim()).filter((x): x is string => !!x && !v.red_reason.includes(x)).join('\n')
-  const picked = cfg.sanctions.filter((x) => v.sanction_ids.includes(x.id)).length
+  const picked = cfg.sanctions.filter((x) => x.kind === 'warning' || v.sanction_ids.includes(x.id)).length
   const save = async () => {
     setBusy(true); setError('')
-    try { onDone(await openVote({ case_id: c.id, ...v, ends_at: new Date(v.ends_at).toISOString() })); toast.success('Lien de vote généré') } catch (e) { setError(e instanceof RangeError ? 'Indiquez la date et l’heure de fin du vote.' : errorText(e)) } finally { setBusy(false) }
+    try { onDone(await openVote({ case_id: c.id, ...v })); toast.success('Lien de vote généré') } catch (e) { setError(errorText(e)) } finally { setBusy(false) }
   }
   const box = (k: 'golden' | 'match_referee', label: string, who: string | undefined, none: string) => <label className={cn('flex min-h-12 items-center gap-3 rounded-lg border border-white/12 px-3 py-2 text-sm', who ? 'cursor-pointer' : 'opacity-70')}><input type="checkbox" className="size-5 accent-[#F85A00]" disabled={!who} checked={v[k]} onChange={(e) => setV({ ...v, [k]: e.target.checked })} /><span><b>{label}</b><span className="block text-xs text-muted-foreground">{who ?? none}</span></span></label>
   return (
@@ -173,10 +168,10 @@ function OpenDialog({ c, s, onClose, onDone }: { c: DisciplineCase; s?: CouncilS
         <label className="text-sm font-semibold">Pourquoi le joueur passe au conseil<Textarea className="mt-1 min-h-20" placeholder="Récidive, comportement, insulte, agression…" value={v.council_reason} onChange={(e) => setV({ ...v, council_reason: e.target.value })} /></label>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="text-sm font-semibold">Article du règlement<select aria-label="Article du règlement" className={cn(SELECT, 'mt-1 font-normal')} value={v.article} onChange={(e) => setV({ ...v, article: e.target.value })}>{COUNCIL_ARTICLES.map((a) => <option key={a.ref} value={a.ref}>{a.ref} : {a.title}</option>)}</select></label>
-          <label className="text-sm font-semibold">Fin du vote<Input type="datetime-local" className="mt-1 h-11 font-normal" value={v.ends_at} onChange={(e) => setV({ ...v, ends_at: e.target.value })} /></label>
+          <div className="text-sm"><b className="font-semibold">Durée du vote</b><p className="mt-1 flex min-h-11 items-center">{VOTE_HOURS} heures à partir de la création du lien (Art. 19.5)</p></div>
         </div>
         <fieldset><legend className="mb-1.5 text-sm font-semibold">Sanctions proposées <span className="font-normal text-muted-foreground">({picked} sur {cfg.sanctions.length}, 2 au moins)</span></legend>
-          <div className="grid gap-x-4 sm:grid-cols-2">{cfg.sanctions.map((x) => <label key={x.id} className="flex min-h-10 cursor-pointer items-center gap-2.5 text-sm"><input type="checkbox" className="size-5 shrink-0 accent-[#F85A00]" checked={v.sanction_ids.includes(x.id)} onChange={(e) => setV({ ...v, sanction_ids: e.target.checked ? [...v.sanction_ids, x.id] : v.sanction_ids.filter((y) => y !== x.id) })} />{x.label}</label>)}</div></fieldset>
+          <div className="grid gap-x-4 sm:grid-cols-2">{cfg.sanctions.map((x) => <label key={x.id} className="flex min-h-10 cursor-pointer items-center gap-2.5 text-sm"><input type="checkbox" className="size-5 shrink-0 accent-[#F85A00]" disabled={x.kind === 'warning'} checked={x.kind === 'warning' || v.sanction_ids.includes(x.id)} onChange={(e) => setV({ ...v, sanction_ids: e.target.checked ? [...v.sanction_ids, x.id] : v.sanction_ids.filter((y) => y !== x.id) })} />{x.label}</label>)}</div><p className="mt-1 text-xs text-muted-foreground">L’avertissement est toujours proposé : il est retenu en cas d’égalité (Art. 19.8).</p></fieldset>
         <fieldset><legend className="mb-1.5 text-sm font-semibold">Arbitres qui votent</legend><div className="grid gap-2 sm:grid-cols-2">
           {box('golden', 'Sifflet d’or', golden && refereeName(golden), 'À désigner dans les paramètres du conseil')}
           {box('match_referee', 'Arbitre du match', ref && refereeName(ref), 'Aucun arbitre enregistré sur ce match')}

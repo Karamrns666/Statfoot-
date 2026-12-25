@@ -1,6 +1,6 @@
 // Admin — Conseil de discipline (règlement v8, Art. 11.5, 11.6, 17.7, 19).
 // Pas de cumul de jaunes, pas de suspension automatique : seul le conseil suspend. Un dossier : lien de vote (capitaines de
-// l'autre compétition, arbitres), vote Ardentia, score pondéré calculé par le serveur, sanction appliquée par l'admin, PV.
+// l'autre compétition, arbitres), vote Ardentia, 3 voix égales comptées par le serveur, sanction appliquée par l'admin, PV.
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AlertTriangle, Check, ClipboardCopy, FileDown, FilePlus2, Gavel, Paperclip, Plus, Send, Settings2, Timer, Users } from 'lucide-react'

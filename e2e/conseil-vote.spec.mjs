@@ -210,6 +210,7 @@ test('conseil de discipline : lien de vote, résultats, sanction', async ({ page
 
   // joueur exclu : annoncé absent au prochain match de son équipe
   await go('/matchs/gc1')
+  await page.getByRole('tab', { name: 'Compositions' }).click()
   await expect(page.getByText('Absents (suspendus) :').first()).toBeVisible({ timeout: 30_000 })
 
   // site public : aucun vote ni votant

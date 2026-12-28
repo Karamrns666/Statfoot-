@@ -33,6 +33,7 @@ test('Statistiques : top 10 en Pré-saison, MASTER et CHALLENGER', async ({ page
   for (const r of rows) if (!SKIP.has(r.entity)) (by[r.entity] ??= []).push({ ...r.data, id: r.id })
   await page.evaluate((by) => { for (const [k, v] of Object.entries(by)) localStorage.setItem(`statfoot:v1:${k}`, JSON.stringify(v)) }, by)
   await page.goto('/trophees')
+  await page.getByRole('tablist', { name: 'Phase de la ligue' }).getByRole('tab').first().waitFor({ timeout: 60_000 })
   const labels = await page.getByRole('tablist', { name: 'Phase de la ligue' }).getByRole('tab').allTextContents()
   const now = {}, proof = { sections: {}, controle: [] }
   for (const [i, name] of labels.entries()) {
@@ -57,6 +58,10 @@ test('Statistiques : top 10 en Pré-saison, MASTER et CHALLENGER', async ({ page
     await page.screenshot({ path: `${DIR}/${info.project.name}-${i + 1}-${name.toLowerCase()}.png`, fullPage: true })
     proof.sections[name] = Object.fromEntries(TITLES.map((t) => [t, b[t].length]))
   }
+
+  expect(labels).toHaveLength(3)
+  expect(Object.keys(now).length).toBeGreaterThan(0)
+  expect(Object.values(now)[0].Buts.length).toBeGreaterThan(5)
 
   // site en ligne : les 5 premiers de chaque bloc sont les mêmes
   await page.goto(`${LIVE}/trophees`)

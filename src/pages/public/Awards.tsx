@@ -169,6 +169,9 @@ function TeamRace({ section }: { section: Section }) {
   )
 }
 
+/** Joueurs affichés au plus dans chaque bloc de l'onglet Statistiques (jamais de joueur à 0) */
+const TOP = 10
+
 function StatsLeaders({ scope }: { scope: XPScope }) {
   const { league } = useData()
   const L = useLookup()
@@ -182,7 +185,7 @@ function StatsLeaders({ scope }: { scope: XPScope }) {
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
       {cats.map((c) => {
-        const top = list.filter((s) => (c.filter ? c.filter(s) : true) && (s[c.key] as number) > 0).sort((a, b) => (b[c.key] as number) - (a[c.key] as number)).slice(0, 5)
+        const top = list.filter((s) => (c.filter ? c.filter(s) : true) && (s[c.key] as number) > 0).sort((a, b) => (b[c.key] as number) - (a[c.key] as number)).slice(0, TOP)
         return (
           <Card key={c.title}><CardHeader><CardTitle>{c.title}</CardTitle></CardHeader><CardContent className="space-y-1">
             {top.map((s, i) => { const p = L.player.get(s.player_id); return (

@@ -1,0 +1,11 @@
+1 Cobco 2 +10 6 V V
+2 Marjane Market 2 +2 6 V V
+3 CAC 2 +2 6 V V
+4 BMCI 1 +1 3 V
+5 Atelier Vert Rabat 2 -1 3 D V
+6 Crédit Agricole Du Maroc 2 -1 1 N D
+7 Michoc 2 -1 1 N D
+8 Wafasalaf 2 -1 1 N D
+9 Taqeef (Midea) 2 -8 1 N D
+10 Distra 1 -1 0 D
+11 Attijariwafa bank 2 -2 0 D D

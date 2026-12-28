@@ -547,7 +547,23 @@ export function applyReglementV11Interim(db: Rules6Data): Rules6Data {
   return { Rulebook: db.Rulebook!.map((r) => (r === row ? { ...r, content } : r)) }
 }
 
-const STEPS = [applyRules6v6, applyLot1, applyReglementV4, applyRenameCompetitions, applySplitSharedTeams, applyClubs, applyCaptains, applyOfficialTeams2026, applyDisciplineV8, applyReglementV9, applyRemoveSimulation2026, applyOfficialJ1, applyPlayersSeasonTeams, applyHideSeason2025, applyLogoRevisions, applyRemoveCanpack2026, applyTierCorrections2026, applyTagline2026, applyRulesEmployees2026, applyLogoBgPbe, applyReglementV11, applyLogoPbeV2, applyReglementV11Interim]
+/** Règlement v11, conseil de discipline (validé par Ardentia le 28/12/2026) : liste de sanctions fixée avant le vote (Art. 19.4)
+ *  et votes non publiés (Art. 19.6). Le reste du texte, éventuellement modifié dans l'admin, est conservé. */
+export const COUNCIL_SANCTIONS_TEXT = 'Avant chaque vote, Ardentia fixe la liste des sanctions possibles : un avertissement et une ou plusieurs suspensions.'
+export const COUNCIL_PRIVACY_TEXT = 'Les votes ne sont pas publiés et ne sont pas communiqués aux équipes.'
+export function applyReglementV11Council(db: Rules6Data): Rules6Data {
+  const row = db.Rulebook?.find((r) => r.version === 'v11')
+  if (!row?.content) return {}
+  const content = row.content
+    .replace(/(^## 19\.4[^\n]*\n)[\s\S]*?(?=\n## 19\.5)/m, (_, h: string) => `${h}\n${COUNCIL_SANCTIONS_TEXT}\n`)
+    .replace(/^## 19\.6[^\n]*\n[\s\S]*?(?=\n## 19\.7)/m, `## 19.6 Confidentialité du vote\n\n${COUNCIL_PRIVACY_TEXT}\n`)
+  if (content === row.content) return {}
+  const log = { id: `log_rules_conseil_${Date.now().toString(36)}`, created_date: new Date().toISOString(), action: 'rulebook_update', entity: 'Rulebook', entity_id: row.id, entity_label: 'v11', author_email: 'systeme', author_name: 'Mise à jour du site', details: { articles: '19.4, 19.6', validation: 'Ardentia (28/12/2026)' } } as BaseEntity
+  return { Rulebook: db.Rulebook!.map((r) => (r === row ? { ...r, content, date: '2026-12-28', changes: [r.changes, COUNCIL_CHANGES].filter(Boolean).join('\n') } : r)), AuditLog: [log, ...(db.AuditLog ?? [])] }
+}
+const COUNCIL_CHANGES = 'Déc. 2026 : liste des sanctions possibles fixée par Ardentia avant chaque vote (Art. 19.4) ; votes non publiés et non communiqués aux équipes (Art. 19.6).'
+
+const STEPS = [applyRules6v6, applyLot1, applyReglementV4, applyRenameCompetitions, applySplitSharedTeams, applyClubs, applyCaptains, applyOfficialTeams2026, applyDisciplineV8, applyReglementV9, applyRemoveSimulation2026, applyOfficialJ1, applyPlayersSeasonTeams, applyHideSeason2025, applyLogoRevisions, applyRemoveCanpack2026, applyTierCorrections2026, applyTagline2026, applyRulesEmployees2026, applyLogoBgPbe, applyReglementV11, applyLogoPbeV2, applyReglementV11Interim, applyReglementV11Council]
 const VERSION_FLAG = 'data-version'
 
 /** Enchaîne les étapes de migration ; chacune lit le résultat de la précédente. */

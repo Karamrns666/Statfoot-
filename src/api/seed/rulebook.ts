@@ -12,9 +12,9 @@ export const RULEBOOK_TITLE = 'Règlement officiel — Football 6 contre 6'
 export function buildRulebooks(): Rulebook[] {
   return [
     {
-      id: 'rulebook_v11', version: 'v11', title: RULEBOOK_TITLE, date: '2026-11-16', season_id: SEASON_2026_ID, content: V11,
+      id: 'rulebook_v11', version: 'v11', title: RULEBOOK_TITLE, date: '2026-12-28', season_id: SEASON_2026_ID, content: V11,
       pdf_url: '/reglement/reglement-ardentia-v11.pdf', docx_url: '/reglement/REGLEMENT_DE_JEU_ARDENTIA_FOOTBALL_v11.docx', status: 'current',
-      changes: 'Règlement v10 complété de la règle des joueurs salariés de l’entreprise (Art. 2.3) et de la défaite 3-0 sur réserve confirmée contre un joueur non salarié (Art. 2.3 et 17.4). Nouveaux articles : 2.10 Assurance et assistance médicale, 17.7 Procès-verbaux, 19 Conseil de discipline.',
+      changes: 'Règlement v10 complété de la règle des joueurs salariés de l’entreprise (Art. 2.3) et de la défaite 3-0 sur réserve confirmée contre un joueur non salarié (Art. 2.3 et 17.4). Nouveaux articles : 2.10 Assurance et assistance médicale, 17.7 Procès-verbaux, 19 Conseil de discipline.\nDéc. 2026 : liste des sanctions possibles fixée par Ardentia avant chaque vote (Art. 19.4) ; votes non publiés et non communiqués aux équipes (Art. 19.6).',
     },
     {
       id: 'rulebook_v9', version: 'v9', title: RULEBOOK_TITLE, date: '2026-11-11', season_id: SEASON_2026_ID, content: V9,

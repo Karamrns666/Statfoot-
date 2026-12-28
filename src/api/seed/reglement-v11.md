@@ -740,11 +740,7 @@ Seuls les capitaines de la ligue qui n'est pas concernée par l'affaire votent :
 
 ## 19.4 Sanctions possibles
 
-Avant chaque vote, les deux seules sanctions possibles sont fixées :
-
-- un avertissement ;
-
-- une suspension, dont le nombre de matchs est fixé avant le vote.
+Avant chaque vote, Ardentia fixe la liste des sanctions possibles : un avertissement et une ou plusieurs suspensions.
 
 ## 19.5 Organisation du vote
 
@@ -754,9 +750,9 @@ Le vote est ouvert pendant huit (8) heures à partir de la publication du lien. 
 
 Chaque membre doit suivre le groupe WhatsApp du conseil. Ni la ligue ni le conseil ne sont responsables si un membre n'a pas vu le vote à temps.
 
-## 19.6 Vote anonyme
+## 19.6 Confidentialité du vote
 
-Tous les votes sont anonymes. Personne ne peut savoir ce qu'un membre a voté.
+Les votes ne sont pas publiés et ne sont pas communiqués aux équipes.
 
 ## 19.7 Voix des capitaines
 

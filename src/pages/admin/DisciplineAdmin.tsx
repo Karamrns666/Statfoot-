@@ -197,7 +197,7 @@ function CaseCard({ c, seasonId }: { c: DisciplineCase; seasonId: string }) {
     `1. Avertissement`,
     `2. Suspension de ${proposed} match${proposed > 1 ? 's' : ''}`,
     '',
-    `Le vote est ouvert pendant ${COUNCIL.voteHours} heures à partir de ce message. Les votes reçus après ce délai ne sont pas comptés. Vote anonyme (Art. 19.6).`,
+    `Le vote est ouvert pendant ${COUNCIL.voteHours} heures à partir de ce message. Les votes reçus après ce délai ne sont pas comptés. Les votes ne sont pas publiés (Art. 19.6).`,
     `Lien de vote : `,
   ].join('\n')
 

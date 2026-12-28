@@ -122,6 +122,17 @@ describe('règlement v11 : intérimaires et stagiaires (Art. 2.3)', () => {
     expect(out.Rulebook![1]).toBe(db.Rulebook[1])
     expect(applyReglementV11Interim(out as never)).toEqual({})
   })
+  it('Art. 19.4 et 19.6 (déc. 2026) : seuls ces deux articles changent, une seule fois', async () => {
+    const { applyReglementV11Council } = await import('./migrations')
+    const { buildRulebooks } = await import('./rulebook')
+    const shipped = buildRulebooks().find((b) => b.version === 'v11')!.content!
+    const old = shipped.replace(/Avant chaque vote, Ardentia fixe[^\n]*/, 'Avant chaque vote, les deux seules sanctions possibles sont fixées :\n\n- un avertissement ;\n\n- une suspension, dont le nombre de matchs est fixé avant le vote.')
+      .replace(/## 19\.6[^\n]*\n\n[^\n]*/, "## 19.6 Vote anonyme\n\nTous les votes sont anonymes. Personne ne peut savoir ce qu'un membre a voté.")
+    expect(old).not.toBe(shipped)
+    const out = applyReglementV11Council({ Rulebook: [{ id: 'rulebook_v11', version: 'v11', content: old }] } as never)
+    expect(out.Rulebook![0]).toMatchObject({ content: shipped, date: '2026-12-28' })
+    expect(applyReglementV11Council(out as never)).toEqual({})
+  })
   it('le texte livré de la v11 contient déjà le paragraphe au bon endroit', async () => {
     const { buildRulebooks } = await import('./rulebook')
     const c = buildRulebooks().find((b) => b.version === 'v11')!.content!

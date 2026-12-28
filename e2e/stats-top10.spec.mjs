@@ -53,8 +53,13 @@ test('Statistiques : top 10 en Pré-saison, MASTER et CHALLENGER', async ({ page
     const box = await page.evaluate((T) => ({ over: document.documentElement.scrollWidth - document.documentElement.clientWidth, cards: [...document.querySelectorAll('h3')].filter((h) => T.includes(h.textContent)).map((h) => { const r = h.parentElement.parentElement.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.height)] }) }), TITLES)
     expect(box.over).toBeLessThanOrEqual(0)
     for (const [top, h] of box.cards) for (const [t2, h2] of box.cards) if (top === t2) expect(Math.abs(h - h2)).toBeLessThanOrEqual(1)
-    await page.waitForTimeout(600)
+    // capture : annonce fermée, photos des joueurs toutes chargées
+    const close = page.getByRole('button', { name: /Fermer/ }).first()
+    if (await close.isVisible().catch(() => false)) await close.click()
+    await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 400) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 80)) } })
+    await page.waitForFunction(() => [...document.querySelectorAll('main img')].every((i) => i.complete), null, { timeout: 30_000 }).catch(() => {})
     await page.evaluate(() => window.scrollTo(0, 0))
+    await page.waitForTimeout(400)
     await page.screenshot({ path: `${DIR}/${info.project.name}-${i + 1}-${name.toLowerCase()}.png`, fullPage: true })
     proof.sections[name] = Object.fromEntries(TITLES.map((t) => [t, b[t].length]))
   }

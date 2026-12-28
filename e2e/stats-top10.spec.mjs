@@ -26,7 +26,7 @@ test('Statistiques : top 10 en Pré-saison, MASTER et CHALLENGER', async ({ page
   test.skip(!rows, 'données publiques du site indisponibles')
   fs.mkdirSync(DIR, { recursive: true })
   const calls = []
-  page.on('request', (r) => { if (/\/api\/data|supabase/.test(r.url())) calls.push(r.url()) })
+  page.on('request', (r) => { if (/\/api\/data|\/rest\/v1/.test(r.url())) calls.push(r.url()) })
   await page.goto('/')
   await page.waitForFunction(() => !!localStorage.getItem('statfoot:v1:seeded'))
   const by = {}

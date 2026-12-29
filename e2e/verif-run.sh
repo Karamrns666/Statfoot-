@@ -1,2 +1,2 @@
 mkdir -p load-out
-node e2e/ardentia.mjs > load-out/ard.txt 2>&1
+node e2e/cc2-prod.mjs > load-out/cc2.txt 2>&1

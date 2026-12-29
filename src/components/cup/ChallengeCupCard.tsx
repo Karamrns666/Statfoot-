@@ -1,11 +1,11 @@
 // Accueil : carte « Challenge Cup 2027 » (tournoi de fin de saison) avec le compteur de places et le bouton d'inscription.
-// Compteur, prix et affichage réglés dans Admin → Inscriptions.
+// Compteur et affichage réglés dans Admin → Inscriptions.
 import { Link } from 'react-router-dom'
-import { ArrowRight, CalendarDays, Download, MapPin } from 'lucide-react'
+import { ArrowRight, CalendarDays, MapPin } from 'lucide-react'
 import { SectionTitle } from '@/components/league/Bits'
 import { Button } from '@/components/ui/button'
 import { useData } from '@/hooks/useData'
-import { CUP_BROCHURE, CUP_LOGO, CUP_PATH, cupConfig, publicPlaces } from '@/lib/challengeCup'
+import { CUP_LOGO, CUP_PATH, cupConfig, publicPlaces } from '@/lib/challengeCup'
 import { cn } from '@/lib/utils'
 
 export function PlacesCounter({ className }: { className?: string }) {
@@ -45,7 +45,6 @@ export function ChallengeCupCard({ className }: { className?: string }) {
           {cfg.closed
             ? <p className="rounded-xl border border-white/15 px-4 py-3 text-center text-sm font-semibold">Inscriptions fermées</p>
             : <Button asChild size="lg" className="w-full"><Link to={CUP_PATH} state={{ source: 'carte' }}>Inscrire mon équipe<ArrowRight /></Link></Button>}
-          <Button asChild variant="outline" className="w-full"><a href={CUP_BROCHURE} download="CHALLENGE_CUP_2027.pdf"><Download />Télécharger la brochure</a></Button>
         </div>
       </div>
     </section>

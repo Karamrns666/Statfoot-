@@ -211,6 +211,10 @@
     ]
   },
   "functions": {
+    "api/forms.js": {
+      "includeFiles": "api/_files/**",
+      "maxDuration": 20
+    },
     "api/home.js": {
       "includeFiles": "{dist/app.html,dist/index.html,dist-ssr/**}",
       "maxDuration": 10

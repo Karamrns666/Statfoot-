@@ -144,6 +144,8 @@ describe('serveur /api/inscription', () => {
   it('le lien ne change QUE le pack de SA fiche', async () => {
     const a = await send(); await send({ company: 'Autre société' })
     const before = structuredClone([data(0), data(1)])
+    // une seconde plus tard : sans cela, envoi et choix peuvent tomber dans la même milliseconde (updated_date identique)
+    vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(Date.now() + 1000)
     await call({ action: 'choose', token: a.token, pack: 'pro', id: saved()[1].id, name: 'Pirate', company: 'Pirate', email: 'p@p.ma', phone: '0700000000', status: 'confirmed', notes: 'x', patch: { status: 'lost' } })
     const changed = Object.keys(data(0)).filter((k) => JSON.stringify(data(0)[k]) !== JSON.stringify(before[0][k])).sort()
     expect(changed).toEqual(['estimate', 'history', 'pack', 'pack_at', 'updated_date'])

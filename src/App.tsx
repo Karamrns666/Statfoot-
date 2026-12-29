@@ -1,7 +1,7 @@
 import { lazy, Suspense, useLayoutEffect } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { PublicLayout } from '@/components/layout/PublicLayout'
-import { AnalyticsRoute, ConsentBanner } from '@/components/layout/Analytics'
+import { AnalyticsRoute, ConsentBanner, ConsentSpacer } from '@/components/layout/Analytics'
 import { ChunkErrorBoundary, NewVersionBanner } from '@/components/layout/NewVersion'
 import { Spinner } from '@/components/league/Bits'
 import { useData } from '@/hooks/useData'
@@ -172,6 +172,7 @@ export default function App() {
           <Route path="*" element={<div className="py-20 text-center"><h1 className="title-caps text-5xl">404</h1><p className="text-muted-foreground">Page introuvable</p></div>} />
         </Route>
       </Routes>
+      <ConsentSpacer />
     </Suspense>
     </ChunkErrorBoundary>
   )

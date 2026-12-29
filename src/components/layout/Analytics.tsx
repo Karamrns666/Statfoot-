@@ -34,9 +34,7 @@ export function ConsentBanner() {
   if (hidden) return null
   const choose = (v: 'granted' | 'denied') => { setConsent(v); setOpen(false) }
   return (
-    <>
-      <div aria-hidden className="h-[calc(var(--consent-h,0px)+8px)] lg:hidden" />
-      <div ref={ref} role="dialog" aria-modal="false" aria-labelledby="consent-title" className="fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom))] z-50 rounded-[18px] border border-white/15 bg-[#080F30]/95 p-4 text-sm text-[#C9D6F2] shadow-[0_10px_30px_rgba(0,0,0,.45)] backdrop-blur no-print lg:inset-x-auto lg:bottom-4 lg:right-4 lg:w-[400px]">
+    <div ref={ref} role="dialog" aria-modal="false" aria-labelledby="consent-title" className="fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom))] z-50 rounded-[18px] border border-white/15 bg-[#080F30]/95 p-4 text-sm text-[#C9D6F2] shadow-[0_10px_30px_rgba(0,0,0,.45)] backdrop-blur no-print lg:inset-x-auto lg:bottom-4 lg:right-4 lg:w-[400px]">
         <p id="consent-title" className="font-display text-[15px] font-extrabold uppercase tracking-wide text-white">Mesure d’audience</p>
         <p className="mt-1 leading-snug">Avec votre accord, nous mesurons la fréquentation du site (Google Analytics, sans publicité). <Link to="/confidentialite" className="text-white underline underline-offset-2 hover:text-neon">En savoir plus</Link></p>
         <p dir="rtl" lang="ar" className="mt-1 text-[13px] leading-relaxed text-[#C9D6F2]/80" style={{ fontFamily: "'Cairo MBL', 'Segoe UI', Tahoma, sans-serif" }}>نقيس عدد زيارات الموقع بموافقتكم فقط، دون إعلانات.</p>
@@ -45,9 +43,12 @@ export function ConsentBanner() {
           <button type="button" onClick={() => choose('granted')} className="min-h-11 rounded-full border border-white/40 px-4 font-bold text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white">Accepter</button>
         </div>
       </div>
-    </>
   )
 }
+
+/** Téléphone et tablette : réserve la hauteur du bandeau SOUS le pied de page, pour que rien n'y reste caché.
+ *  À placer après les pages (placé avant, il laissait un grand vide au-dessus du menu). */
+export const ConsentSpacer = () => <div aria-hidden data-testid="reserve-bandeau" className="h-[var(--consent-h,0px)] no-print lg:hidden" />
 
 /** Envoie un événement une fois par valeur de `k` (ex. une fois par fiche ouverte) */
 export function TrackOnce({ event, params, k }: { event: string; params?: Record<string, string | number | undefined>; k: string }) {

@@ -71,7 +71,7 @@
 /* téléphone : bouton toujours sous le pouce tant que le formulaire n'est pas à l'écran */
 .cup .cta-bar { display: none; }
 @media (max-width: 600px) {
-  .cup .cta-bar { display: block; position: fixed; inset: auto 0 0; z-index: 40; padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); background: rgba(8, 15, 48, .94); border-top: 1px solid rgba(255, 255, 255, .12); }
+  .cup .cta-bar { display: block; position: fixed; inset: auto 0 var(--consent-h, 0px); z-index: 40; padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); background: rgba(8, 15, 48, .94); border-top: 1px solid rgba(255, 255, 255, .12); }
   .cup .cta-bar .btn { width: 100%; }
 }
 

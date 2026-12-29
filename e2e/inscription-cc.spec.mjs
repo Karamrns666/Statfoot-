@@ -35,11 +35,25 @@ test('inscription en 2 étapes, admin et confidentialité', async ({ page }, inf
   await shot('2-avant-envoi')
   await noOverflow()
 
+  // bouton d'inscription : à l'écran sans faire défiler, puis amène au formulaire et s'efface
+  const cta = page.getByRole('link', { name: 'Inscrire mon équipe' })
+  await expect(cta.last()).toBeInViewport({ ratio: 1 })
+  await cta.last().click()
+  await expect(page.getByRole('heading', { name: 'Inscrivez votre équipe' })).toBeInViewport()
+  if (phone) await expect(cta).toHaveCount(1)
+  // photos : toutes chargées, avec texte alternatif, moins de 1 Mo en tout
+  const pics = page.locator('.mg-tile img')
+  await expect(pics).toHaveCount(9)
+  for (const p of await pics.all()) { await p.scrollIntoViewIfNeeded(); await expect.poll(() => p.evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true); expect((await p.getAttribute('alt')).length).toBeGreaterThan(20) }
+  const weight = await page.evaluate(() => performance.getEntriesByType('resource').filter((r) => r.name.includes('/media/challenge-cup/')).reduce((n, r) => n + r.encodedBodySize, 0))
+  expect(weight).toBeGreaterThan(50_000); expect(weight).toBeLessThan(1_000_000)
+  await shot('2-avant-envoi')
+
   // contacts et détails du tournoi
-  await expect(page.getByRole('link', { name: 'Écrire sur WhatsApp' })).toHaveAttribute('href', 'https://wa.me/212660631127')
   const aside = page.getByRole('complementary')
+  await expect(aside.getByRole('link', { name: 'Écrire sur WhatsApp' })).toHaveAttribute('href', 'https://wa.me/212660631127')
   await expect(aside.locator('a[href="tel:+212660631127"]')).toContainText('+212 6 60 63 11 27')
-  for (const t of ['Du 29 mars au 10 mai 2027', 'Atlantique Club (Casablanca)', '32 équipes en foot à 6', 'du lundi au jeudi entre 20h et 23h', '3 matchs minimum', 'Arbitrage professionnel', 'Photos et vidéos', 'Cérémonie des trophées', '24/32']) await expect(aside).toContainText(t)
+  for (const t of ['Du 29 mars au 10 mai 2027', 'Atlantique Club, en bord d’océan à Casablanca', '32 équipes d’entreprises, en foot à 6', 'du lundi au jeudi, entre 20h et 23h', '3 matchs minimum', 'Arbitrage professionnel', 'Cérémonie des trophées', '24/32', 'Plus que 8 places disponibles']) await expect(page.locator('.top')).toContainText(t)
   await expect(page.getByLabel('Type d’événement')).not.toBeEditable()
   await expect(page.getByLabel('Date souhaitée')).toHaveValue('29 mars 2027')
   await expect(page.getByRole('radio')).toHaveCount(0)
@@ -111,7 +125,7 @@ test('inscription en 2 étapes, admin et confidentialité', async ({ page }, inf
     const wa = new URL(await page.getByRole('region', { name: 'Pack choisi' }).getByRole('link', { name: 'Écrire sur WhatsApp' }).getAttribute('href'))
     expect(wa.host + wa.pathname).toBe('wa.me/212660631127')
     expect(wa.searchParams.get('text')).toBe(`Bonjour, je viens d'inscrire l'équipe Entreprise Test ${n === 4 ? 1 : n} à la Challenge Cup 2027, pack ${pack}`)
-    if (n === 2) { await expect(page.getByLabel('Lien personnel').last()).toHaveCSS('height', '44px'); await shot('6-pack-valide'); await noOverflow() }
+    if (n === 2) { await expect(page.getByLabel('Lien personnel').last()).toHaveCSS('height', '50px'); await shot('6-pack-valide'); await noOverflow() }
     await again()
   }
   // 5 : ne choisit jamais de pack, ne prend pas la brochure

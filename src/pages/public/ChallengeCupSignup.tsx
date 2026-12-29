@@ -1,32 +1,64 @@
-// /challenge-cup-2027/inscription — formulaire d'inscription (à gauche) et coordonnées, récapitulatif du tournoi (à droite).
+// /challenge-cup-2027/inscription — bloc Challenge Cup, photos, formulaire et coordonnées, dans le style de la page
+// Compétitions d'ardentia.ma (components/cup/cup-page.css).
 // La suite n'arrive qu'après l'envoi : rien de l'offre n'est affiché ni chargé avant (voir components/cup/SignupNext.tsx).
 import { lazy, Suspense, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
-import { Award, CalendarDays, Camera, Clock, Loader2, Lock, Mail, MapPin, Phone, ShieldCheck, Trophy, Users } from 'lucide-react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { preload } from 'react-dom'
+import { Loader2, Lock } from 'lucide-react'
 import { RegistrationError, inscription, type FormErrors } from '@/api/inscription'
-import { PlacesCounter } from '@/components/cup/ChallengeCupCard'
-import { IconWhatsapp } from '@/components/layout/SocialIcons'
-import { Button } from '@/components/ui/button'
-import { Input, Textarea } from '@/components/ui/input'
 import { useData } from '@/hooks/useData'
 import { track } from '@/lib/analytics'
-import { cn } from '@/lib/utils'
-import { CUP_CONTACT, CUP_LOGO, CUP_PATH, EVENT_DATE, EVENT_LABEL, SOURCES, cupConfig, cupMap, cupTel, cupWhatsapp, validateRegistration, type RegistrationSource } from '@/lib/challengeCup'
+import { CUP_CONTACT, CUP_LOGO, CUP_PATH, EVENT_DATE, EVENT_LABEL, SOURCES, cupConfig, cupMap, cupTel, cupWhatsapp, publicPlaces, validateRegistration, type RegistrationSource } from '@/lib/challengeCup'
 import type { SignupResult } from '@/lib/registrations'
+import '@/components/cup/cup-page.css'
 
 const EMPTY = { name: '', company: '', position: '', email: '', phone: '', teams: '1', players: '', message: '', consent: false, website: '' }
 type Form = typeof EMPTY
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join('')
-const FIELD = 'h-12 text-base sm:text-[15px]'
+/** bloc Challenge Cup : mêmes textes et mêmes pastilles que sur ardentia.ma */
+const POINTS = [
+  ['⚽', '32 équipes d’entreprises, en foot à 6'], ['📅', 'Du 29 mars au 10 mai 2027'], ['📍', 'Atlantique Club, en bord d’océan à Casablanca'],
+  ['🕗', '1 match par semaine, du lundi au jeudi, entre 20h et 23h'], ['🗂️', 'Phase de groupes (3 matchs minimum), puis élimination directe'],
+  ['📸', 'Arbitrage professionnel, photos et vidéos à chaque match'], ['🏆', 'Cérémonie des trophées, et le vainqueur va en Super Cup'],
+]
+/** [fichier, légende, texte alternatif] */
+const PHOTOS = [
+  ['ceremonies', 'Cérémonies sur terrain', 'Une équipe médaillée soulève la coupe au bord du terrain'],
+  ['recompenses', 'Récompenses individuelles', 'Un joueur tient ses trois trophées dorés devant le mur des partenaires'],
+  ['networking', 'Networking inter-entreprises', 'Deux équipes d’entreprises et l’arbitre alignés sur la pelouse, le soir'],
+  ['souvenirs', 'Souvenirs entre collègues', 'Des collègues en maillot se prennent en photo après le match'],
+  ['tenues', 'Tenues personnalisées', 'Deux participantes au micro, en maillot aux couleurs de leur entreprise'],
+  ['photos-videos', 'Photos et vidéos d’équipe', 'Des supporters agitent les drapeaux de leur entreprise'],
+  ['arbitrage', 'Arbitrage professionnel', 'L’arbitre entouré des deux capitaines avant le coup d’envoi'],
+  ['assurance', 'Assurance et assistance médicale', 'L’équipe médicale intervient auprès d’un joueur au sol'],
+  ['statistiques', 'Statistiques et suivi sportif', 'Un capitaine et un organisateur relisent la feuille de match'],
+]
+const photo = (n: string, w: number) => `/media/challenge-cup/${n}-${w}.webp`
 
-function Field({ label, required, error, hint, wide, children }: { wide?: boolean; label: string; required?: boolean; error?: string; hint?: string; children: (p: { id: string; 'aria-invalid'?: boolean; 'aria-describedby'?: string; required?: boolean }) => ReactNode }) {
+function Field({ label, required, error, hint, full, children }: { full?: boolean; label: string; required?: boolean; error?: string; hint?: string; children: (p: { id: string; 'aria-invalid'?: boolean; 'aria-describedby'?: string; required?: boolean }) => ReactNode }) {
   const id = useId()
   return (
-    <div className={wide ? 'sm:col-span-2' : undefined}>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-semibold">{label}{required && <span className="text-neon-soft" aria-hidden> *</span>}</label>
+    <div className={full ? 'field full' : 'field'}>
+      <label htmlFor={id}>{label}{required && <span className="req" aria-hidden> *</span>}</label>
       {children({ id, required, 'aria-invalid': error ? true : undefined, 'aria-describedby': error || hint ? `${id}-d` : undefined })}
-      {(error || hint) && <p id={`${id}-d`} className={cn('mt-1 text-sm', error ? 'font-semibold text-[#ffb08a]' : 'text-muted-foreground')}>{error ?? hint}</p>}
+      {(error || hint) && <p id={`${id}-d`} className={error ? 'err' : 'hint'}>{error ?? hint}</p>}
     </div>
+  )
+}
+
+function Contact() {
+  return (
+    <aside className="contact" aria-label="Nous contacter">
+      <dl>
+        <div><dt>Téléphone et WhatsApp</dt><dd><a href={cupTel}>{CUP_CONTACT.phone}</a></dd></div>
+        <div><dt>E-mail</dt><dd><a href={`mailto:${CUP_CONTACT.email}`}>{CUP_CONTACT.email}</a></dd></div>
+        <div><dt>Adresse</dt><dd>{CUP_CONTACT.address}</dd></div>
+      </dl>
+      <div className="btn-row">
+        <a className="btn btn-primary" href={cupWhatsapp()} target="_blank" rel="noopener noreferrer">Écrire sur WhatsApp</a>
+        <a className="btn btn-ghost" href={cupMap} target="_blank" rel="noopener noreferrer">Voir sur la carte <span aria-hidden>↗</span></a>
+      </div>
+    </aside>
   )
 }
 
@@ -51,6 +83,18 @@ export default function ChallengeCupSignup() {
   const [next, setNext] = useState<{ token: string; sent: SignupResult | null; direct: boolean } | null>(() => { const h = fromHash(loc.hash), t = h?.token ?? kept(); return t ? { token: t, sent: null, direct: !!h?.direct } : null })
   const client = useRef('')
   const formRef = useRef<HTMLFormElement>(null)
+  const section = useRef<HTMLElement>(null)
+  const [formSeen, setFormSeen] = useState(false)
+  for (const n of ['archivo-condensed-900', 'inter-latin-var']) preload(`/fonts/${n}.woff2`, { as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' })
+  const toForm = (smooth = true) => section.current?.scrollIntoView({ behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto', block: 'start' })
+  useEffect(() => { if (loc.hash === '#inscription') toForm(false) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  // téléphone : la barre « Inscrire mon équipe » s'efface quand le formulaire est à l'écran
+  useEffect(() => {
+    if (!section.current || typeof IntersectionObserver === 'undefined') return
+    const o = new IntersectionObserver(([e]) => setFormSeen(e.isIntersecting || e.boundingClientRect.top < 0))
+    o.observe(section.current)
+    return () => o.disconnect()
+  }, [])
   useEffect(() => { track('inscription_cc_ouverte', { source }) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   // lien personnel : le jeton quitte aussitôt l'adresse de la page (jamais envoyé au serveur du site ni à la mesure d'audience)
   useEffect(() => {
@@ -86,72 +130,95 @@ export default function ChallengeCupSignup() {
     } finally { setBusy(false) }
   }
 
+  const { taken, total } = publicPlaces(cfg), left = total - taken
+  const cta = cfg.closed || next ? null : <a className="btn btn-primary" href="#inscription" onClick={(e) => { e.preventDefault(); toForm() }}>Inscrire mon équipe <span className="arrow" aria-hidden>→</span></a>
   return (
-    <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]">
-      <div className="min-w-0">
-        {!next && <header className="mb-6">
-          <h1 className="title-caps text-4xl sm:text-6xl">Inscrivez votre équipe</h1>
-          <p className="mt-1 font-display text-2xl font-bold text-neon-soft sm:text-3xl">Challenge Cup 2027</p>
-        </header>}
-
-        {next?.token ? (
-          <Suspense fallback={<p className="flex items-center gap-2 py-10 text-muted-foreground"><Loader2 className="size-5 animate-spin" aria-hidden />Chargement…</p>}>
-            <SignupNext key={next.token} token={next.token} sent={next.sent} brochure={next.direct} onAnother={() => { keep(''); setNext(null); setF(EMPTY); setErrors({}); window.scrollTo({ top: 0 }) }} />
-          </Suspense>
-        ) : next ? (
-          <section className="glass rounded-2xl p-6"><h1 className="title-caps text-3xl">Merci, votre demande d’inscription est enregistrée.</h1><p className="mt-2 text-muted-foreground">L’équipe Ardentia vous répond sous 24 à 48 heures.</p></section>
-        ) : cfg.closed ? (
-          <section className="glass rounded-2xl p-6"><h2 className="title-caps text-2xl">Les inscriptions sont fermées</h2><p className="mt-2 text-muted-foreground">Écrivez-nous sur WhatsApp pour savoir si une place s’est libérée.</p></section>
-        ) : (
-          <form ref={formRef} noValidate onSubmit={submit} className="glass space-y-6 rounded-2xl p-4 sm:p-6" aria-label="Inscription à la Challenge Cup 2027">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Nom et prénom" required error={errors.name}>{(p) => <Input {...p} className={FIELD} autoComplete="name" value={f.name} onChange={(x) => set({ name: x.target.value })} />}</Field>
-              <Field label="Entreprise" required error={errors.company}>{(p) => <Input {...p} className={FIELD} autoComplete="organization" value={f.company} onChange={(x) => set({ company: x.target.value })} />}</Field>
-              <Field label="Poste" error={errors.position}>{(p) => <Input {...p} className={FIELD} autoComplete="organization-title" value={f.position} onChange={(x) => set({ position: x.target.value })} />}</Field>
-              <Field label="Email professionnel" required error={errors.email}>{(p) => <Input {...p} className={FIELD} type="email" inputMode="email" autoComplete="email" value={f.email} onChange={(x) => set({ email: x.target.value })} />}</Field>
-              <Field wide label="Téléphone" required error={errors.phone}>{(p) => <Input {...p} className={FIELD} type="tel" inputMode="tel" autoComplete="tel" placeholder="06 12 34 56 78" value={f.phone} onChange={(x) => set({ phone: x.target.value })} />}</Field>
-              <Field label="Type d’événement">{(p) => <span className="relative block"><Input {...p} readOnly value={EVENT_LABEL} className={cn(FIELD, 'cursor-default border-dashed pr-10 text-white')} /><Lock className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden /></span>}</Field>
-              <Field label="Date souhaitée">{(p) => <span className="relative block"><Input {...p} readOnly value={EVENT_DATE} className={cn(FIELD, 'cursor-default border-dashed pr-10 text-white')} /><Lock className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden /></span>}</Field>
-              <Field label="Nombre d’équipes inscrites" error={errors.teams}>{(p) => <Input {...p} className={FIELD} type="number" inputMode="numeric" min={1} max={20} value={f.teams} onChange={(x) => set({ teams: x.target.value })} />}</Field>
-              <Field label="Nombre de joueurs prévus" error={errors.players} hint="Toutes équipes confondues.">{(p) => <Input {...p} className={FIELD} type="number" inputMode="numeric" min={0} max={500} value={f.players} onChange={(x) => set({ players: x.target.value })} />}</Field>
+    <div className="cup">
+      <section className="top" aria-label="Challenge Cup 2027">
+        <div className="wrap">
+          <nav aria-label="Fil d’Ariane"><ol className="crumb"><li><Link to="/">Accueil</Link></li><li>Challenge Cup 2027</li><li aria-current="page">Inscription</li></ol></nav>
+          <div className="cc-block">
+            <img className="cc-logo" src={CUP_LOGO} alt="Logo de la Challenge Cup" width={190} height={190} />
+            <div className="cc-main">
+              <p className="eyebrow">Tournoi de fin de saison</p>
+              <h1>Challenge Cup 2027</h1>
+              <p>1er tournoi de football inter-entreprises au Maroc.</p>
+              <ul className="cc-points">{POINTS.map(([icon, t]) => <li key={t}><span aria-hidden>{icon}</span>{t}</li>)}</ul>
             </div>
-            <Field label="Votre message (facultatif)">{(p) => <Textarea {...p} rows={4} maxLength={2000} className="text-base sm:text-[15px]" value={f.message} onChange={(x) => set({ message: x.target.value })} />}</Field>
-            {/* champ piège : invisible pour une personne, rempli par les robots */}
-            <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden"><label>Ne pas remplir<input tabIndex={-1} autoComplete="off" name="website" value={f.website} onChange={(x) => set({ website: x.target.value })} /></label></div>
-            <div>
-              <label className="flex min-h-11 cursor-pointer items-start gap-3 text-sm"><input type="checkbox" checked={f.consent} aria-invalid={errors.consent ? true : undefined} aria-describedby={errors.consent ? 'consent-erreur' : undefined} onChange={(x) => set({ consent: x.target.checked })} className="mt-0.5 size-5 shrink-0 accent-[#F85A00]" /><span>J’accepte d’être contacté par Ardentia au sujet de mon inscription.<span className="text-neon-soft" aria-hidden> *</span></span></label>
-              {errors.consent && <p id="consent-erreur" className="text-sm font-semibold text-[#ffb08a]">{errors.consent}</p>}
+            <div className="cc-side">
+              <div className="cc-gauge" role="img" aria-label={`${taken} places réservées sur ${total}`}>
+                <div className="cc-gauge-top"><b>{taken}<small>/{total}</small></b><span>places réservées</span></div>
+                <div className="cc-bar"><i style={{ width: `${total ? Math.round((taken / total) * 100) : 0}%` }} /></div>
+                <p>{left > 1 ? <>Plus que <b>{left} places</b> disponibles</> : left === 1 ? <>Plus qu’<b>une place</b> disponible</> : 'Toutes les places sont réservées'}</p>
+              </div>
+              {cta}
+              {cfg.closed && <p><b>Inscriptions fermées</b></p>}
             </div>
-            {failure && <p role="alert" className="rounded-xl border border-[#ffb08a]/50 bg-[#ffb08a]/10 px-4 py-3 text-sm font-semibold text-[#ffd2bb]">{failure}</p>}
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Button type="submit" size="lg" disabled={busy} className="w-full sm:w-auto">{busy ? <><Loader2 className="animate-spin" />Envoi en cours…</> : 'Envoyer et accéder à la brochure →'}</Button>
-              <p className="text-sm text-muted-foreground">Réponse sous 24 à 48 heures.</p>
-            </div>
-          </form>
-        )}
-      </div>
-
-      <aside className="space-y-4 lg:sticky lg:top-24" aria-label="Contact et informations du tournoi">
-        <section className="glass rounded-2xl p-5">
-          <h2 className="title-caps text-2xl">Nous contacter</h2>
-          <ul className="mt-3 space-y-1 text-[15px]">
-            <li><a href={cupTel} className="flex min-h-11 items-center gap-3 hover:text-neon-soft"><Phone className="size-5 shrink-0 text-neon" aria-hidden /><span><span className="block text-xs text-muted-foreground">Téléphone et WhatsApp</span><b className="whitespace-nowrap">{CUP_CONTACT.phone}</b></span></a></li>
-            <li><a href={`mailto:${CUP_CONTACT.email}`} className="flex min-h-11 items-center gap-3 hover:text-neon-soft"><Mail className="size-5 shrink-0 text-neon" aria-hidden />{CUP_CONTACT.email}</a></li>
-            <li className="flex min-h-11 items-center gap-3"><MapPin className="size-5 shrink-0 text-neon" aria-hidden />{CUP_CONTACT.address}</li>
-          </ul>
-          <div className="mt-4 grid gap-2">
-            <a href={cupWhatsapp()} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 font-bold text-[#06210f] hover:brightness-110"><IconWhatsapp className="size-5" />Écrire sur WhatsApp</a>
-            <Button asChild variant="outline" className="h-11"><a href={cupMap} target="_blank" rel="noopener noreferrer"><MapPin />Voir sur la carte</a></Button>
           </div>
-        </section>
-        <section className="glass rounded-2xl p-5">
-          <div className="flex items-center gap-3"><img src={CUP_LOGO} alt="" width={64} height={64} className="size-16" /><h2 className="title-caps text-2xl">Le tournoi</h2></div>
-          <ul className="mt-4 space-y-3 text-[15px]">
-            {([[CalendarDays, 'Du 29 mars au 10 mai 2027'], [MapPin, 'Atlantique Club (Casablanca)'], [Users, '32 équipes en foot à 6'], [Clock, '1 match par semaine, du lundi au jeudi entre 20h et 23h'], [Trophy, 'Phase de groupes (3 matchs minimum) puis élimination directe'], [ShieldCheck, 'Arbitrage professionnel'], [Camera, 'Photos et vidéos'], [Award, 'Cérémonie des trophées']] as const).map(([Icon, t]) => <li key={t} className="flex gap-3"><Icon className="mt-0.5 size-5 shrink-0 text-neon" aria-hidden />{t}</li>)}
-          </ul>
-          <PlacesCounter className="mt-5 border-t border-white/10 pt-4" />
-        </section>
-      </aside>
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="cup-photos">
+        <div className="wrap">
+          <div className="section-head"><p className="eyebrow">L’expérience ARDENTIA</p><h2 id="cup-photos">Bien plus qu’un <span className="hl">match</span></h2></div>
+          <div className="mg-grid">
+            {PHOTOS.map(([n, t, alt]) => (
+              <figure key={n} className="mg-tile">
+                <img src={photo(n, 600)} srcSet={[400, 600, 800].map((w) => `${photo(n, w)} ${w}w`).join(', ')} sizes="(max-width: 520px) calc(100vw - 32px), (max-width: 860px) 46vw, (max-width: 1280px) 30vw, 386px" width={800} height={600} loading="lazy" decoding="async" alt={alt} />
+                <figcaption>{t}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section ref={section} id="inscription" className="section signup" aria-label="Inscription">
+        <div className="wrap">
+          {next?.token ? (
+            <Suspense fallback={<p className="btn-row"><Loader2 className="size-5 animate-spin" aria-hidden />Chargement…</p>}>
+              <SignupNext key={next.token} token={next.token} sent={next.sent} brochure={next.direct} onReady={() => toForm(false)} onAnother={() => { keep(''); setNext(null); setF(EMPTY); setErrors({}); requestAnimationFrame(() => toForm(false)) }} />
+            </Suspense>
+          ) : (
+            <div className="split">
+              <div>
+                <p className="eyebrow">Inscription</p>
+                <h2>Inscrivez votre équipe</h2>
+                {next ? <p role="status" className="sheet"><b>Merci, votre demande d’inscription est enregistrée.</b><br />L’équipe Ardentia vous répond sous 24 à 48 heures.</p>
+                  : cfg.closed ? <p className="sheet"><b>Les inscriptions sont fermées.</b><br />Écrivez-nous sur WhatsApp pour savoir si une place s’est libérée.</p>
+                  : (
+                    <form ref={formRef} noValidate onSubmit={submit} className="form" aria-label="Inscription à la Challenge Cup 2027">
+                      <Field label="Nom et prénom" required error={errors.name}>{(p) => <input {...p} autoComplete="name" value={f.name} onChange={(x) => set({ name: x.target.value })} />}</Field>
+                      <Field label="Entreprise" required error={errors.company}>{(p) => <input {...p} autoComplete="organization" value={f.company} onChange={(x) => set({ company: x.target.value })} />}</Field>
+                      <Field label="Poste" error={errors.position}>{(p) => <input {...p} autoComplete="organization-title" value={f.position} onChange={(x) => set({ position: x.target.value })} />}</Field>
+                      <Field label="Email professionnel" required error={errors.email}>{(p) => <input {...p} type="email" inputMode="email" autoComplete="email" value={f.email} onChange={(x) => set({ email: x.target.value })} />}</Field>
+                      <Field full label="Téléphone" required error={errors.phone}>{(p) => <input {...p} type="tel" inputMode="tel" autoComplete="tel" placeholder="06 12 34 56 78" value={f.phone} onChange={(x) => set({ phone: x.target.value })} />}</Field>
+                      <Field label="Type d’événement">{(p) => <span className="lock"><input {...p} readOnly value={EVENT_LABEL} /><Lock aria-hidden /></span>}</Field>
+                      <Field label="Date souhaitée">{(p) => <span className="lock"><input {...p} readOnly value={EVENT_DATE} /><Lock aria-hidden /></span>}</Field>
+                      <Field label="Nombre d’équipes inscrites" error={errors.teams}>{(p) => <input {...p} type="number" inputMode="numeric" min={1} max={20} value={f.teams} onChange={(x) => set({ teams: x.target.value })} />}</Field>
+                      <Field label="Nombre de joueurs prévus" error={errors.players} hint="Toutes équipes confondues.">{(p) => <input {...p} type="number" inputMode="numeric" min={0} max={500} value={f.players} onChange={(x) => set({ players: x.target.value })} />}</Field>
+                      <Field full label="Votre message (facultatif)">{(p) => <textarea {...p} rows={4} maxLength={2000} value={f.message} onChange={(x) => set({ message: x.target.value })} />}</Field>
+                      {/* champ piège : invisible pour une personne, rempli par les robots */}
+                      <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden"><label>Ne pas remplir<input tabIndex={-1} autoComplete="off" name="website" value={f.website} onChange={(x) => set({ website: x.target.value })} /></label></div>
+                      <div className="full">
+                        <label className="check"><input type="checkbox" checked={f.consent} aria-invalid={errors.consent ? true : undefined} aria-describedby={errors.consent ? 'consent-erreur' : undefined} onChange={(x) => set({ consent: x.target.checked })} /><span>J’accepte d’être contacté par Ardentia au sujet de mon inscription.<span className="req" aria-hidden> *</span></span></label>
+                        {errors.consent && <p id="consent-erreur" className="err">{errors.consent}</p>}
+                      </div>
+                      {failure && <p role="alert" className="form-err full">{failure}</p>}
+                      <div className="btn-row full">
+                        <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? <><Loader2 className="size-5 animate-spin" aria-hidden />Envoi en cours…</> : <>Envoyer et accéder à la brochure <span className="arrow" aria-hidden>→</span></>}</button>
+                        <span className="note">Réponse sous 24 à 48 heures.</span>
+                      </div>
+                    </form>
+                  )}
+              </div>
+              <Contact />
+            </div>
+          )}
+          {next?.token && <div className="step2" style={{ marginTop: 28 }}><Contact /></div>}
+          <p className="mbl-note">Les résultats, classements et meilleurs joueurs sont sur <Link to="/">le site de la MBL</Link>.</p>
+        </div>
+      </section>
+      {cta && !formSeen && <div className="cta-bar">{cta}</div>}
     </div>
   )
 }

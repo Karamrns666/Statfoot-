@@ -1,0 +1,1806 @@
+{
+ "sections": {
+  "Pré-saison": {
+   "Buts": 10,
+   "Passes décisives": 10,
+   "XP": 10,
+   "Clean sheets": 2,
+   "Arrêts": 10,
+   "Cartons jaunes": 10,
+   "Matchs joués": 10,
+   "en_ligne": {
+    "Buts": 10,
+    "Passes décisives": 10,
+    "XP": 10,
+    "Clean sheets": 2,
+    "Arrêts": 10,
+    "Cartons jaunes": 10,
+    "Matchs joués": 10
+   }
+  },
+  "MASTER": {
+   "Buts": 10,
+   "Passes décisives": 10,
+   "XP": 10,
+   "Clean sheets": 2,
+   "Arrêts": 10,
+   "Cartons jaunes": 10,
+   "Matchs joués": 10,
+   "en_ligne": {
+    "Buts": 10,
+    "Passes décisives": 10,
+    "XP": 10,
+    "Clean sheets": 2,
+    "Arrêts": 10,
+    "Cartons jaunes": 10,
+    "Matchs joués": 10
+   }
+  },
+  "CHALLENGER": {
+   "Buts": 10,
+   "Passes décisives": 10,
+   "XP": 10,
+   "Clean sheets": 1,
+   "Arrêts": 10,
+   "Cartons jaunes": 10,
+   "Matchs joués": 10,
+   "en_ligne": {
+    "Buts": 10,
+    "Passes décisives": 10,
+    "XP": 10,
+    "Clean sheets": 1,
+    "Arrêts": 10,
+    "Cartons jaunes": 10,
+    "Matchs joués": 10
+   }
+  }
+ },
+ "controle": [
+  {
+   "section": "Pré-saison",
+   "bloc": "Buts",
+   "rang": 6,
+   "joueur": "Zouhir Afakhar",
+   "affiche": 9,
+   "feuilles": 9,
+   "detail": [
+    "2026-11-19 AVR 4-8 ATW : 2",
+    "2026-11-25 AVR 5-5 ALD : 2",
+    "2026-12-02 WAF 2-6 AVR : 3",
+    "2026-12-08 PBE 6-7 AVR : 2"
+   ]
+  },
+  {
+   "section": "Pré-saison",
+   "bloc": "Buts",
+   "rang": 7,
+   "joueur": "Saad Aachi",
+   "affiche": 9,
+   "feuilles": 9,
+   "detail": [
+    "2026-11-19 PBE 4-4 CTR : 2",
+    "2026-11-24 CAC 3-3 PBE : 1",
+    "2026-12-02 MID 3-6 PBE : 4",
+    "2026-12-08 PBE 6-7 AVR : 2"
+   ]
+  },
+  {
+   "section": "Pré-saison",
+   "bloc": "Buts",
+   "rang": 8,
+   "joueur": "Naoufal Belkamel",
+   "affiche": 8,
+   "feuilles": 8,
+   "detail": [
+    "2026-11-17 JTI 2-13 COB : 3",
+    "2026-11-25 COB 7-4 CAM : 3",
+    "2026-12-01 COB 5-3 ATW : 1",
+    "2026-12-11 COB 3-6 BMC : 1"
+   ]
+  },
+  {
+   "section": "Pré-saison",
+   "bloc": "Buts",
+   "rang": 9,
+   "joueur": "Youssef Tauil",
+   "affiche": 7,
+   "feuilles": 7,
+   "detail": [
+    "2026-11-17 MIC 6-3 AVC : 2",
+    "2026-12-01 AVC 7-3 JTI : 3",
+    "2026-12-08 CAM 10-4 AVC : 2"
+   ]
+  },
+  {
+   "section": "Pré-saison",
+   "bloc": "Buts",
+   "rang": 10,
+   "joueur": "Mouad Mansor",
+   "affiche": 7,
+   "feuilles": 7,
+   "detail": [
+    "2026-11-26 MPT 6-2 PHP : 3",
+    "2026-12-02 DST 4-3 MPT : 2",
+    "2026-12-08 ARW 5-5 MPT : 2"
+   ]
+  },
+  {
+   "section": "Pré-saison",
+   "bloc": "Passes décisives",
+   "rang": 6,
+   "joueur": "Badr Tahiri",
+   "affiche": 6,
+   "feuilles": 6,
+   "detail": [
+    "2026-11-16 CAM 9-5 PHP : 4",
+    "2026-12-01 MJM 6-4 CAM : 1",
+    "2026-12-08 CAM 10-4 AVC : 1"
+   ]
+  },
+  {
+   "section": "Pré-saison",
+   "bloc": "Passes décisives",
+   "rang": 7,
+   "joueur": "Badr M'hacer",
+   "affiche": 5,
+   "feuilles": 5,
+   "detail": [
+    "2026-11-16 CAC 7-7 MID : 1",
+    "2026-11-25 MID 9-9 CTR : 3",
+    "2026-12-07 LHJ 7-14 MID : 1"
+   ]
+  },
+  {
+   "section": "Pré-saison",
+   "bloc": "Passes décisives",
+   "rang": 8,
+   "joueur": "Ayoub Hakioui",
+   "affiche": 4,
+   "feuilles": 4,
+   "detail": [
+    "2026-11-16 CAC 7-7 MID : 1",
+    "2026-12-07 LHJ 7-14 MID : 3"
+   ]
+  },
+  {
+   "section": "Pré-saison",
+   "bloc": "Passes décisives",
+   "rang": 9,
+   "joueur": "Hamza Chakri",
+   "affiche": 4,
+   "feuilles": 4,
+   "detail": [
+    "2026-11-19 ARW 2-4 MJM : 1",
+    "2026-12-03 ARW 6-4 ALD : 1",
+    "2026-12-08 ARW 5-5 MPT : 2"
+   ]
+  },
+  {
+   "section": "Pré-saison",
+   "bloc": "Passes décisives",
+   "rang": 10,
+   "joueur": "Anas Charaf",
+   "affiche": 4,
+   "feuilles": 4,
+   "detail": [
+    "2026-11-19 ARW 2-4 MJM : 1",
+    "2026-11-24 G3C 2-2 MJM : 1",
+    "2026-12-01 MJM 6-4 CAM : 2"
+   ]
+  },
+  {
+   "section": "Pré-saison",
+   "bloc": "Cartons jaunes",
+   "rang": 6,
+   "joueur": "Mohamed Antaki",
+   "affiche": 2,
+   "feuilles": 2,
+   "detail": [
+    "2026-11-24 G3C 2-2 MJM : 1",
+    "2026-12-01 MJM 6-4 CAM : 1"
+   ]
+  },
+  {
+   "section": "Pré-saison",
+   "bloc": "Cartons jaunes",
+   "rang": 7,
+   "joueur": "Hamza Douah",
+   "affiche": 2,
+   "feuilles": 2,
+   "detail": [
+    "2026-11-19 ARW 2-4 MJM : 1",
+    "2026-11-24 G3C 2-2 MJM : 1"
+   ]
+  },
+  {
+   "section": "Pré-saison",
+   "bloc": "Cartons jaunes",
+   "rang": 8,
+   "joueur": "Oussama Dahman",
+   "affiche": 2,
+   "feuilles": 2,
+   "detail": [
+    "2026-11-25 MID 9-9 CTR : 1",
+    "2026-12-07 CTR 5-6 WAF : 1"
+   ]
+  },
+  {
+   "section": "Pré-saison",
+   "bloc": "Cartons jaunes",
+   "rang": 9,
+   "joueur": "Souhail Ezziany",
+   "affiche": 2,
+   "feuilles": 2,
+   "detail": [
+    "2026-12-02 WAF 2-6 AVR : 1",
+    "2026-12-07 CTR 5-6 WAF : 1"
+   ]
+  },
+  {
+   "section": "Pré-saison",
+   "bloc": "Cartons jaunes",
+   "rang": 10,
+   "joueur": "Hamid Aguerdousraf",
+   "affiche": 1,
+   "feuilles": 1,
+   "detail": [
+    "2026-12-08 CAM 10-4 AVC : 1"
+   ]
+  },
+  {
+   "section": "MASTER",
+   "bloc": "Buts",
+   "rang": 6,
+   "joueur": "Mehdi Mahfoudi",
+   "affiche": 10,
+   "feuilles": 10,
+   "detail": [
+    "2026-11-16 DST 1-4 BMC : 2",
+    "2026-11-26 MIC 0-3 BMC : 1",
+    "2026-12-01 BMC 5-4 G3C : 3",
+    "2026-12-11 COB 3-6 BMC : 4"
+   ]
+  },
+  {
+   "section": "MASTER",
+   "bloc": "Buts",
+   "rang": 7,
+   "joueur": "Ismail El Meskini",
+   "affiche": 9,
+   "feuilles": 9,
+   "detail": [
+    "2026-11-17 MIC 6-3 AVC : 2",
+    "2026-12-02 MIC 9-5 LHJ : 4",
+    "2026-12-16 MIC 4-4 MID : 3"
+   ]
+  },
+  {
+   "section": "MASTER",
+   "bloc": "Buts",
+   "rang": 8,
+   "joueur": "Amine Tika",
+   "affiche": 9,
+   "feuilles": 9,
+   "detail": [
+    "2026-12-02 WAF 2-6 AVR : 1",
+    "2026-12-07 CTR 5-6 WAF : 4",
+    "2026-12-12 WAF 4-3 PHP : 2",
+    "2026-12-17 WAF 1-1 CAM : 1",
+    "2026-12-22 AVR 4-3 WAF : 1"
+   ]
+  },
+  {
+   "section": "MASTER",
+   "bloc": "Buts",
+   "rang": 9,
+   "joueur": "Ayoub Khalid",
+   "affiche": 7,
+   "feuilles": 7,
+   "detail": [
+    "2026-11-19 AVR 4-8 ATW : 1",
+    "2026-11-25 AVR 5-5 ALD : 2",
+    "2026-12-08 PBE 6-7 AVR : 1",
+    "2026-12-22 AVR 4-3 WAF : 3"
+   ]
+  },
+  {
+   "section": "MASTER",
+   "bloc": "Buts",
+   "rang": 10,
+   "joueur": "Amine Abdelmajid",
+   "affiche": 7,
+   "feuilles": 7,
+   "detail": [
+    "2026-11-16 DST 1-4 BMC : 2",
+    "2026-11-26 MIC 0-3 BMC : 1",
+    "2026-12-11 COB 3-6 BMC : 2",
+    "2026-12-22 CAM 5-6 BMC : 2"
+   ]
+  },
+  {
+   "section": "MASTER",
+   "bloc": "Passes décisives",
+   "rang": 6,
+   "joueur": "Mohssine Feddouli",
+   "affiche": 8,
+   "feuilles": 8,
+   "detail": [
+    "2026-11-17 JTI 2-13 COB : 6",
+    "2026-12-01 COB 5-3 ATW : 1",
+    "2026-12-15 COB 10-8 AVR : 1"
+   ]
+  },
+  {
+   "section": "MASTER",
+   "bloc": "Passes décisives",
+   "rang": 7,
+   "joueur": "Ayoub Khalid",
+   "affiche": 7,
+   "feuilles": 7,
+   "detail": [
+    "2026-11-19 AVR 4-8 ATW : 1",
+    "2026-11-25 AVR 5-5 ALD : 2",
+    "2026-12-02 WAF 2-6 AVR : 2",
+    "2026-12-08 PBE 6-7 AVR : 1",
+    "2026-12-15 COB 10-8 AVR : 1"
+   ]
+  },
+  {
+   "section": "MASTER",
+   "bloc": "Passes décisives",
+   "rang": 8,
+   "joueur": "Anas Charaf",
+   "affiche": 7,
+   "feuilles": 7,
+   "detail": [
+    "2026-11-19 ARW 2-4 MJM : 1",
+    "2026-11-24 G3C 2-2 MJM : 1",
+    "2026-12-01 MJM 6-4 CAM : 2",
+    "2026-12-15 ATW 2-3 MJM : 1",
+    "2026-12-23 MJM 3-2 MIC : 2"
+   ]
+  },
+  {
+   "section": "MASTER",
+   "bloc": "Passes décisives",
+   "rang": 9,
+   "joueur": "Badr Tahiri",
+   "affiche": 7,
+   "feuilles": 7,
+   "detail": [
+    "2026-11-16 CAM 9-5 PHP : 4",
+    "2026-12-01 MJM 6-4 CAM : 1",
+    "2026-12-08 CAM 10-4 AVC : 1",
+    "2026-12-22 CAM 5-6 BMC : 1"
+   ]
+  },
+  {
+   "section": "MASTER",
+   "bloc": "Passes décisives",
+   "rang": 10,
+   "joueur": "Marouane Abderrazik",
+   "affiche": 6,
+   "feuilles": 6,
+   "detail": [
+    "2026-11-16 CAC 7-7 MID : 1",
+    "2026-12-02 MID 3-6 PBE : 2",
+    "2026-12-07 LHJ 7-14 MID : 3"
+   ]
+  },
+  {
+   "section": "MASTER",
+   "bloc": "Cartons jaunes",
+   "rang": 6,
+   "joueur": "Karim Ammad",
+   "affiche": 2,
+   "feuilles": 2,
+   "detail": [
+    "2026-12-03 CTR 2-6 CAC : 1",
+    "2026-12-16 DST 0-1 CAC : 1"
+   ]
+  },
+  {
+   "section": "MASTER",
+   "bloc": "Cartons jaunes",
+   "rang": 7,
+   "joueur": "Mohammed Eramchi",
+   "affiche": 2,
+   "feuilles": 2,
+   "detail": [
+    "2026-12-08 CAC 5-2 G3C : 1",
+    "2026-12-16 DST 0-1 CAC : 1"
+   ]
+  },
+  {
+   "section": "MASTER",
+   "bloc": "Cartons jaunes",
+   "rang": 8,
+   "joueur": "Badr M'hacer",
+   "affiche": 2,
+   "feuilles": 2,
+   "detail": [
+    "2026-11-16 CAC 7-7 MID : 1",
+    "2026-11-25 MID 9-9 CTR : 1"
+   ]
+  },
+  {
+   "section": "MASTER",
+   "bloc": "Cartons jaunes",
+   "rang": 9,
+   "joueur": "Youssef Hamzaoui",
+   "affiche": 2,
+   "feuilles": 2,
+   "detail": [
+    "2026-11-25 MID 9-9 CTR : 1",
+    "2026-12-16 MIC 4-4 MID : 1"
+   ]
+  },
+  {
+   "section": "MASTER",
+   "bloc": "Cartons jaunes",
+   "rang": 10,
+   "joueur": "Walid Harmoucha",
+   "affiche": 2,
+   "feuilles": 2,
+   "detail": [
+    "2026-11-19 ARW 2-4 MJM : 1",
+    "2026-12-01 MJM 6-4 CAM : 1"
+   ]
+  },
+  {
+   "section": "CHALLENGER",
+   "bloc": "Buts",
+   "rang": 6,
+   "joueur": "Oussama Louati",
+   "affiche": 9,
+   "feuilles": 9,
+   "detail": [
+    "2026-11-17 LHJ 7-3 ALD : 1",
+    "2026-11-25 AVR 5-5 ALD : 2",
+    "2026-12-12 ALD 12-1 JTI : 3",
+    "2026-12-16 ALD 6-1 JTI : 2",
+    "2026-12-23 PHP 3-3 ALD : 1"
+   ]
+  },
+  {
+   "section": "CHALLENGER",
+   "bloc": "Buts",
+   "rang": 7,
+   "joueur": "Mouad Mansor",
+   "affiche": 8,
+   "feuilles": 8,
+   "detail": [
+    "2026-11-26 MPT 6-2 PHP : 3",
+    "2026-12-02 DST 4-3 MPT : 2",
+    "2026-12-08 ARW 5-5 MPT : 2",
+    "2026-12-16 G3C 3-3 MPT : 1"
+   ]
+  },
+  {
+   "section": "CHALLENGER",
+   "bloc": "Buts",
+   "rang": 8,
+   "joueur": "Oussama Dahman",
+   "affiche": 8,
+   "feuilles": 8,
+   "detail": [
+    "2026-11-19 PBE 4-4 CTR : 2",
+    "2026-11-25 MID 9-9 CTR : 2",
+    "2026-12-07 CTR 5-6 WAF : 2",
+    "2026-12-15 CTR 9-2 AVC : 2"
+   ]
+  },
+  {
+   "section": "CHALLENGER",
+   "bloc": "Buts",
+   "rang": 9,
+   "joueur": "Hamza Ghannam",
+   "affiche": 6,
+   "feuilles": 6,
+   "detail": [
+    "2026-11-24 G3C 2-2 MJM : 1",
+    "2026-12-01 BMC 5-4 G3C : 1",
+    "2026-12-22 JTI 1-9 G3C : 4"
+   ]
+  },
+  {
+   "section": "CHALLENGER",
+   "bloc": "Buts",
+   "rang": 10,
+   "joueur": "El Mehdi Oukal",
+   "affiche": 6,
+   "feuilles": 6,
+   "detail": [
+    "2026-11-24 ATW 6-2 LHJ : 1",
+    "2026-12-02 MIC 9-5 LHJ : 1",
+    "2026-12-07 LHJ 7-14 MID : 2",
+    "2026-12-17 LHJ 3-3 PHP : 1",
+    "2026-12-22 AVC 4-7 LHJ : 1"
+   ]
+  },
+  {
+   "section": "CHALLENGER",
+   "bloc": "Passes décisives",
+   "rang": 6,
+   "joueur": "Amine Oubelkhiri",
+   "affiche": 4,
+   "feuilles": 4,
+   "detail": [
+    "2026-11-24 WAF 3-3 ARW : 2",
+    "2026-12-03 ARW 6-4 ALD : 1",
+    "2026-12-22 ARW 7-3 CTR : 1"
+   ]
+  },
+  {
+   "section": "CHALLENGER",
+   "bloc": "Passes décisives",
+   "rang": 7,
+   "joueur": "Ayman Lachal",
+   "affiche": 4,
+   "feuilles": 4,
+   "detail": [
+    "2026-12-03 ARW 6-4 ALD : 1",
+    "2026-12-08 ARW 5-5 MPT : 2",
+    "2026-12-22 ARW 7-3 CTR : 1"
+   ]
+  },
+  {
+   "section": "CHALLENGER",
+   "bloc": "Passes décisives",
+   "rang": 8,
+   "joueur": "Hamza Chakri",
+   "affiche": 4,
+   "feuilles": 4,
+   "detail": [
+    "2026-11-19 ARW 2-4 MJM : 1",
+    "2026-12-03 ARW 6-4 ALD : 1",
+    "2026-12-08 ARW 5-5 MPT : 2"
+   ]
+  },
+  {
+   "section": "CHALLENGER",
+   "bloc": "Passes décisives",
+   "rang": 9,
+   "joueur": "Imad Kahouachi",
+   "affiche": 4,
+   "feuilles": 4,
+   "detail": [
+    "2026-12-02 MIC 9-5 LHJ : 1",
+    "2026-12-22 AVC 4-7 LHJ : 3"
+   ]
+  },
+  {
+   "section": "CHALLENGER",
+   "bloc": "Passes décisives",
+   "rang": 10,
+   "joueur": "Omar Agourram",
+   "affiche": 4,
+   "feuilles": 4,
+   "detail": [
+    "2026-11-25 MID 9-9 CTR : 2",
+    "2026-12-07 CTR 5-6 WAF : 1",
+    "2026-12-15 CTR 9-2 AVC : 1"
+   ]
+  },
+  {
+   "section": "CHALLENGER",
+   "bloc": "Cartons jaunes",
+   "rang": 6,
+   "joueur": "Marouane Mourji",
+   "affiche": 2,
+   "feuilles": 2,
+   "detail": [
+    "2026-11-19 PBE 4-4 CTR : 1",
+    "2026-12-23 MPT 1-2 PBE : 1"
+   ]
+  },
+  {
+   "section": "CHALLENGER",
+   "bloc": "Cartons jaunes",
+   "rang": 7,
+   "joueur": "Rachid Samraoui",
+   "affiche": 2,
+   "feuilles": 2,
+   "detail": [
+    "2026-11-24 CAC 3-3 PBE : 1",
+    "2026-12-15 PBE 3-5 ARW : 1"
+   ]
+  },
+  {
+   "section": "CHALLENGER",
+   "bloc": "Cartons jaunes",
+   "rang": 8,
+   "joueur": "Yassine Mekrouti",
+   "affiche": 2,
+   "feuilles": 2,
+   "detail": [
+    "2026-11-24 G3C 2-2 MJM : 1",
+    "2026-12-16 G3C 3-3 MPT : 1"
+   ]
+  },
+  {
+   "section": "CHALLENGER",
+   "bloc": "Cartons jaunes",
+   "rang": 9,
+   "joueur": "Mehdi Haddadi",
+   "affiche": 2,
+   "feuilles": 2,
+   "detail": [
+    "2026-12-01 AVC 7-3 JTI : 1",
+    "2026-12-22 AVC 4-7 LHJ : 1"
+   ]
+  },
+  {
+   "section": "CHALLENGER",
+   "bloc": "Cartons jaunes",
+   "rang": 10,
+   "joueur": "Hamza Gouriane",
+   "affiche": 2,
+   "feuilles": 2,
+   "detail": [
+    "2026-11-17 JTI 2-13 COB : 1",
+    "2026-12-22 JTI 1-9 G3C : 1"
+   ]
+  }
+ ],
+ "blocs": {
+  "Pré-saison": {
+   "Buts": [
+    [
+     1,
+     "mwf61klig5ik522b",
+     "Marouane Abderrazik",
+     14
+    ],
+    [
+     2,
+     "mwne3dok19n7x7nc",
+     "Nabil Naji",
+     11
+    ],
+    [
+     3,
+     "mwf5m5t0nskpsnbx",
+     "Imad Kahouachi",
+     10
+    ],
+    [
+     4,
+     "mwf5fych59c740mp",
+     "Abdallah Abousalim",
+     10
+    ],
+    [
+     5,
+     "mwj6v80p9nc5ape2",
+     "Mehdi Mahfoudi",
+     10
+    ],
+    [
+     6,
+     "mwf5dmqdcju7i7gk",
+     "Zouhir Afakhar",
+     9
+    ],
+    [
+     7,
+     "mwj2355xjr4xyvya",
+     "Saad Aachi",
+     9
+    ],
+    [
+     8,
+     "mwf5fych93awi7th",
+     "Naoufal Belkamel",
+     8
+    ],
+    [
+     9,
+     "mwf57wdnq35emggz",
+     "Youssef Tauil",
+     7
+    ],
+    [
+     10,
+     "mwj6siii1h6ldpsd",
+     "Mouad Mansor",
+     7
+    ]
+   ],
+   "Passes décisives": [
+    [
+     1,
+     "mwf61kliw4et7se4",
+     "Youssef Hamzaoui",
+     8
+    ],
+    [
+     2,
+     "mwf5dmqdbzixgwz2",
+     "Abdellah Belhadj",
+     7
+    ],
+    [
+     3,
+     "mwf5fychq3bqg23z",
+     "Mohssine Feddouli",
+     7
+    ],
+    [
+     4,
+     "mwf61klig5ik522b",
+     "Marouane Abderrazik",
+     6
+    ],
+    [
+     5,
+     "mwf5dmqdfs4dyse8",
+     "Ayoub Khalid",
+     6
+    ],
+    [
+     6,
+     "mwj7yskvoi9imh03",
+     "Badr Tahiri",
+     6
+    ],
+    [
+     7,
+     "mwf61klifxe9niaj",
+     "Badr M'hacer",
+     5
+    ],
+    [
+     8,
+     "mwf61kliay65yv77",
+     "Ayoub Hakioui",
+     4
+    ],
+    [
+     9,
+     "mwf4tha6sbtqq85l",
+     "Hamza Chakri",
+     4
+    ],
+    [
+     10,
+     "mwf5two8vuan0gm9",
+     "Anas Charaf",
+     4
+    ]
+   ],
+   "XP": [
+    [
+     1,
+     "mwne3dok19n7x7nc",
+     "Nabil Naji",
+     1230
+    ],
+    [
+     2,
+     "mwj6v80p9nc5ape2",
+     "Mehdi Mahfoudi",
+     1200
+    ],
+    [
+     3,
+     "mwf5fych59c740mp",
+     "Abdallah Abousalim",
+     980
+    ],
+    [
+     4,
+     "mwf61klig5ik522b",
+     "Marouane Abderrazik",
+     960
+    ],
+    [
+     5,
+     "mwf5fych93awi7th",
+     "Naoufal Belkamel",
+     920
+    ],
+    [
+     6,
+     "mwj2355xjr4xyvya",
+     "Saad Aachi",
+     700
+    ],
+    [
+     7,
+     "mwj6v80pq32ek5o4",
+     "Amine Abdelmajid",
+     675
+    ],
+    [
+     8,
+     "mwf5dmqdcju7i7gk",
+     "Zouhir Afakhar",
+     550
+    ],
+    [
+     9,
+     "mwf6kf9wvbeeobcf",
+     "Amine Tika",
+     530
+    ],
+    [
+     10,
+     "mwf5m5t0nskpsnbx",
+     "Imad Kahouachi",
+     490
+    ]
+   ],
+   "Clean sheets": [
+    [
+     1,
+     "mwj2i03ejwomnvfq",
+     "Achraf Fatihi",
+     1
+    ],
+    [
+     2,
+     "mwf5i9b2gnsvu1kk",
+     "Omar Mouatez Billah",
+     1
+    ]
+   ],
+   "Arrêts": [
+    [
+     1,
+     "mwj6v80pzowmzvis",
+     "Ayoub Atya",
+     41
+    ],
+    [
+     2,
+     "mwf5yhnl6enibygu",
+     "Mouhssine Shayeh",
+     40
+    ],
+    [
+     3,
+     "mwj6siiimjdf4rar",
+     "Ilais Karma",
+     32
+    ],
+    [
+     4,
+     "mwj2i03ejwomnvfq",
+     "Achraf Fatihi",
+     29
+    ],
+    [
+     5,
+     "mwjlnldrli6mjx4d",
+     "Hassan Hannaoui",
+     28
+    ],
+    [
+     6,
+     "mwf57wdnnb8es16y",
+     "Ilyas Ahrir",
+     25
+    ],
+    [
+     7,
+     "mwne3doksdhwxyoo",
+     "Ayoub Nawfaly",
+     24
+    ],
+    [
+     8,
+     "mwji8rknwsy8wzfo",
+     "Omar Boulbourj",
+     23
+    ],
+    [
+     9,
+     "mwo2jvp6q3iooxxq",
+     "Walid Semmami",
+     19
+    ],
+    [
+     10,
+     "mwf4tha66fy7ijud",
+     "Jad Goaiche",
+     18
+    ]
+   ],
+   "Cartons jaunes": [
+    [
+     1,
+     "mwf5i9b270fh5cra",
+     "Mustapha Chajraoui",
+     4
+    ],
+    [
+     2,
+     "mwf61klifxe9niaj",
+     "Badr M'hacer",
+     2
+    ],
+    [
+     3,
+     "mwf4tha68bbvup37",
+     "Ayman Lachal",
+     2
+    ],
+    [
+     4,
+     "mwj2355xmjz5y1hg",
+     "Ahmed Elechhab",
+     2
+    ],
+    [
+     5,
+     "mwf5two84z138gl9",
+     "Walid Harmoucha",
+     2
+    ],
+    [
+     6,
+     "mwf5two807jsie7a",
+     "Mohamed Antaki",
+     2
+    ],
+    [
+     7,
+     "mwf5two8fkdi4wd5",
+     "Hamza Douah",
+     2
+    ],
+    [
+     8,
+     "mwo2jvp6hboypsda",
+     "Oussama Dahman",
+     2
+    ],
+    [
+     9,
+     "mwf6kf9w0nf0vy6n",
+     "Souhail Ezziany",
+     2
+    ],
+    [
+     10,
+     "mwj7yskvpm3ebwhh",
+     "Hamid Aguerdousraf",
+     1
+    ]
+   ],
+   "Matchs joués": [
+    [
+     1,
+     "mwne3dok2wsxpftj",
+     "Noussair Khalfi",
+     4
+    ],
+    [
+     2,
+     "mwf61klig5ik522b",
+     "Marouane Abderrazik",
+     4
+    ],
+    [
+     3,
+     "mwf61klifxe9niaj",
+     "Badr M'hacer",
+     4
+    ],
+    [
+     4,
+     "mwf61kliw4et7se4",
+     "Youssef Hamzaoui",
+     4
+    ],
+    [
+     5,
+     "mwf5fychy40w2vw9",
+     "Mouad Chaouch",
+     4
+    ],
+    [
+     6,
+     "mwf4tha6sdnkxhb0",
+     "Amine Oubelkhiri",
+     4
+    ],
+    [
+     7,
+     "mwf4tha6vylsou4o",
+     "Brahim Chaiboub",
+     4
+    ],
+    [
+     8,
+     "mwf4tha68bbvup37",
+     "Ayman Lachal",
+     4
+    ],
+    [
+     9,
+     "mwf4tha6sbtqq85l",
+     "Hamza Chakri",
+     4
+    ],
+    [
+     10,
+     "mwf5dmqdap0811z4",
+     "Said Barouk",
+     4
+    ]
+   ]
+  },
+  "MASTER": {
+   "Buts": [
+    [
+     1,
+     "mwf5fych59c740mp",
+     "Abdallah Abousalim",
+     20
+    ],
+    [
+     2,
+     "mwf61klig5ik522b",
+     "Marouane Abderrazik",
+     18
+    ],
+    [
+     3,
+     "mwf5dmqdcju7i7gk",
+     "Zouhir Afakhar",
+     13
+    ],
+    [
+     4,
+     "mwne3dok19n7x7nc",
+     "Nabil Naji",
+     12
+    ],
+    [
+     5,
+     "mwf5fych93awi7th",
+     "Naoufal Belkamel",
+     11
+    ],
+    [
+     6,
+     "mwj6v80p9nc5ape2",
+     "Mehdi Mahfoudi",
+     10
+    ],
+    [
+     7,
+     "mwf5yhnlzi8xvaei",
+     "Ismail El Meskini",
+     9
+    ],
+    [
+     8,
+     "mwf6kf9wvbeeobcf",
+     "Amine Tika",
+     9
+    ],
+    [
+     9,
+     "mwf5dmqdfs4dyse8",
+     "Ayoub Khalid",
+     7
+    ],
+    [
+     10,
+     "mwj6v80pq32ek5o4",
+     "Amine Abdelmajid",
+     7
+    ]
+   ],
+   "Passes décisives": [
+    [
+     1,
+     "mwf5fych59c740mp",
+     "Abdallah Abousalim",
+     11
+    ],
+    [
+     2,
+     "mwf5dmqd774a572g",
+     "Abdelkbir Ighli",
+     8
+    ],
+    [
+     3,
+     "mwf61klifxe9niaj",
+     "Badr M'hacer",
+     8
+    ],
+    [
+     4,
+     "mwf61kliw4et7se4",
+     "Youssef Hamzaoui",
+     8
+    ],
+    [
+     5,
+     "mwf5dmqdbzixgwz2",
+     "Abdellah Belhadj",
+     8
+    ],
+    [
+     6,
+     "mwf5fychq3bqg23z",
+     "Mohssine Feddouli",
+     8
+    ],
+    [
+     7,
+     "mwf5dmqdfs4dyse8",
+     "Ayoub Khalid",
+     7
+    ],
+    [
+     8,
+     "mwf5two8vuan0gm9",
+     "Anas Charaf",
+     7
+    ],
+    [
+     9,
+     "mwj7yskvoi9imh03",
+     "Badr Tahiri",
+     7
+    ],
+    [
+     10,
+     "mwf61klig5ik522b",
+     "Marouane Abderrazik",
+     6
+    ]
+   ],
+   "XP": [
+    [
+     1,
+     "mwf5fych59c740mp",
+     "Abdallah Abousalim",
+     2520
+    ],
+    [
+     2,
+     "mwf5fych93awi7th",
+     "Naoufal Belkamel",
+     1320
+    ],
+    [
+     3,
+     "mwf61klig5ik522b",
+     "Marouane Abderrazik",
+     1310
+    ],
+    [
+     4,
+     "mwf5dmqdcju7i7gk",
+     "Zouhir Afakhar",
+     1270
+    ],
+    [
+     5,
+     "mwne3dok19n7x7nc",
+     "Nabil Naji",
+     1265
+    ],
+    [
+     6,
+     "mwj6v80p9nc5ape2",
+     "Mehdi Mahfoudi",
+     1250
+    ],
+    [
+     7,
+     "mwf5dmqd774a572g",
+     "Abdelkbir Ighli",
+     970
+    ],
+    [
+     8,
+     "mwj6v80pq32ek5o4",
+     "Amine Abdelmajid",
+     965
+    ],
+    [
+     9,
+     "mwj1r229fr8r6v2q",
+     "El mehdi Knaine",
+     900
+    ],
+    [
+     10,
+     "mwf5two8vuan0gm9",
+     "Anas Charaf",
+     880
+    ]
+   ],
+   "Clean sheets": [
+    [
+     1,
+     "mwf5i9b2gnsvu1kk",
+     "Omar Mouatez Billah",
+     1
+    ],
+    [
+     2,
+     "mwjlnldrli6mjx4d",
+     "Hassan Hannaoui",
+     1
+    ]
+   ],
+   "Arrêts": [
+    [
+     1,
+     "mwf5yhnl6enibygu",
+     "Mouhssine Shayeh",
+     63
+    ],
+    [
+     2,
+     "mwjlnldrli6mjx4d",
+     "Hassan Hannaoui",
+     45
+    ],
+    [
+     3,
+     "mwj6v80pzowmzvis",
+     "Ayoub Atya",
+     45
+    ],
+    [
+     4,
+     "mwne3doksdhwxyoo",
+     "Ayoub Nawfaly",
+     30
+    ],
+    [
+     5,
+     "mwf5i9b2gnsvu1kk",
+     "Omar Mouatez Billah",
+     23
+    ],
+    [
+     6,
+     "mwf5two8hmvzuhp3",
+     "Ibrahim Tahir",
+     20
+    ],
+    [
+     7,
+     "mwj7yskvsvmdlygv",
+     "Zakaria Larhchim",
+     17
+    ],
+    [
+     8,
+     "mwf5dmqddsmyd6os",
+     "Mohammed Safouani",
+     15
+    ],
+    [
+     9,
+     "mwf5fych85pnpfzr",
+     "Hamza El Asraoui",
+     14
+    ],
+    [
+     10,
+     "mwf5dmqda4ed6wfq",
+     "Abdelilah Choukri",
+     11
+    ]
+   ],
+   "Cartons jaunes": [
+    [
+     1,
+     "mwf5i9b270fh5cra",
+     "Mustapha Chajraoui",
+     5
+    ],
+    [
+     2,
+     "mwf5yhnlzi8xvaei",
+     "Ismail El Meskini",
+     4
+    ],
+    [
+     3,
+     "mwf5two807jsie7a",
+     "Mohamed Antaki",
+     4
+    ],
+    [
+     4,
+     "mwf5two8fkdi4wd5",
+     "Hamza Douah",
+     3
+    ],
+    [
+     5,
+     "mwne3dokmgl5wnxo",
+     "Abdessamad Fatri",
+     3
+    ],
+    [
+     6,
+     "mwjlnldroyy8t1gc",
+     "Karim Ammad",
+     2
+    ],
+    [
+     7,
+     "mwjlnldr6yvjjfz4",
+     "Mohammed Eramchi",
+     2
+    ],
+    [
+     8,
+     "mwf61klifxe9niaj",
+     "Badr M'hacer",
+     2
+    ],
+    [
+     9,
+     "mwf61kliw4et7se4",
+     "Youssef Hamzaoui",
+     2
+    ],
+    [
+     10,
+     "mwf5two84z138gl9",
+     "Walid Harmoucha",
+     2
+    ]
+   ],
+   "Matchs joués": [
+    [
+     1,
+     "mwne3dok2wsxpftj",
+     "Noussair Khalfi",
+     6
+    ],
+    [
+     2,
+     "mwf61klig5ik522b",
+     "Marouane Abderrazik",
+     6
+    ],
+    [
+     3,
+     "mwf61klifxe9niaj",
+     "Badr M'hacer",
+     6
+    ],
+    [
+     4,
+     "mwf61kliw4et7se4",
+     "Youssef Hamzaoui",
+     6
+    ],
+    [
+     5,
+     "mwf5fychy40w2vw9",
+     "Mouad Chaouch",
+     6
+    ],
+    [
+     6,
+     "mwf5dmqdap0811z4",
+     "Said Barouk",
+     6
+    ],
+    [
+     7,
+     "mwf5dmqdbzixgwz2",
+     "Abdellah Belhadj",
+     6
+    ],
+    [
+     8,
+     "mwf5dmqda4ed6wfq",
+     "Abdelilah Choukri",
+     6
+    ],
+    [
+     9,
+     "mwf5dmqdcju7i7gk",
+     "Zouhir Afakhar",
+     6
+    ],
+    [
+     10,
+     "mwf5dmqdfs4dyse8",
+     "Ayoub Khalid",
+     6
+    ]
+   ]
+  },
+  "CHALLENGER": {
+   "Buts": [
+    [
+     1,
+     "mwj2355xjr4xyvya",
+     "Saad Aachi",
+     14
+    ],
+    [
+     2,
+     "mwf4tha6sdnkxhb0",
+     "Amine Oubelkhiri",
+     13
+    ],
+    [
+     3,
+     "mwf5m5t0nskpsnbx",
+     "Imad Kahouachi",
+     11
+    ],
+    [
+     4,
+     "mwj2i03eiukwpnzx",
+     "Younes Maddoun",
+     10
+    ],
+    [
+     5,
+     "mwf57wdnq35emggz",
+     "Youssef Tauil",
+     10
+    ],
+    [
+     6,
+     "mwji8rkndjtchglm",
+     "Oussama Louati",
+     9
+    ],
+    [
+     7,
+     "mwj6siii1h6ldpsd",
+     "Mouad Mansor",
+     8
+    ],
+    [
+     8,
+     "mwo2jvp6hboypsda",
+     "Oussama Dahman",
+     8
+    ],
+    [
+     9,
+     "mwj2i03ezw7pa7zp",
+     "Hamza Ghannam",
+     6
+    ],
+    [
+     10,
+     "mwf5m5t0cprtgkhh",
+     "El Mehdi Oukal",
+     6
+    ]
+   ],
+   "Passes décisives": [
+    [
+     1,
+     "mwf5m5t0cprtgkhh",
+     "El Mehdi Oukal",
+     8
+    ],
+    [
+     2,
+     "mwj2i03ezw7pa7zp",
+     "Hamza Ghannam",
+     7
+    ],
+    [
+     3,
+     "mwji8rknnny8purk",
+     "Mehdi  Rami",
+     7
+    ],
+    [
+     4,
+     "mwj2i03eiukwpnzx",
+     "Younes Maddoun",
+     5
+    ],
+    [
+     5,
+     "mwo2jvp6eh6p0vr4",
+     "Soufiane Ait El Katib",
+     5
+    ],
+    [
+     6,
+     "mwf4tha6sdnkxhb0",
+     "Amine Oubelkhiri",
+     4
+    ],
+    [
+     7,
+     "mwf4tha68bbvup37",
+     "Ayman Lachal",
+     4
+    ],
+    [
+     8,
+     "mwf4tha6sbtqq85l",
+     "Hamza Chakri",
+     4
+    ],
+    [
+     9,
+     "mwf5m5t0nskpsnbx",
+     "Imad Kahouachi",
+     4
+    ],
+    [
+     10,
+     "mwo2jvp6oplauygt",
+     "Omar Agourram",
+     4
+    ]
+   ],
+   "XP": [
+    [
+     1,
+     "mwf4tha6sdnkxhb0",
+     "Amine Oubelkhiri",
+     1880
+    ],
+    [
+     2,
+     "mwj2355xjr4xyvya",
+     "Saad Aachi",
+     1400
+    ],
+    [
+     3,
+     "mwj2i03eiukwpnzx",
+     "Younes Maddoun",
+     940
+    ],
+    [
+     4,
+     "mwj2i03ezw7pa7zp",
+     "Hamza Ghannam",
+     700
+    ],
+    [
+     5,
+     "mwf5m5t0nskpsnbx",
+     "Imad Kahouachi",
+     630
+    ],
+    [
+     6,
+     "mwji8rkndjtchglm",
+     "Oussama Louati",
+     610
+    ],
+    [
+     7,
+     "mwji8rknnny8purk",
+     "Mehdi  Rami",
+     580
+    ],
+    [
+     8,
+     "mwj6siii1h6ldpsd",
+     "Mouad Mansor",
+     540
+    ],
+    [
+     9,
+     "mwo2jvp6hn1hnicb",
+     "Ilyas Ait El Katib",
+     515
+    ],
+    [
+     10,
+     "mwf4tha6vylsou4o",
+     "Brahim Chaiboub",
+     450
+    ]
+   ],
+   "Clean sheets": [
+    [
+     1,
+     "mwj2i03ejwomnvfq",
+     "Achraf Fatihi",
+     1
+    ]
+   ],
+   "Arrêts": [
+    [
+     1,
+     "mwj6siiimjdf4rar",
+     "Ilais Karma",
+     49
+    ],
+    [
+     2,
+     "mwf57wdnnb8es16y",
+     "Ilyas Ahrir",
+     40
+    ],
+    [
+     3,
+     "mwo2jvp6q3iooxxq",
+     "Walid Semmami",
+     30
+    ],
+    [
+     4,
+     "mwj2355xetwme4uk",
+     "Radouane Hachmi",
+     29
+    ],
+    [
+     5,
+     "mwj2i03ejwomnvfq",
+     "Achraf Fatihi",
+     29
+    ],
+    [
+     6,
+     "mwji8rknwsy8wzfo",
+     "Omar Boulbourj",
+     29
+    ],
+    [
+     7,
+     "mwf5s2fi4cy9bc4s",
+     "Kingsley Akhimien",
+     24
+    ],
+    [
+     8,
+     "mwf5m5t0o1zorq3h",
+     "Brahim Chidmi",
+     23
+    ],
+    [
+     9,
+     "mwf4tha66fy7ijud",
+     "Jad Goaiche",
+     18
+    ],
+    [
+     10,
+     "mwf4tha6aix8modp",
+     "Yassin Moustakim",
+     17
+    ]
+   ],
+   "Cartons jaunes": [
+    [
+     1,
+     "mwo2jvp6hboypsda",
+     "Oussama Dahman",
+     3
+    ],
+    [
+     2,
+     "mwf4tha68bbvup37",
+     "Ayman Lachal",
+     2
+    ],
+    [
+     3,
+     "mwf4tha69xzgi6d1",
+     "Mohammed El Hayani",
+     2
+    ],
+    [
+     4,
+     "mwj2355xmjz5y1hg",
+     "Ahmed Elechhab",
+     2
+    ],
+    [
+     5,
+     "mwj2355xjgdz9wwf",
+     "Hamza Nakhil",
+     2
+    ],
+    [
+     6,
+     "mwj2355xor29ltwa",
+     "Marouane Mourji",
+     2
+    ],
+    [
+     7,
+     "mwj2355xc07t2bib",
+     "Rachid Samraoui",
+     2
+    ],
+    [
+     8,
+     "mwj2i03e7vszk8fd",
+     "Yassine Mekrouti",
+     2
+    ],
+    [
+     9,
+     "mwf57wdnakm0e6gs",
+     "Mehdi Haddadi",
+     2
+    ],
+    [
+     10,
+     "mwf5s2fi7lum3iok",
+     "Hamza Gouriane",
+     2
+    ]
+   ],
+   "Matchs joués": [
+    [
+     1,
+     "mwf4tha6sdnkxhb0",
+     "Amine Oubelkhiri",
+     6
+    ],
+    [
+     2,
+     "mwf4tha6vylsou4o",
+     "Brahim Chaiboub",
+     6
+    ],
+    [
+     3,
+     "mwf4tha6sbtqq85l",
+     "Hamza Chakri",
+     6
+    ],
+    [
+     4,
+     "mwj2355xetwme4uk",
+     "Radouane Hachmi",
+     6
+    ],
+    [
+     5,
+     "mwj2355xjgdz9wwf",
+     "Hamza Nakhil",
+     6
+    ],
+    [
+     6,
+     "mwj2355xjr4xyvya",
+     "Saad Aachi",
+     6
+    ],
+    [
+     7,
+     "mwj2i03euymg45wx",
+     "Mouhssine Goltayne",
+     6
+    ],
+    [
+     8,
+     "mwj2i03eiukwpnzx",
+     "Younes Maddoun",
+     6
+    ],
+    [
+     9,
+     "mwj2i03evjzkaeey",
+     "Mohamed Diyani",
+     6
+    ],
+    [
+     10,
+     "mwji8rkndjtchglm",
+     "Oussama Louati",
+     6
+    ]
+   ]
+  }
+ }
+}

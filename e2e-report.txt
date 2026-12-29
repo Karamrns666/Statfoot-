@@ -1,0 +1,400 @@
+
+Running 290 tests using 2 workers
+
+  -    1 [chromium-mobile] › e2e/analytics.spec.mjs:24:1 › rien avant le choix, rien après « Refuser »
+  -    3 [chromium-mobile] › e2e/analytics.spec.mjs:50:1 › après « Accepter » : une page_view par page, événements sans donnée personnelle, rien sur /admin
+  -    4 [chromium-mobile] › e2e/analytics.spec.mjs:101:1 › arrivée directe sur /admin avec consentement : script non chargé
+  -    5 [chromium-mobile] › e2e/analytics.spec.mjs:108:1 › téléphone : le bandeau ne recouvre pas l’annonce ONE 2027
+  ✓    6 [chromium-mobile] › e2e/arabe.spec.mjs:9:1 › accroche arabe (2.0s)
+[chromium-mobile] console warning: Service Worker registration blocked by Playwright
+[chromium-mobile] console warning: Service Worker registration blocked by Playwright
+[chromium-mobile] DIAG {"states":["ready","ready"],"load":"600x900","draw":"ok","getImageData":"ok","toDataURL":7578,"fetch":"200 image/png"}
+[chromium-mobile] cutout: 1080×1350 rouge=1143 bleu=19413
+[chromium-mobile] bandeau cutout: écran {"off":false,"part":0.7396065848214286,"ratio":6.100690448791714,"top":0.7395271077143539,"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAACYCAYAAA"} · export {"off":true,"part":0.7530776515151515,"ratio":6.100882240122746,"top":0.7423925554853039,"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAACYCAYAAA"} · PNG 656×127
+[chromium-mobile] console warning: Service Worker registration blocked by Playwright
+[chromium-mobile] photo: 1080×1350 rouge=14282 bleu=68
+[chromium-mobile] bandeau photo: écran {"off":false,"part":0.7396065848214286,"ratio":6.100690448791714,"top":0.7395271077143539,"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAABkCAYAAA"} · export {"off":true,"part":0.7530776515151515,"ratio":6.100882240122746,"top":0.7423925554853039,"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAABkCAYAAA"} · PNG 498×82
+[chromium-mobile] console warning: Service Worker registration blocked by Playwright
+[chromium-mobile] none: 1080×1350 rouge=1143 bleu=68
+[chromium-mobile] bandeau none: écran {"off":false,"part":0.7396065848214286,"ratio":6.100690448791714,"top":0.7395271077143539,"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAABlCAYAAA"} · export {"off":true,"part":0.7530776515151515,"ratio":6.100882240122746,"top":0.7423925554853039,"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAABlCAYAAA"} · PNG 498×82
+  ✓    7 [chromium-mobile] › e2e/card-png.spec.mjs:16:1 › photo présente dans la carte téléchargée (12.6s)
+  -    8 [chromium-mobile] › e2e/centrage.spec.mjs:21:1 › billboard centré, toutes slides, toutes largeurs
+  -    9 [chromium-mobile] › e2e/centrage.spec.mjs:45:1 › pages principales : blocs centrés, pas de défilement horizontal
+  ✓    2 [chromium-mobile] › e2e/accidents.spec.mjs:16:1 › fin de match : accidents et blessures, puis page Accidents (15.8s)
+  ✓   10 [chromium-mobile] › e2e/championnats.spec.mjs:16:1 › calendriers aller simple puis récompenses du mois (26.3s)
+  ✓   11 [chromium-mobile] › e2e/conseil-vote.spec.mjs:33:1 › conseil de discipline : lien de vote, résultats, sanction (31.9s)
+  ✓   13 [chromium-mobile] › e2e/home-standings.spec.mjs:6:3 › classement accueil sans défilement interne — 360 px (744ms)
+  ✓   14 [chromium-mobile] › e2e/home-standings.spec.mjs:6:3 › classement accueil sans défilement interne — 390 px (733ms)
+  ✓   15 [chromium-mobile] › e2e/home-standings.spec.mjs:6:3 › classement accueil sans défilement interne — 430 px (759ms)
+  ✓   12 [chromium-mobile] › e2e/conso.spec.mjs:51:1 › match centre : un abonnement temps réel, pas de relecture toutes les 4 s, jamais toute la base (19.0s)
+  ✓   17 [chromium-mobile] › e2e/conso.spec.mjs:67:1 › onglet caché : aucune requête, connexion temps réel fermée ; au retour une seule relecture légère (19.7s)
+  ✓   18 [chromium-mobile] › e2e/conso.spec.mjs:83:1 › saisie : quelques centaines d’octets envoyés, la page publique du match la reçoit en temps réel (5.5s)
+  ✓   19 [chromium-mobile] › e2e/conso.spec.mjs:104:1 › hors ligne : actions envoyées dans l’ordre au retour du réseau, sans doublon (8.4s)
+  ✓   16 [chromium-mobile] › e2e/inscription-cc.spec.mjs:13:1 › inscription en 2 étapes, admin et confidentialité (44.6s)
+  ✓   21 [chromium-mobile] › e2e/layout.spec.mjs:6:3 › mise en page / (2.1s)
+  ✓   20 [chromium-mobile] › e2e/conso.spec.mjs:123:1 › nouvelle version pendant un match : message, aucun rechargement imposé (2.8s)
+  -   23 [chromium-mobile] › e2e/logos.spec.mjs:14:3 › logos d’équipes › toutes les pages
+  ✓   22 [chromium-mobile] › e2e/layout.spec.mjs:6:3 › mise en page /matchs (2.2s)
+  ✓   25 [chromium-mobile] › e2e/layout.spec.mjs:6:3 › mise en page /classement (2.1s)
+  ✓   26 [chromium-mobile] › e2e/layout.spec.mjs:6:3 › mise en page /pre-saison (1.9s)
+  ✓   27 [chromium-mobile] › e2e/layout.spec.mjs:6:3 › mise en page /equipes (1.9s)
+  ✓   24 [chromium-mobile] › e2e/matchday-subs.spec.mjs:8:1 › match complet avec allers-retours de remplacements (8.6s)
+  -   29 [chromium-mobile] › e2e/one-annonce.spec.mjs:10:1 › annonce ONE 2027
+  -   30 [chromium-mobile] › e2e/prod-visuels.spec.mjs:11:1 › visuels de la semaine — données réelles
+  ✓   28 [chromium-mobile] › e2e/layout.spec.mjs:6:3 › mise en page /joueurs (1.9s)
+  ✓   32 [chromium-mobile] › e2e/layout.spec.mjs:6:3 › mise en page /trophees (1.9s)
+  ✓   33 [chromium-mobile] › e2e/layout.spec.mjs:6:3 › mise en page /statistiques (2.2s)
+  ✓   34 [chromium-mobile] › e2e/layout.spec.mjs:6:3 › mise en page /historique (2.2s)
+  ✓   35 [chromium-mobile] › e2e/layout.spec.mjs:6:3 › mise en page /reglement (2.3s)
+  ✓   36 [chromium-mobile] › e2e/layout.spec.mjs:6:3 › mise en page /badges (2.1s)
+  ✓   31 [chromium-mobile] › e2e/rapport.spec.mjs:18:1 › Rapport de la semaine : Pré-saison J4 et championnats (12.4s)
+  ✓   38 [chromium-mobile] › e2e/reglement-interim.spec.mjs:5:1 › Art. 2.3 : intérimaires et stagiaires (1.6s)
+  ✓   37 [chromium-mobile] › e2e/layout.spec.mjs:6:3 › mise en page /glossaire (2.3s)
+  ✓   39 [chromium-mobile] › e2e/ssr-accueil.spec.mjs:8:1 › accueil pré-affiché sans JavaScript (1.4s)
+  ✓   40 [chromium-mobile] › e2e/layout.spec.mjs:6:3 › mise en page /match-des-capitaines (2.4s)
+  ✓   42 [chromium-mobile] › e2e/layout.spec.mjs:6:3 › mise en page /equipe-type (2.2s)
+  ✓   43 [chromium-mobile] › e2e/layout.spec.mjs:6:3 › mise en page /discipline (2.2s)
+  ✓   44 [chromium-mobile] › e2e/layout.spec.mjs:6:3 › mise en page /media (2.3s)
+  ✓   45 [chromium-mobile] › e2e/layout.spec.mjs:6:3 › mise en page /challenge-cup-2027/inscription (2.2s)
+  -   46 [chromium-mobile] › e2e/top10-buteurs.spec.mjs:9:1 › Top 10 buteurs : nom long, égalité, moins de 10 buteurs
+  ✓   41 [chromium-mobile] › e2e/stats-top10.spec.mjs:25:1 › Statistiques : top 10 en Pré-saison, MASTER et CHALLENGER (13.0s)
+  -   48 [chromium-mobile] › e2e/video-one.spec.mjs:11:1 › slide vidéo ONE 2027
+  -   49 [chromium-mobile] › e2e/video-one.spec.mjs:59:1 › réduire les animations : aucune lecture automatique
+  ✓   47 [chromium-mobile] › e2e/tv.spec.mjs:5:3 › mode TV portrait (3.8s)
+  ✓   50 [chromium-mobile] › e2e/visual.spec.mjs:7:3 › capture / (2.0s)
+  ✓   52 [chromium-mobile] › e2e/visual.spec.mjs:7:3 › capture /classement (1.8s)
+  ✓   51 [chromium-mobile] › e2e/tv.spec.mjs:5:3 › mode TV paysage (3.7s)
+  ✓   53 [chromium-mobile] › e2e/visual.spec.mjs:7:3 › capture /pre-saison (1.8s)
+  ✓   55 [chromium-mobile] › e2e/visual.spec.mjs:7:3 › capture /equipes (2.0s)
+  ✓   56 [chromium-mobile] › e2e/visual.spec.mjs:7:3 › capture /joueurs (2.0s)
+  ✓   57 [chromium-mobile] › e2e/visual.spec.mjs:7:3 › capture /trophees (2.0s)
+  ✓   58 [chromium-mobile] › e2e/visual.spec.mjs:7:3 › capture /badges (2.1s)
+  ✓   59 [chromium-mobile] › e2e/visual.spec.mjs:7:3 › capture /glossaire (2.1s)
+  ✓   54 [chromium-desktop] › e2e/accidents.spec.mjs:16:1 › fin de match : accidents et blessures, puis page Accidents (14.9s)
+  ✓   61 [chromium-desktop] › e2e/arabe.spec.mjs:9:1 › accroche arabe (1.4s)
+[chromium-desktop] console warning: Service Worker registration blocked by Playwright
+[chromium-desktop] console warning: Service Worker registration blocked by Playwright
+[chromium-desktop] DIAG {"states":["ready","ready"],"load":"600x900","draw":"ok","getImageData":"ok","toDataURL":7578,"fetch":"200 image/png"}
+  ✓   60 [chromium-desktop] › e2e/analytics.spec.mjs:24:1 › rien avant le choix, rien après « Refuser » (8.3s)
+[chromium-desktop] cutout: 1080×1350 rouge=1143 bleu=19413
+[chromium-desktop] bandeau cutout: écran {"off":false,"part":0.7396065848214286,"ratio":6.100690448791714,"top":0.7395271077143539,"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAACYCAYAAA"} · export {"off":true,"part":0.7530776515151515,"ratio":6.100882240122746,"top":0.7423925554853039,"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAACYCAYAAA"} · PNG 656×127
+[chromium-desktop] console warning: Service Worker registration blocked by Playwright
+[chromium-desktop] photo: 1080×1350 rouge=14282 bleu=68
+[chromium-desktop] bandeau photo: écran {"off":false,"part":0.7396065848214286,"ratio":6.100690448791714,"top":0.7395271077143539,"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAABkCAYAAA"} · export {"off":true,"part":0.7530776515151515,"ratio":6.100882240122746,"top":0.7423925554853039,"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAABkCAYAAA"} · PNG 498×82
+[chromium-desktop] console warning: Service Worker registration blocked by Playwright
+[chromium-desktop] none: 1080×1350 rouge=1143 bleu=68
+[chromium-desktop] bandeau none: écran {"off":false,"part":0.7396065848214286,"ratio":6.100690448791714,"top":0.7395271077143539,"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAABlCAYAAA"} · export {"off":true,"part":0.7530776515151515,"ratio":6.100882240122746,"top":0.7423925554853039,"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAABlCAYAAA"} · PNG 498×82
+  ✓   62 [chromium-desktop] › e2e/card-png.spec.mjs:16:1 › photo présente dans la carte téléchargée (10.4s)
+  ✓   63 [chromium-desktop] › e2e/analytics.spec.mjs:50:1 › après « Accepter » : une page_view par page, événements sans donnée personnelle, rien sur /admin (26.6s)
+  ✓   65 [chromium-desktop] › e2e/analytics.spec.mjs:101:1 › arrivée directe sur /admin avec consentement : script non chargé (3.4s)
+  ✓   66 [chromium-desktop] › e2e/analytics.spec.mjs:108:1 › téléphone : le bandeau ne recouvre pas l’annonce ONE 2027 (3.4s)
+  ✓   64 [chromium-desktop] › e2e/centrage.spec.mjs:21:1 › billboard centré, toutes slides, toutes largeurs (41.6s)
+  ✓   67 [chromium-desktop] › e2e/championnats.spec.mjs:16:1 › calendriers aller simple puis récompenses du mois (18.9s)
+  ✓   69 [chromium-desktop] › e2e/conseil-vote.spec.mjs:33:1 › conseil de discipline : lien de vote, résultats, sanction (28.8s)
+  -   70 [chromium-desktop] › e2e/conso.spec.mjs:51:1 › match centre : un abonnement temps réel, pas de relecture toutes les 4 s, jamais toute la base
+  -   71 [chromium-desktop] › e2e/conso.spec.mjs:67:1 › onglet caché : aucune requête, connexion temps réel fermée ; au retour une seule relecture légère
+  -   72 [chromium-desktop] › e2e/conso.spec.mjs:83:1 › saisie : quelques centaines d’octets envoyés, la page publique du match la reçoit en temps réel
+  -   73 [chromium-desktop] › e2e/conso.spec.mjs:104:1 › hors ligne : actions envoyées dans l’ordre au retour du réseau, sans doublon
+  -   74 [chromium-desktop] › e2e/conso.spec.mjs:123:1 › nouvelle version pendant un match : message, aucun rechargement imposé
+  ✓   75 [chromium-desktop] › e2e/home-standings.spec.mjs:6:3 › classement accueil sans défilement interne — 360 px (763ms)
+  ✓   76 [chromium-desktop] › e2e/home-standings.spec.mjs:6:3 › classement accueil sans défilement interne — 390 px (791ms)
+  ✓   77 [chromium-desktop] › e2e/home-standings.spec.mjs:6:3 › classement accueil sans défilement interne — 430 px (785ms)
+  ✓   68 [chromium-desktop] › e2e/centrage.spec.mjs:45:1 › pages principales : blocs centrés, pas de défilement horizontal (50.3s)
+  ✓   79 [chromium-desktop] › e2e/layout.spec.mjs:6:3 › mise en page / (2.4s)
+  ✓   80 [chromium-desktop] › e2e/layout.spec.mjs:6:3 › mise en page /matchs (2.0s)
+  ✓   81 [chromium-desktop] › e2e/layout.spec.mjs:6:3 › mise en page /classement (2.0s)
+  ✓   82 [chromium-desktop] › e2e/layout.spec.mjs:6:3 › mise en page /pre-saison (1.9s)
+  ✓   83 [chromium-desktop] › e2e/layout.spec.mjs:6:3 › mise en page /equipes (1.9s)
+  ✓   84 [chromium-desktop] › e2e/layout.spec.mjs:6:3 › mise en page /joueurs (2.0s)
+  ✓   85 [chromium-desktop] › e2e/layout.spec.mjs:6:3 › mise en page /trophees (2.0s)
+  ✓   78 [chromium-desktop] › e2e/inscription-cc.spec.mjs:13:1 › inscription en 2 étapes, admin et confidentialité (31.0s)
+  ✓   86 [chromium-desktop] › e2e/layout.spec.mjs:6:3 › mise en page /statistiques (2.2s)
+  ✓   88 [chromium-desktop] › e2e/layout.spec.mjs:6:3 › mise en page /historique (2.4s)
+  ✓   89 [chromium-desktop] › e2e/layout.spec.mjs:6:3 › mise en page /reglement (2.1s)
+  ✓   90 [chromium-desktop] › e2e/layout.spec.mjs:6:3 › mise en page /badges (2.2s)
+  ✓   91 [chromium-desktop] › e2e/layout.spec.mjs:6:3 › mise en page /glossaire (2.2s)
+  ✓   92 [chromium-desktop] › e2e/layout.spec.mjs:6:3 › mise en page /match-des-capitaines (2.1s)
+  ✓   93 [chromium-desktop] › e2e/layout.spec.mjs:6:3 › mise en page /equipe-type (2.1s)
+  ✓   94 [chromium-desktop] › e2e/layout.spec.mjs:6:3 › mise en page /discipline (2.1s)
+  ✓   95 [chromium-desktop] › e2e/layout.spec.mjs:6:3 › mise en page /media (2.2s)
+  ✓   96 [chromium-desktop] › e2e/layout.spec.mjs:6:3 › mise en page /challenge-cup-2027/inscription (2.1s)
+  -   97 [chromium-desktop] › e2e/matchday-subs.spec.mjs:8:1 › match complet avec allers-retours de remplacements
+  ✓   98 [chromium-desktop] › e2e/one-annonce.spec.mjs:10:1 › annonce ONE 2027 (16.4s)
+Season 2 · Competition 3 · Team 21 · Match 142 · MatchEvent 1000 · Lineup 124 · Player 277 · XPRule 50
+  ✓   99 [chromium-desktop] › e2e/prod-visuels.spec.mjs:11:1 › visuels de la semaine — données réelles (16.1s)
+  ✓  100 [chromium-desktop] › e2e/rapport.spec.mjs:18:1 › Rapport de la semaine : Pré-saison J4 et championnats (8.3s)
+  ✓  101 [chromium-desktop] › e2e/reglement-interim.spec.mjs:5:1 › Art. 2.3 : intérimaires et stagiaires (1.5s)
+  ✓  102 [chromium-desktop] › e2e/ssr-accueil.spec.mjs:8:1 › accueil pré-affiché sans JavaScript (774ms)
+  ✓  103 [chromium-desktop] › e2e/stats-top10.spec.mjs:25:1 › Statistiques : top 10 en Pré-saison, MASTER et CHALLENGER (9.7s)
+⚽ TOP 10 BUTEURS | Pré-saison · J1
+1. M. Benabdellah El Ouazzani (Distra) – 3 buts
+2. J. Ext1 (BMCI) – 2 buts
+3. J. Dom2 (Distra) – 2 buts
+
+#MoroccoBusinessLeague #MBL #Ardentia #FootEntreprise
+  ✓  104 [chromium-desktop] › e2e/top10-buteurs.spec.mjs:9:1 › Top 10 buteurs : nom long, égalité, moins de 10 buteurs (9.2s)
+  ✓  105 [chromium-desktop] › e2e/tv.spec.mjs:5:3 › mode TV portrait (3.5s)
+  ✓  106 [chromium-desktop] › e2e/tv.spec.mjs:5:3 › mode TV paysage (3.3s)
+  ✓  107 [chromium-desktop] › e2e/video-one.spec.mjs:11:1 › slide vidéo ONE 2027 (9.0s)
+  ✓  108 [chromium-desktop] › e2e/video-one.spec.mjs:59:1 › réduire les animations : aucune lecture automatique (3.0s)
+  ✓  109 [chromium-desktop] › e2e/visual.spec.mjs:7:3 › capture / (2.4s)
+  ✓  110 [chromium-desktop] › e2e/visual.spec.mjs:7:3 › capture /classement (1.9s)
+  ✓  111 [chromium-desktop] › e2e/visual.spec.mjs:7:3 › capture /pre-saison (2.0s)
+  ✓  112 [chromium-desktop] › e2e/visual.spec.mjs:7:3 › capture /equipes (2.2s)
+  ✓  113 [chromium-desktop] › e2e/visual.spec.mjs:7:3 › capture /joueurs (2.0s)
+  ✓  114 [chromium-desktop] › e2e/visual.spec.mjs:7:3 › capture /trophees (1.8s)
+  ✓  115 [chromium-desktop] › e2e/visual.spec.mjs:7:3 › capture /badges (2.1s)
+  ✓  116 [chromium-desktop] › e2e/visual.spec.mjs:7:3 › capture /glossaire (2.1s)
+  -  117 [webkit-iphone] › e2e/accidents.spec.mjs:16:1 › fin de match : accidents et blessures, puis page Accidents
+  -  118 [webkit-iphone] › e2e/analytics.spec.mjs:24:1 › rien avant le choix, rien après « Refuser »
+  -  119 [webkit-iphone] › e2e/analytics.spec.mjs:50:1 › après « Accepter » : une page_view par page, événements sans donnée personnelle, rien sur /admin
+  -  120 [webkit-iphone] › e2e/analytics.spec.mjs:101:1 › arrivée directe sur /admin avec consentement : script non chargé
+  -  121 [webkit-iphone] › e2e/analytics.spec.mjs:108:1 › téléphone : le bandeau ne recouvre pas l’annonce ONE 2027
+  -  122 [webkit-iphone] › e2e/arabe.spec.mjs:9:1 › accroche arabe
+[webkit-iphone] console warning: Service Worker registration blocked by Playwright
+[webkit-iphone] console warning: Service Worker registration blocked by Playwright
+[webkit-iphone] DIAG {"states":["ready","ready"],"load":"600x900","draw":"ok","getImageData":"ok","toDataURL":2002,"fetch":"200 image/png"}
+[webkit-iphone] cutout: 1080×1350 rouge=696 bleu=19415
+[webkit-iphone] bandeau cutout: écran {"off":false,"part":0.7396065848214286,"ratio":6.100690448791714,"top":0.739479340816814,"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAACYCAYAAA"} · export {"off":true,"part":0.7530776515151515,"ratio":6.100882240122746,"top":0.7420358931958563,"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAACYCAYAAA"} · PNG 656×123
+[webkit-iphone] console warning: Service Worker registration blocked by Playwright
+[webkit-iphone] photo: 1080×1350 rouge=696 bleu=66
+[webkit-iphone] bandeau photo: écran {"off":false,"part":0.7396065848214286,"ratio":6.100690448791714,"top":0.739479340816814,"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAABkCAYAAA"} · export {"off":true,"part":0.7530776515151515,"ratio":6.100882240122746,"top":0.7420358931958563,"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAABkCAYAAA"} · PNG 656×133
+  ✘  123 [webkit-iphone] › e2e/card-png.spec.mjs:16:1 › photo présente dans la carte téléchargée (35.2s)
+[webkit-iphone] console warning: Service Worker registration blocked by Playwright
+[webkit-iphone] console warning: Service Worker registration blocked by Playwright
+[webkit-iphone] DIAG {"states":["ready","ready"],"load":"600x900","draw":"ok","getImageData":"ok","toDataURL":2002,"fetch":"200 image/png"}
+[webkit-iphone] cutout: 1080×1350 rouge=696 bleu=19415
+[webkit-iphone] bandeau cutout: écran {"off":false,"part":0.7396065848214286,"ratio":6.100690448791714,"top":0.739479340816814,"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAACYCAYAAA"} · export {"off":true,"part":0.7530776515151515,"ratio":6.100882240122746,"top":0.7420358931958563,"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAACYCAYAAA"} · PNG 656×123
+[webkit-iphone] console warning: Service Worker registration blocked by Playwright
+[webkit-iphone] photo: 1080×1350 rouge=13909 bleu=66
+[webkit-iphone] bandeau photo: écran {"off":false,"part":0.7396065848214286,"ratio":6.100690448791714,"top":0.739479340816814,"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAABkCAYAAA"} · export {"off":true,"part":0.7530776515151515,"ratio":6.100882240122746,"top":0.7420358931958563,"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAABkCAYAAA"} · PNG 498×81
+[webkit-iphone] console warning: Service Worker registration blocked by Playwright
+[webkit-iphone] none: 1080×1350 rouge=696 bleu=66
+[webkit-iphone] bandeau none: écran {"off":false,"part":0.7396065848214286,"ratio":6.100690448791714,"top":0.739479340816814,"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAABlCAYAAA"} · export {"off":true,"part":0.7530776515151515,"ratio":6.100882240122746,"top":0.7420358931958563,"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAABlCAYAAA"} · PNG 498×81
+  ✓  124 [webkit-iphone] › e2e/card-png.spec.mjs:16:1 › photo présente dans la carte téléchargée (retry #1) (26.8s)
+  -  125 [webkit-iphone] › e2e/centrage.spec.mjs:21:1 › billboard centré, toutes slides, toutes largeurs
+  -  126 [webkit-iphone] › e2e/centrage.spec.mjs:45:1 › pages principales : blocs centrés, pas de défilement horizontal
+  -  127 [webkit-iphone] › e2e/championnats.spec.mjs:16:1 › calendriers aller simple puis récompenses du mois
+  -  128 [webkit-iphone] › e2e/conseil-vote.spec.mjs:33:1 › conseil de discipline : lien de vote, résultats, sanction
+  -  129 [webkit-iphone] › e2e/conso.spec.mjs:51:1 › match centre : un abonnement temps réel, pas de relecture toutes les 4 s, jamais toute la base
+  -  130 [webkit-iphone] › e2e/conso.spec.mjs:67:1 › onglet caché : aucune requête, connexion temps réel fermée ; au retour une seule relecture légère
+  -  131 [webkit-iphone] › e2e/conso.spec.mjs:83:1 › saisie : quelques centaines d’octets envoyés, la page publique du match la reçoit en temps réel
+  -  132 [webkit-iphone] › e2e/conso.spec.mjs:104:1 › hors ligne : actions envoyées dans l’ordre au retour du réseau, sans doublon
+  -  133 [webkit-iphone] › e2e/conso.spec.mjs:123:1 › nouvelle version pendant un match : message, aucun rechargement imposé
+  ✓  134 [webkit-iphone] › e2e/home-standings.spec.mjs:6:3 › classement accueil sans défilement interne — 360 px (2.4s)
+  ✓  135 [webkit-iphone] › e2e/home-standings.spec.mjs:6:3 › classement accueil sans défilement interne — 390 px (2.8s)
+  ✓  136 [webkit-iphone] › e2e/home-standings.spec.mjs:6:3 › classement accueil sans défilement interne — 430 px (2.3s)
+  -  137 [webkit-iphone] › e2e/inscription-cc.spec.mjs:13:1 › inscription en 2 étapes, admin et confidentialité
+  ✓  138 [webkit-iphone] › e2e/layout.spec.mjs:6:3 › mise en page / (4.4s)
+  ✓  139 [webkit-iphone] › e2e/layout.spec.mjs:6:3 › mise en page /matchs (2.9s)
+  ✓  140 [webkit-iphone] › e2e/layout.spec.mjs:6:3 › mise en page /classement (2.6s)
+  ✓  141 [webkit-iphone] › e2e/layout.spec.mjs:6:3 › mise en page /pre-saison (2.5s)
+  ✓  142 [webkit-iphone] › e2e/layout.spec.mjs:6:3 › mise en page /equipes (11.5s)
+  ✓  143 [webkit-iphone] › e2e/layout.spec.mjs:6:3 › mise en page /joueurs (2.9s)
+  ✓  144 [webkit-iphone] › e2e/layout.spec.mjs:6:3 › mise en page /trophees (4.1s)
+  ✓  145 [webkit-iphone] › e2e/layout.spec.mjs:6:3 › mise en page /statistiques (2.6s)
+  ✓  146 [webkit-iphone] › e2e/layout.spec.mjs:6:3 › mise en page /historique (2.7s)
+  ✓  147 [webkit-iphone] › e2e/layout.spec.mjs:6:3 › mise en page /reglement (2.8s)
+  ✓  148 [webkit-iphone] › e2e/layout.spec.mjs:6:3 › mise en page /badges (3.1s)
+  ✓  149 [webkit-iphone] › e2e/layout.spec.mjs:6:3 › mise en page /glossaire (2.6s)
+  ✓  150 [webkit-iphone] › e2e/layout.spec.mjs:6:3 › mise en page /match-des-capitaines (2.7s)
+  ✓  151 [webkit-iphone] › e2e/layout.spec.mjs:6:3 › mise en page /equipe-type (2.3s)
+  ✓  152 [webkit-iphone] › e2e/layout.spec.mjs:6:3 › mise en page /discipline (2.3s)
+  ✓  153 [webkit-iphone] › e2e/layout.spec.mjs:6:3 › mise en page /media (2.7s)
+  ✓  154 [webkit-iphone] › e2e/layout.spec.mjs:6:3 › mise en page /challenge-cup-2027/inscription (2.7s)
+  -  155 [webkit-iphone] › e2e/logos.spec.mjs:14:3 › logos d’équipes › toutes les pages
+  ✓  156 [webkit-iphone] › e2e/matchday-subs.spec.mjs:8:1 › match complet avec allers-retours de remplacements (22.5s)
+  -  157 [webkit-iphone] › e2e/one-annonce.spec.mjs:10:1 › annonce ONE 2027
+  -  158 [webkit-iphone] › e2e/prod-visuels.spec.mjs:11:1 › visuels de la semaine — données réelles
+  -  159 [webkit-iphone] › e2e/rapport.spec.mjs:18:1 › Rapport de la semaine : Pré-saison J4 et championnats
+  ✓  160 [webkit-iphone] › e2e/reglement-interim.spec.mjs:5:1 › Art. 2.3 : intérimaires et stagiaires (2.4s)
+  -  161 [webkit-iphone] › e2e/ssr-accueil.spec.mjs:8:1 › accueil pré-affiché sans JavaScript
+  -  162 [webkit-iphone] › e2e/stats-top10.spec.mjs:25:1 › Statistiques : top 10 en Pré-saison, MASTER et CHALLENGER
+  -  163 [webkit-iphone] › e2e/top10-buteurs.spec.mjs:9:1 › Top 10 buteurs : nom long, égalité, moins de 10 buteurs
+  ✓  164 [webkit-iphone] › e2e/tv.spec.mjs:5:3 › mode TV portrait (4.0s)
+  ✓  165 [webkit-iphone] › e2e/tv.spec.mjs:5:3 › mode TV paysage (3.6s)
+  -  166 [webkit-iphone] › e2e/video-one.spec.mjs:11:1 › slide vidéo ONE 2027
+  -  167 [webkit-iphone] › e2e/video-one.spec.mjs:59:1 › réduire les animations : aucune lecture automatique
+  ✓  168 [webkit-iphone] › e2e/visual.spec.mjs:7:3 › capture / (5.6s)
+  ✓  169 [webkit-iphone] › e2e/visual.spec.mjs:7:3 › capture /classement (2.6s)
+  ✓  170 [webkit-iphone] › e2e/visual.spec.mjs:7:3 › capture /pre-saison (2.7s)
+  -  171 [webkit-iphone] › e2e/visual.spec.mjs:7:3 › capture /equipes
+  ✓  172 [webkit-iphone] › e2e/visual.spec.mjs:7:3 › capture /joueurs (2.7s)
+  ✓  173 [webkit-iphone] › e2e/visual.spec.mjs:7:3 › capture /trophees (2.5s)
+  ✓  174 [webkit-iphone] › e2e/visual.spec.mjs:7:3 › capture /badges (3.4s)
+  ✓  175 [webkit-iphone] › e2e/visual.spec.mjs:7:3 › capture /glossaire (2.8s)
+  -  176 [webkit-ipad] › e2e/accidents.spec.mjs:16:1 › fin de match : accidents et blessures, puis page Accidents
+  -  177 [webkit-ipad] › e2e/analytics.spec.mjs:24:1 › rien avant le choix, rien après « Refuser »
+  -  178 [webkit-ipad] › e2e/analytics.spec.mjs:50:1 › après « Accepter » : une page_view par page, événements sans donnée personnelle, rien sur /admin
+  -  179 [webkit-ipad] › e2e/analytics.spec.mjs:101:1 › arrivée directe sur /admin avec consentement : script non chargé
+  -  180 [webkit-ipad] › e2e/analytics.spec.mjs:108:1 › téléphone : le bandeau ne recouvre pas l’annonce ONE 2027
+  -  181 [webkit-ipad] › e2e/arabe.spec.mjs:9:1 › accroche arabe
+[webkit-ipad] console warning: Service Worker registration blocked by Playwright
+[webkit-ipad] console warning: Service Worker registration blocked by Playwright
+[webkit-ipad] DIAG {"states":["ready","ready"],"load":"600x900","draw":"ok","getImageData":"ok","toDataURL":2002,"fetch":"200 image/png"}
+[webkit-ipad] cutout: 1080×1350 rouge=696 bleu=19415
+[webkit-ipad] bandeau cutout: écran {"off":false,"part":0.7396065848214286,"ratio":6.100690448791714,"top":0.739479340816814,"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAACYCAYAAA"} · export {"off":true,"part":0.7530776515151515,"ratio":6.100882240122746,"top":0.7421169528070943,"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAACYCAYAAA"} · PNG 656×123
+[webkit-ipad] console warning: Service Worker registration blocked by Playwright
+[webkit-ipad] photo: 1080×1350 rouge=13909 bleu=66
+[webkit-ipad] bandeau photo: écran {"off":false,"part":0.7396065848214286,"ratio":6.100690448791714,"top":0.739479340816814,"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAABkCAYAAA"} · export {"off":true,"part":0.7530776515151515,"ratio":6.100882240122746,"top":0.7421169528070943,"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAABkCAYAAA"} · PNG 498×81
+[webkit-ipad] console warning: Service Worker registration blocked by Playwright
+[webkit-ipad] none: 1080×1350 rouge=696 bleu=66
+[webkit-ipad] bandeau none: écran {"off":false,"part":0.7396065848214286,"ratio":6.100690448791714,"top":0.739479340816814,"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAABlCAYAAA"} · export {"off":true,"part":0.7530776515151515,"ratio":6.100882240122746,"top":0.7421169528070943,"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAABlCAYAAA"} · PNG 498×81
+  ✓  182 [webkit-ipad] › e2e/card-png.spec.mjs:16:1 › photo présente dans la carte téléchargée (20.6s)
+  -  183 [webkit-ipad] › e2e/centrage.spec.mjs:21:1 › billboard centré, toutes slides, toutes largeurs
+  -  184 [webkit-ipad] › e2e/centrage.spec.mjs:45:1 › pages principales : blocs centrés, pas de défilement horizontal
+  -  185 [webkit-ipad] › e2e/championnats.spec.mjs:16:1 › calendriers aller simple puis récompenses du mois
+  -  186 [webkit-ipad] › e2e/conseil-vote.spec.mjs:33:1 › conseil de discipline : lien de vote, résultats, sanction
+  -  187 [webkit-ipad] › e2e/conso.spec.mjs:51:1 › match centre : un abonnement temps réel, pas de relecture toutes les 4 s, jamais toute la base
+  -  188 [webkit-ipad] › e2e/conso.spec.mjs:67:1 › onglet caché : aucune requête, connexion temps réel fermée ; au retour une seule relecture légère
+  -  189 [webkit-ipad] › e2e/conso.spec.mjs:83:1 › saisie : quelques centaines d’octets envoyés, la page publique du match la reçoit en temps réel
+  -  190 [webkit-ipad] › e2e/conso.spec.mjs:104:1 › hors ligne : actions envoyées dans l’ordre au retour du réseau, sans doublon
+  -  191 [webkit-ipad] › e2e/conso.spec.mjs:123:1 › nouvelle version pendant un match : message, aucun rechargement imposé
+  ✓  192 [webkit-ipad] › e2e/home-standings.spec.mjs:6:3 › classement accueil sans défilement interne — 360 px (1.8s)
+  ✓  193 [webkit-ipad] › e2e/home-standings.spec.mjs:6:3 › classement accueil sans défilement interne — 390 px (2.1s)
+  ✓  194 [webkit-ipad] › e2e/home-standings.spec.mjs:6:3 › classement accueil sans défilement interne — 430 px (2.0s)
+  -  195 [webkit-ipad] › e2e/inscription-cc.spec.mjs:13:1 › inscription en 2 étapes, admin et confidentialité
+  ✓  196 [webkit-ipad] › e2e/layout.spec.mjs:6:3 › mise en page / (3.5s)
+  ✓  197 [webkit-ipad] › e2e/layout.spec.mjs:6:3 › mise en page /matchs (2.9s)
+  ✓  198 [webkit-ipad] › e2e/layout.spec.mjs:6:3 › mise en page /classement (2.6s)
+  ✓  199 [webkit-ipad] › e2e/layout.spec.mjs:6:3 › mise en page /pre-saison (2.6s)
+  ✓  200 [webkit-ipad] › e2e/layout.spec.mjs:6:3 › mise en page /equipes (9.4s)
+  ✓  201 [webkit-ipad] › e2e/layout.spec.mjs:6:3 › mise en page /joueurs (3.1s)
+  ✓  202 [webkit-ipad] › e2e/layout.spec.mjs:6:3 › mise en page /trophees (5.4s)
+  ✓  203 [webkit-ipad] › e2e/layout.spec.mjs:6:3 › mise en page /statistiques (2.6s)
+  ✓  204 [webkit-ipad] › e2e/layout.spec.mjs:6:3 › mise en page /historique (3.0s)
+  ✓  205 [webkit-ipad] › e2e/layout.spec.mjs:6:3 › mise en page /reglement (2.7s)
+  ✓  206 [webkit-ipad] › e2e/layout.spec.mjs:6:3 › mise en page /badges (3.0s)
+  ✓  207 [webkit-ipad] › e2e/layout.spec.mjs:6:3 › mise en page /glossaire (2.7s)
+  ✓  208 [webkit-ipad] › e2e/layout.spec.mjs:6:3 › mise en page /match-des-capitaines (2.6s)
+  ✓  209 [webkit-ipad] › e2e/layout.spec.mjs:6:3 › mise en page /equipe-type (2.6s)
+  ✓  210 [webkit-ipad] › e2e/layout.spec.mjs:6:3 › mise en page /discipline (2.6s)
+  ✓  211 [webkit-ipad] › e2e/layout.spec.mjs:6:3 › mise en page /media (2.9s)
+  ✓  212 [webkit-ipad] › e2e/layout.spec.mjs:6:3 › mise en page /challenge-cup-2027/inscription (2.9s)
+  -  213 [webkit-ipad] › e2e/logos.spec.mjs:14:3 › logos d’équipes › toutes les pages
+  ✓   87 [chromium-desktop] › e2e/logos.spec.mjs:14:3 › logos d’équipes › toutes les pages (6.6m)
+  -  215 [webkit-ipad] › e2e/one-annonce.spec.mjs:10:1 › annonce ONE 2027
+  -  216 [webkit-ipad] › e2e/prod-visuels.spec.mjs:11:1 › visuels de la semaine — données réelles
+  -  217 [webkit-ipad] › e2e/rapport.spec.mjs:18:1 › Rapport de la semaine : Pré-saison J4 et championnats
+  ✓  218 [webkit-ipad] › e2e/reglement-interim.spec.mjs:5:1 › Art. 2.3 : intérimaires et stagiaires (2.9s)
+  -  219 [webkit-ipad] › e2e/ssr-accueil.spec.mjs:8:1 › accueil pré-affiché sans JavaScript
+  -  220 [webkit-ipad] › e2e/stats-top10.spec.mjs:25:1 › Statistiques : top 10 en Pré-saison, MASTER et CHALLENGER
+  -  221 [webkit-ipad] › e2e/top10-buteurs.spec.mjs:9:1 › Top 10 buteurs : nom long, égalité, moins de 10 buteurs
+  ✓  222 [webkit-ipad] › e2e/tv.spec.mjs:5:3 › mode TV portrait (4.7s)
+  ✓  223 [webkit-ipad] › e2e/tv.spec.mjs:5:3 › mode TV paysage (5.2s)
+  -  224 [webkit-ipad] › e2e/video-one.spec.mjs:11:1 › slide vidéo ONE 2027
+  -  225 [webkit-ipad] › e2e/video-one.spec.mjs:59:1 › réduire les animations : aucune lecture automatique
+  ✓  214 [webkit-ipad] › e2e/matchday-subs.spec.mjs:8:1 › match complet avec allers-retours de remplacements (24.0s)
+  -  227 [firefox-desktop] › e2e/accidents.spec.mjs:16:1 › fin de match : accidents et blessures, puis page Accidents
+  -  228 [firefox-desktop] › e2e/analytics.spec.mjs:24:1 › rien avant le choix, rien après « Refuser »
+  -  229 [firefox-desktop] › e2e/analytics.spec.mjs:50:1 › après « Accepter » : une page_view par page, événements sans donnée personnelle, rien sur /admin
+  -  230 [firefox-desktop] › e2e/analytics.spec.mjs:101:1 › arrivée directe sur /admin avec consentement : script non chargé
+  -  231 [firefox-desktop] › e2e/analytics.spec.mjs:108:1 › téléphone : le bandeau ne recouvre pas l’annonce ONE 2027
+  -  232 [firefox-desktop] › e2e/arabe.spec.mjs:9:1 › accroche arabe
+  ✓  226 [webkit-ipad] › e2e/visual.spec.mjs:7:3 › capture / (6.6s)
+[firefox-desktop] console warning: Service Worker registration blocked by Playwright
+[firefox-desktop] console warning: Service Worker registration blocked by Playwright
+  ✓  234 [webkit-ipad] › e2e/visual.spec.mjs:7:3 › capture /classement (3.4s)
+[firefox-desktop] DIAG {"states":["ready","ready"],"load":"600x900","draw":"ok","getImageData":"ok","toDataURL":2646,"fetch":"200 image/png"}
+  ✓  235 [webkit-ipad] › e2e/visual.spec.mjs:7:3 › capture /pre-saison (2.8s)
+[firefox-desktop] cutout: 1080×1350 rouge=1180 bleu=19359
+[firefox-desktop] bandeau cutout: écran {"off":false,"part":0.7395832879202706,"ratio":6.098157993029637,"top":0.7393896179656998,"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAACYCAYAAA"} · export {"off":true,"part":0.7530807957504735,"ratio":6.099815508796477,"top":0.7423438234983445,"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAACYCAYAAA"} · PNG 656×124
+  -  236 [webkit-ipad] › e2e/visual.spec.mjs:7:3 › capture /equipes
+[firefox-desktop] console warning: Service Worker registration blocked by Playwright
+  ✓  237 [webkit-ipad] › e2e/visual.spec.mjs:7:3 › capture /joueurs (3.3s)
+[firefox-desktop] photo: 1080×1350 rouge=14329 bleu=64
+[firefox-desktop] bandeau photo: écran {"off":false,"part":0.7395832879202706,"ratio":6.098157993029637,"top":0.7393896179656998,"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAABkCAYAAA"} · export {"off":true,"part":0.7530807957504735,"ratio":6.099815508796477,"top":0.7423438234983445,"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAABkCAYAAA"} · PNG 498×82
+[firefox-desktop] console warning: Service Worker registration blocked by Playwright
+  ✓  238 [webkit-ipad] › e2e/visual.spec.mjs:7:3 › capture /trophees (3.3s)
+[firefox-desktop] none: 1080×1350 rouge=1180 bleu=64
+[firefox-desktop] bandeau none: écran {"off":false,"part":0.7395832879202706,"ratio":6.098157993029637,"top":0.7393896179656998,"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAABlCAYAAA"} · export {"off":true,"part":0.7530807957504735,"ratio":6.099815508796477,"top":0.7423438234983445,"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAABlCAYAAA"} · PNG 498×82
+  ✓  233 [firefox-desktop] › e2e/card-png.spec.mjs:16:1 › photo présente dans la carte téléchargée (15.0s)
+  -  240 [firefox-desktop] › e2e/centrage.spec.mjs:21:1 › billboard centré, toutes slides, toutes largeurs
+  -  241 [firefox-desktop] › e2e/centrage.spec.mjs:45:1 › pages principales : blocs centrés, pas de défilement horizontal
+  -  242 [firefox-desktop] › e2e/championnats.spec.mjs:16:1 › calendriers aller simple puis récompenses du mois
+  -  243 [firefox-desktop] › e2e/conseil-vote.spec.mjs:33:1 › conseil de discipline : lien de vote, résultats, sanction
+  -  244 [firefox-desktop] › e2e/conso.spec.mjs:51:1 › match centre : un abonnement temps réel, pas de relecture toutes les 4 s, jamais toute la base
+  -  245 [firefox-desktop] › e2e/conso.spec.mjs:67:1 › onglet caché : aucune requête, connexion temps réel fermée ; au retour une seule relecture légère
+  -  246 [firefox-desktop] › e2e/conso.spec.mjs:83:1 › saisie : quelques centaines d’octets envoyés, la page publique du match la reçoit en temps réel
+  -  247 [firefox-desktop] › e2e/conso.spec.mjs:104:1 › hors ligne : actions envoyées dans l’ordre au retour du réseau, sans doublon
+  -  248 [firefox-desktop] › e2e/conso.spec.mjs:123:1 › nouvelle version pendant un match : message, aucun rechargement imposé
+  ✓  249 [firefox-desktop] › e2e/home-standings.spec.mjs:6:3 › classement accueil sans défilement interne — 360 px (1.9s)
+  ✓  239 [webkit-ipad] › e2e/visual.spec.mjs:7:3 › capture /badges (3.8s)
+  ✓  250 [firefox-desktop] › e2e/home-standings.spec.mjs:6:3 › classement accueil sans défilement interne — 390 px (2.2s)
+  ✓  251 [webkit-ipad] › e2e/visual.spec.mjs:7:3 › capture /glossaire (4.0s)
+  ✓  252 [firefox-desktop] › e2e/home-standings.spec.mjs:6:3 › classement accueil sans défilement interne — 430 px (2.0s)
+  -  254 [firefox-desktop] › e2e/inscription-cc.spec.mjs:13:1 › inscription en 2 étapes, admin et confidentialité
+  -  255 [firefox-desktop] › e2e/logos.spec.mjs:14:3 › logos d’équipes › toutes les pages
+  -  256 [firefox-desktop] › e2e/matchday-subs.spec.mjs:8:1 › match complet avec allers-retours de remplacements
+  -  257 [firefox-desktop] › e2e/one-annonce.spec.mjs:10:1 › annonce ONE 2027
+  -  258 [firefox-desktop] › e2e/prod-visuels.spec.mjs:11:1 › visuels de la semaine — données réelles
+  -  259 [firefox-desktop] › e2e/rapport.spec.mjs:18:1 › Rapport de la semaine : Pré-saison J4 et championnats
+  ✓  253 [firefox-desktop] › e2e/layout.spec.mjs:6:3 › mise en page / (3.0s)
+  ✓  260 [firefox-desktop] › e2e/reglement-interim.spec.mjs:5:1 › Art. 2.3 : intérimaires et stagiaires (3.2s)
+  -  262 [firefox-desktop] › e2e/ssr-accueil.spec.mjs:8:1 › accueil pré-affiché sans JavaScript
+  -  263 [firefox-desktop] › e2e/stats-top10.spec.mjs:25:1 › Statistiques : top 10 en Pré-saison, MASTER et CHALLENGER
+  -  264 [firefox-desktop] › e2e/top10-buteurs.spec.mjs:9:1 › Top 10 buteurs : nom long, égalité, moins de 10 buteurs
+  ✓  261 [firefox-desktop] › e2e/layout.spec.mjs:6:3 › mise en page /matchs (2.8s)
+  ✓  266 [firefox-desktop] › e2e/layout.spec.mjs:6:3 › mise en page /classement (2.7s)
+  ✓  265 [firefox-desktop] › e2e/tv.spec.mjs:5:3 › mode TV portrait (4.0s)
+  ✓  267 [firefox-desktop] › e2e/layout.spec.mjs:6:3 › mise en page /pre-saison (2.7s)
+  ✓  268 [firefox-desktop] › e2e/tv.spec.mjs:5:3 › mode TV paysage (3.7s)
+  -  270 [firefox-desktop] › e2e/video-one.spec.mjs:11:1 › slide vidéo ONE 2027
+  -  271 [firefox-desktop] › e2e/video-one.spec.mjs:59:1 › réduire les animations : aucune lecture automatique
+  ✓  269 [firefox-desktop] › e2e/layout.spec.mjs:6:3 › mise en page /equipes (2.4s)
+  ✓  272 [firefox-desktop] › e2e/visual.spec.mjs:7:3 › capture / (2.9s)
+  ✓  273 [firefox-desktop] › e2e/layout.spec.mjs:6:3 › mise en page /joueurs (3.9s)
+  ✓  274 [firefox-desktop] › e2e/visual.spec.mjs:7:3 › capture /classement (2.5s)
+  ✓  275 [firefox-desktop] › e2e/layout.spec.mjs:6:3 › mise en page /trophees (2.3s)
+  ✓  276 [firefox-desktop] › e2e/visual.spec.mjs:7:3 › capture /pre-saison (2.3s)
+  ✓  277 [firefox-desktop] › e2e/layout.spec.mjs:6:3 › mise en page /statistiques (2.4s)
+  ✓  278 [firefox-desktop] › e2e/visual.spec.mjs:7:3 › capture /equipes (2.5s)
+  ✓  279 [firefox-desktop] › e2e/layout.spec.mjs:6:3 › mise en page /historique (2.5s)
+  ✓  280 [firefox-desktop] › e2e/visual.spec.mjs:7:3 › capture /joueurs (2.5s)
+  ✓  281 [firefox-desktop] › e2e/layout.spec.mjs:6:3 › mise en page /reglement (2.6s)
+  ✓  282 [firefox-desktop] › e2e/visual.spec.mjs:7:3 › capture /trophees (2.3s)
+  ✓  283 [firefox-desktop] › e2e/layout.spec.mjs:6:3 › mise en page /badges (2.6s)
+  ✓  284 [firefox-desktop] › e2e/visual.spec.mjs:7:3 › capture /badges (3.7s)
+  ✓  285 [firefox-desktop] › e2e/layout.spec.mjs:6:3 › mise en page /glossaire (2.6s)
+  ✓  286 [firefox-desktop] › e2e/visual.spec.mjs:7:3 › capture /glossaire (2.9s)
+  ✓  287 [firefox-desktop] › e2e/layout.spec.mjs:6:3 › mise en page /match-des-capitaines (2.9s)
+  ✓  288 [firefox-desktop] › e2e/layout.spec.mjs:6:3 › mise en page /equipe-type (2.4s)
+  ✓  289 [firefox-desktop] › e2e/layout.spec.mjs:6:3 › mise en page /discipline (2.4s)
+  ✓  290 [firefox-desktop] › e2e/layout.spec.mjs:6:3 › mise en page /media (3.4s)
+  ✓  291 [firefox-desktop] › e2e/layout.spec.mjs:6:3 › mise en page /challenge-cup-2027/inscription (2.5s)
+
+
+  1) [webkit-iphone] › e2e/card-png.spec.mjs:16:1 › photo présente dans la carte téléchargée ───────
+
+    Error: photo (maillot rouge) dans le PNG
+
+    expect(received).toBeGreaterThan(expected)
+
+    Expected: > 800
+    Received:   696
+
+      94 |     expect(r.banner.h, 'bandeau du logo visible dans le PNG').toBeGreaterThan(40)
+      95 |     if (k === 'cutout') expect(r.blue, 'photo détourée (maillot bleu) dans le PNG').toBeGreaterThan(800)
+    > 96 |     if (k === 'photo') expect(r.red, 'photo (maillot rouge) dans le PNG').toBeGreaterThan(800)
+         |                                                                           ^
+      97 |   }
+      98 | })
+      99 |
+        at /home/runner/work/Statfoot-/Statfoot-/e2e/card-png.spec.mjs:96:75
+
+    Error Context: test-results/card-png-photo-présente-dans-la-carte-téléchargée-webkit-iphone/error-context.md
+
+  Slow test file: [chromium-desktop] › e2e/logos.spec.mjs (6.6m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  1 flaky
+    [webkit-iphone] › e2e/card-png.spec.mjs:16:1 › photo présente dans la carte téléchargée ────────
+  96 skipped
+  193 passed (12.7m)
+exit=0
+LIGHTHOUSE build / Performance 46 · Accessibility 100 · Best Practices 100 · SEO 100
+LIGHTHOUSE build /classement Performance 80 · Accessibility 100 · Best Practices 100 · SEO 100
+LIGHTHOUSE build /joueurs Performance 85 · Accessibility 100 · Best Practices 100 · SEO 100
+LIGHTHOUSE build /trophees Performance 71 · Accessibility 100 · Best Practices 100 · SEO 100
+LIGHTHOUSE prod / Performance 39 · Accessibility 100 · Best Practices 100 · SEO 100
+LIGHTHOUSE prod /classement Performance 70 · Accessibility 100 · Best Practices 100 · SEO 100
+LIGHTHOUSE prod /joueurs Performance 42 · Accessibility 100 · Best Practices 100 · SEO 100

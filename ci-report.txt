@@ -1,0 +1,283 @@
+## tsc
+exit=0
+## tests
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.0.5 [39m[90m/home/runner/work/Statfoot-/Statfoot-[39m
+
+ [32m✓[39m src/lib/reglement.test.ts [2m([22m[2m27 tests[22m[2m)[22m[32m 222[2mms[22m[39m
+ [32m✓[39m src/lib/challengeCup.test.ts [2m([22m[2m36 tests[22m[2m)[22m[32m 262[2mms[22m[39m
+ [32m✓[39m src/lib/councilVote.test.ts [2m([22m[2m28 tests[22m[2m)[22m[33m 361[2mms[22m[39m
+ [32m✓[39m src/lib/stats.test.ts [2m([22m[2m29 tests[22m[2m)[22m[32m 38[2mms[22m[39m
+ [32m✓[39m src/lib/preseason.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 376[2mms[22m[39m
+   [32m✓[39m pré-saison — appariement robuste (retour arrière) [2m(3)[22m
+     [33m[2m✓[22m[39m 500 pré-saisons aléatoires : jamais de rematch, jamais de blocage, 4 matchs chacune[33m 356[2mms[22m[39m
+ [32m✓[39m src/lib/matchEngine.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m src/lib/officialTeams.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 4316[2mms[22m[39m
+   [32m✓[39m mise à jour automatique des navigateurs (migration) [2m(2)[22m
+     [33m[2m✓[22m[39m crée et renomme ; retire Simulation FC seulement si elle n’a ni joueur ni match joué[33m 3686[2mms[22m[39m
+ [32m✓[39m src/api/seed/migrations.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 568[2mms[22m[39m
+   [32m✓[39m règles 6 contre 6 [2m(4)[22m
+     [33m[2m✓[22m[39m données de la ligue : rôles GK / FIELD uniquement, aucun hors-jeu, aucun trophée par poste[33m 371[2mms[22m[39m
+ [32m✓[39m src/api/seed/preseasonJ1.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 557[2mms[22m[39m
+ [32m✓[39m src/lib/xpV2.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m src/lib/accidents.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 36[2mms[22m[39m
+ [32m✓[39m src/lib/visuals/model.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 32[2mms[22m[39m
+ [32m✓[39m src/lib/clubs.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 95[2mms[22m[39m
+ [32m✓[39m src/lib/monthlyAwards.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 40[2mms[22m[39m
+ [32m✓[39m src/lib/championship.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 91[2mms[22m[39m
+ [32m✓[39m src/lib/ratingRules.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 111[2mms[22m[39m
+ [32m✓[39m src/lib/shots.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m src/lib/weeklyReport.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m src/lib/seasonStrip.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m src/api/privateFields.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m src/lib/logoPlate.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m src/lib/pitch.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [32m✓[39m src/lib/visuals/weekly.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 31[2mms[22m[39m
+ [2m[90m↓[39m[22m src/lib/noteV2Prod.test.ts [2m([22m[2m1 test[22m[2m | [22m[33m1 skipped[39m[2m)[22m
+ [32m✓[39m src/lib/visuals/weeklyGoals.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 31[2mms[22m[39m
+ [32m✓[39m src/lib/rewards.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 304[2mms[22m[39m
+[90mstdout[2m | src/sim/simulation.test.ts[2m > [22m[2msimulation de saison[2m > [22m[2maffiche le bilan
+[22m[39mBILAN SIMULATION {
+ "seed": 20262027,
+ "rows": {
+  "Season": 1,
+  "Settings": 1,
+  "Page": 0,
+  "Venue": 1,
+  "Rulebook": 2,
+  "XPRule": 27,
+  "Club": 25,
+  "Team": 25,
+  "Player": 269,
+  "Competition": 4,
+  "Group": 2,
+  "Match": 158,
+  "MatchEvent": 8903,
+  "Lineup": 314,
+  "DisciplineCase": 1,
+  "Suspension": 1,
+  "ProcesVerbal": 2,
+  "MonthlyAward": 21,
+  "Award": 24,
+  "CaptainTeam": 2,
+  "CaptainMatch": 3
+ },
+ "matches": 158,
+ "reference": {
+  "season": "Saison 2025-2026",
+  "matches": 116,
+  "avgGoals": 10.293103448275861,
+  "home": 0.4396551724137931,
+  "draw": 0.09482758620689655,
+  "away": 0.46551724137931033
+ },
+ "simulated": {
+  "avgGoals": 10.254777070063694,
+  "home": 0.4012738853503185,
+  "draw": 0.08917197452229299,
+  "away": 0.5095541401273885
+ },
+ "cases": [
+  "Match reporté (météo) puis joué : PS-20 · Distra – Atelier Vert Casa",
+  "Égalité de points départagée par la confrontation directe (MASTER) : Mega Post Tension — confrontation directe (3 pts contre 0 dans les matchs entre équipes à égalité) (graine 20263027)",
+  "Double jaune (MASTER, J6)",
+  "Conseil de discipline : Nabil El Mansouri (G3C), suspension de 2 matchs, PV",
+  "Forfait 3-0 (CHALLENGER, J7) : CAC",
+  "But contre son camp (CHALLENGER, J3)",
+  "Tournoi : 2 matchs décidés aux tirs au but (demi-finale 2 et finale)"
+ ]
+}
+
+ [32m✓[39m src/lib/captains.isolation.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 881[2mms[22m[39m
+   [32m✓[39m Match des capitaines — isolation totale de la ligue [2m(2)[22m
+     [33m[2m✓[22m[39m ajouter des matchs des capitaines ne change aucun calcul de la ligue[33m 629[2mms[22m[39m
+ [32m✓[39m src/sim/simulation.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 457[2mms[22m[39m
+   [32m✓[39m simulation de saison [2m(4)[22m
+     [33m[2m✓[22m[39m est reproductible (graine fixe)[33m 381[2mms[22m[39m
+ [32m✓[39m src/api/matchScope.test.ts [2m([22m[2m41 tests[22m[2m)[22m[33m 1134[2mms[22m[39m
+ [32m✓[39m src/lib/cutoutProcess.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 201[2mms[22m[39m
+ [32m✓[39m src/lib/council.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m src/lib/visuals/weeklyKeepers.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m src/lib/adjustments.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m src/lib/matchTime.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m src/lib/ipgLive.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+ [32m✓[39m src/lib/competitionNames.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 303[2mms[22m[39m
+ [32m✓[39m src/api/seed/generate.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 103[2mms[22m[39m
+ [32m✓[39m src/lib/visuals/rows.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m src/lib/schedule.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m src/lib/badgeSort.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m src/lib/captains.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32m✓[39m src/api/seed/playersSeasonTeams.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m src/sim/simMode.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m src/lib/seniority.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m src/lib/draw.selection.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 85[2mms[22m[39m
+ [32m✓[39m src/lib/vercelConfig.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m src/api/dataSplit.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m src/lib/badges.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m src/lib/cutoutQueue.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m src/lib/glossary.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+[90mstdout[2m | src/api/seed/rulesEmployees.test.ts[2m > [22m[2mrèglement : joueurs salariés (Art. 2.3 / 17.4)[2m > [22m[2m2.3 : obligation après le 1er paragraphe et sanction à la fin
+[22m[39m## 2.3 Inscription et liste des joueurs
+
+Les noms complets des joueurs et remplaçants, tels qu'ils figurent sur leur carte d'identité nationale (CIN), doivent être communiqués à Ardentia lors de la période des inscriptions, avant le début de la compétition. Ces listes servent à garantir la couverture d'assurance et à assurer le fair-play.
+
+Les joueurs doivent obligatoirement être salariés de l'entreprise qu'ils représentent. Ardentia peut demander un justificatif (attestation de travail ou document équivalent).
+
+Tout joueur dont le nom n'est pas mentionné sur la liste de l'équipe est strictement interdit de participation. Si un joueur non inscrit est découvert en cours de match, l'arbitre l'expulse immédiatement. Tout but marqué par ce joueur non inscrit est refusé rétroactivement, et le joueur est expulsé du terrain.
+
+Un joueur peut être ajouté ou retiré de la liste de l'équipe sur demande écrite (email) du capitaine auprès d'Ardentia, au moins 48 heures avant le prochain match, afin de permettre la mise à jour de la couverture d'assurance. Sans le respect de ce délai, le joueur ne peut faire partie du match.
+
+Si une réserve est déposée contre une équipe qui a fait jouer un joueur non salarié de l'entreprise et qu'elle est confirmée par Ardentia, l'équipe fautive perd le match sur le score de 3-0.
+
+
+[90mstdout[2m | src/api/seed/rulesEmployees.test.ts[2m > [22m[2mrèglement : joueurs salariés (Art. 2.3 / 17.4)[2m > [22m[2m17.4 : sanction entre les deux paragraphes
+[22m[39m## 17.4 Réclamations et litiges
+
+Si une équipe souhaite formuler une réserve ou une réclamation concernant un match, elle doit la soumettre à Ardentia dans les vingt-quatre (24) heures suivant le coup de sifflet final du match concerné. La réclamation peut être transmise par WhatsApp ou par email à l'adresse communiquée par Ardentia. Toute réclamation formulée après ce délai sera irrecevable.
+
+Si une réserve est déposée contre une équipe qui a fait jouer un joueur non salarié de l'entreprise et qu'elle est confirmée par Ardentia, l'équipe fautive perd le match sur le score de 3-0.
+
+Ardentia examinera la réclamation et communiquera sa décision dans un délai raisonnable. La décision d'Ardentia est définitive.
+
+
+ [32m✓[39m src/lib/teamColors.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m src/api/seed/rulesEmployees.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m src/lib/billboard.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m src/lib/xp.motm.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m src/lib/media.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m src/api/seed/migrationCount.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 3[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m55 passed[39m[22m[2m | [22m[33m1 skipped[39m[90m (56)[39m
+[2m      Tests [22m [1m[32m463 passed[39m[22m[2m | [22m[33m1 skipped[39m[90m (464)[39m
+[2m   Start at [22m 12:11:21
+[2m   Duration [22m 17.32s[2m (import 37%, transform 35%, tests 27%, worker 1%)[22m
+
+[2m     Import [22m [33m1004 modules were evaluated 5161 times[39m[2m · 15.39s total, 37% of tracked time[22m
+[2m            [22m [2m~2.39s faster with [22m[33misolate: false[39m[2m — shared modules are evaluated once per worker instead of once per file[22m
+[2m            [22m [2mlearn more: https://vitest.dev/guide/improving-performance#test-isolation[22m
+
+exit=0
+## build
+[36mvite v8.3.5 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 4234 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/version.json                                           0.04 kB │ gzip:     0.06 kB
+dist/index.html                                           150.41 kB │ gzip:    28.01 kB
+dist/assets/ort.bundle.min-OfoG_cy9.mjs                   399.90 kB
+dist/assets/ort.webgpu.bundle.min-CEayb2S6.mjs            399.92 kB
+dist/assets/ort-wasm-simd-threaded.jsep-D5Jk56-t.wasm  23,914.39 kB │ gzip: 5,743.61 kB
+dist/assets/ChallengeCupSignup-xkEIROkC.css                12.86 kB │ gzip:     3.54 kB
+dist/assets/core-DNdyl1xy.css                             144.27 kB │ gzip:    25.42 kB
+dist/assets/migrationCount-Bm_IlUqs.js                      0.03 kB │ gzip:     0.05 kB
+dist/assets/cupEstimate-DNy7escX.js                         0.29 kB │ gzip:     0.20 kB
+dist/assets/Teams-B7af_tPl.js                               0.55 kB │ gzip:     0.39 kB
+dist/assets/inscription-DWnIod8L.js                         0.68 kB │ gzip:     0.42 kB
+dist/assets/index-C0lJx7Ms.js                               0.69 kB │ gzip:     0.41 kB
+dist/assets/InferiorityBar-DTjjoEFo.js                      0.87 kB │ gzip:     0.53 kB
+dist/assets/rolldown-runtime-COiEfhsA.js                    1.11 kB │ gzip:     0.62 kB
+dist/assets/AccountPages-BuSc-nqP.js                        1.26 kB │ gzip:     0.55 kB
+dist/assets/Announcements-BCkQuNr0.js                       1.97 kB │ gzip:     1.03 kB
+dist/assets/pdf-BUejmoik.js                                 2.03 kB │ gzip:     1.00 kB
+dist/assets/History-DH5aV4lj.js                             2.24 kB │ gzip:     1.07 kB
+dist/assets/Badges-Hu3IKdHt.js                              2.69 kB │ gzip:     1.27 kB
+dist/assets/Glossary-DMHQR8mN.js                            3.63 kB │ gzip:     1.48 kB
+dist/assets/PlayerDisciplineCard-DZaIXqnw.js                3.75 kB │ gzip:     1.38 kB
+dist/assets/Login-BEIj2joD.js                               3.77 kB │ gzip:     1.61 kB
+dist/assets/accidentsApi-DVxRT8vp.js                        3.99 kB │ gzip:     1.72 kB
+dist/assets/seed-bRysj0dz.js                                4.10 kB │ gzip:     1.85 kB
+dist/assets/TeamOfWeekAdmin-l-r8g84w.js                     4.47 kB │ gzip:     2.09 kB
+dist/assets/Captains-CGUK34Ml.js                            5.09 kB │ gzip:     1.76 kB
+dist/assets/Standings-Divc8GCP.js                           5.17 kB │ gzip:     2.37 kB
+dist/assets/TeamOfRound-BytmvGQC.js                         5.25 kB │ gzip:     2.12 kB
+dist/assets/MatchVisualsPanel-V3PABx1Y.js                   5.33 kB │ gzip:     1.98 kB
+dist/assets/MatchSheetPrint-DXR0n4h6.js                     5.42 kB │ gzip:     2.01 kB
+dist/assets/Stats-DjnIwTLP.js                               5.82 kB │ gzip:     2.11 kB
+dist/assets/MatchCenterProgram-CPSiXRuN.js                  5.93 kB │ gzip:     2.33 kB
+dist/assets/RefereesAdmin-c7BuSs7S.js                       5.98 kB │ gzip:     2.30 kB
+dist/assets/CloudAdmins-CXJ4WUte.js                         6.43 kB │ gzip:     2.39 kB
+dist/assets/EntityCrud-xpCLaH1B.js                          6.43 kB │ gzip:     2.49 kB
+dist/assets/SeasonLinkControl-W6asiDNj.js                   6.57 kB │ gzip:     2.52 kB
+dist/assets/VisualsAdmin-B_i6DRDH.js                        7.11 kB │ gzip:     3.03 kB
+dist/assets/Discipline-D1izWZbu.js                          7.30 kB │ gzip:     2.42 kB
+dist/assets/Privacy-BEWLaHO9.js                             7.57 kB │ gzip:     3.03 kB
+dist/assets/Dashboard-Dldz7hau.js                           7.94 kB │ gzip:     2.71 kB
+dist/assets/Groups-BEGhyUwg.js                              8.24 kB │ gzip:     2.92 kB
+dist/assets/StandingsAdjustAdmin-allto_H3.js                8.47 kB │ gzip:     3.14 kB
+dist/assets/SignupNext-BviWsTsh.js                          8.68 kB │ gzip:     3.10 kB
+dist/assets/QuickEntry-nm91WDtK.js                          8.75 kB │ gzip:     3.25 kB
+dist/assets/Matches-DdQ2jTbB.js                             9.22 kB │ gzip:     3.61 kB
+dist/assets/XPRules-CxUs_J9N.js                             9.61 kB │ gzip:     3.49 kB
+dist/assets/Rules-TouuAEoK.js                              10.34 kB │ gzip:     3.78 kB
+dist/assets/WeeklyVisualsAdmin-DsfAIxYb.js                 10.36 kB │ gzip:     4.32 kB
+dist/assets/Planning-BSFtahqE.js                           10.52 kB │ gzip:     3.85 kB
+dist/assets/AdminLayout-B0h_Vsnz.js                        10.95 kB │ gzip:     4.08 kB
+dist/assets/Players-CaNy-pMa.js                            11.39 kB │ gzip:     4.11 kB
+dist/assets/inscriptionDemo-B48QqpTw.js                    11.59 kB │ gzip:     5.08 kB
+dist/assets/SimulationAdmin-D5IrKbQF.js                    11.64 kB │ gzip:     3.92 kB
+dist/assets/CouncilVotePage-ChMfW4mL.js                    12.32 kB │ gzip:     4.09 kB
+dist/assets/MatchSheet-BN6KpK-7.js                         13.59 kB │ gzip:     4.36 kB
+dist/assets/ChallengeCupSignup-BNI51GYr.js                 13.76 kB │ gzip:     5.10 kB
+dist/assets/MatchesAdmin-wJoS03RM.js                       13.85 kB │ gzip:     4.64 kB
+dist/assets/CaptainsAdmin-B9fu4ww6.js                      13.90 kB │ gzip:     4.64 kB
+dist/assets/Awards-0mQG1miS.js                             14.11 kB │ gzip:     4.20 kB
+dist/assets/TvMode-BU0ThL_6.js                             15.02 kB │ gzip:     5.40 kB
+dist/assets/MonthlyAwardsAdmin-CW8T1J-2.js                 17.33 kB │ gzip:     5.55 kB
+dist/assets/AccidentsAdmin-zwnz99Cn.js                     18.03 kB │ gzip:     6.16 kB
+dist/assets/AdminMisc-CaEpTCVf.js                          18.09 kB │ gzip:     6.18 kB
+dist/assets/papaparse.min-BJofmg3u.js                      18.68 kB │ gzip:     6.79 kB
+dist/assets/RegistrationsAdmin-CUwcmWLP.js                 20.59 kB │ gzip:     6.75 kB
+dist/assets/councilApi-Bo0HOwUL.js                         20.96 kB │ gzip:     8.07 kB
+dist/assets/PreseasonAdmin-DcvIIfM7.js                     21.49 kB │ gzip:     6.83 kB
+dist/assets/simulation-BCtHyGdF.js                         21.63 kB │ gzip:     9.11 kB
+dist/assets/PlayersAdmin-D_LS35cS.js                       21.81 kB │ gzip:     7.34 kB
+dist/assets/PlayerDetail-DfNEn3EO.js                       25.04 kB │ gzip:     8.43 kB
+dist/assets/TeamDetail-CzFHwnXQ.js                         25.14 kB │ gzip:     8.36 kB
+dist/assets/SportPages-CtVbXejx.js                         27.26 kB │ gzip:     9.27 kB
+dist/assets/ContentPages-KksSh_F-.js                       28.73 kB │ gzip:     9.64 kB
+dist/assets/purify.es-Dqk5qvad.js                          29.02 kB │ gzip:    11.45 kB
+dist/assets/MatchDetail-C8LBRbZk.js                        33.06 kB │ gzip:     9.36 kB
+dist/assets/DrawSwiss-CqEJtle_.js                          33.10 kB │ gzip:     9.91 kB
+dist/assets/DisciplineAdmin-Dh_cdFa_.js                    57.56 kB │ gzip:    15.45 kB
+dist/assets/MatchCenter-CW1TENZv.js                        73.74 kB │ gzip:    20.88 kB
+dist/assets/dist-BU2_D_ea.js                               82.04 kB │ gzip:    22.23 kB
+dist/assets/Media-SW00rI3K.js                             123.93 kB │ gzip:    37.83 kB
+dist/assets/index.es-AAxXtJ9g.js                          151.43 kB │ gzip:    48.92 kB
+dist/assets/migrations-DNLvI7R1.js                        199.16 kB │ gzip:    57.35 kB
+dist/assets/html2canvas-BTnHhQlH.js                       199.40 kB │ gzip:    46.74 kB
+dist/assets/theme-CN4srPpX.js                             358.11 kB │ gzip:   103.80 kB
+dist/assets/ort.bundle.min-DvllMUge.js                    389.56 kB │ gzip:   104.77 kB
+dist/assets/ort.webgpu.bundle.min-DbYdiaim.js             389.58 kB │ gzip:   104.78 kB
+dist/assets/jspdf.plugin.autotable-BAXxqECG.js            429.18 kB │ gzip:   138.96 kB
+dist/assets/core-CX3Iz5aV.js                            1,114.82 kB │ gzip:   360.23 kB
+
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/api/cloud.ts is dynamically imported by src/api/fileStore.ts but also statically imported by src/api/accidentsApi.ts, src/api/auth.ts, src/api/cloudSync.ts, src/api/councilApi.ts, src/api/inscription.ts, ..., dynamic import will not move module into another chunk.
+[39m
+[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/api/fileStore.ts is dynamically imported by src/hooks/useMatchVisuals.ts, src/pages/admin/MonthlyAwardsAdmin.tsx but also statically imported by src/api/cloudSync.ts, src/api/integrations.ts, src/api/migrateFiles.ts, src/components/admin/MediaDropzone.tsx, src/components/admin/TeamMediaManager.tsx, ..., dynamic import will not move module into another chunk.
+[39m
+[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/hooks/useBakedPhoto.ts is dynamically imported by src/lib/exportImage.ts but also statically imported by src/components/players/PlayerCard.tsx, dynamic import will not move module into another chunk.
+[39m
+[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/lib/imageCdn.ts is dynamically imported by src/lib/exportImage.ts but also statically imported by src/components/league/Identity.tsx, src/components/teamweek/TeamOfWeekPitch.tsx, src/pages/public/Home.tsx, dynamic import will not move module into another chunk.
+[39m
+[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/pages/public/Preseason.tsx is dynamically imported by src/App.tsx, src/main.tsx but also statically imported by src/pages/public/Home.tsx, src/pages/public/Standings.tsx, src/pages/public/TeamDetail.tsx, dynamic import will not move module into another chunk.
+[39m
+[32m✓ built in 2.04s[39m
+exit=0
+## csp (empreintes des scripts en ligne)
+ok      'sha256-CQm8darzTLJmtgC8XL3rpQtmG13e0MLf4H16bTBbYRU=' (function () { try { // site en ligne : sa
+ok      'sha256-wrj3HZkTYQXxayaTjXRjtu5jT3VzISeGp+VSsQJTWVw=' if (/ardentia-foot\.com$/.test(location.hostname)) { var s =
+ok      'sha256-G7CgrsRw3Q2pMcwhDI1jKstc4jDnayNBc+S/D/SRRek=' if (/^\/(admin|tv|live)/.test(location.pathname)) { var sh =
+ok      'sha256-Mcb22k+PDOp92pU9kOsp68K3Vyhig9XC8lOl5IHiD5g=' // Filet de sécurité : si le site n'a pas démarré après 8 s 
+4 script(s) en ligne, 0 non autorisé(s)
+exit=0
+## rendu serveur de l'accueil
+post-build : dist/app.html
+post-build : 282 fichiers de versions précédentes gardés (13096 Ko)
+lignes 12960 (lecture 297 ms) · rendu 1er 584 ms, suivant 291 ms · HTML accueil 448 Ko, page 594 Ko (595 Ko) · billboard oui · classement oui · photos préchargées 3
+exit=0

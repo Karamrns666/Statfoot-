@@ -1,0 +1,10 @@
+Avant l'envoi : 9 fichiers reçus par le navigateur, 1489850 caractères lus, 0 trace de pack, prix ou brochure.
+/
+/assets/ChallengeCupSignup-BHkb2RaG.js
+/assets/ChallengeCupSignup-CG3I-anX.css
+/assets/core-a2PjpSED.js
+/assets/index-Dl1TTInP.js
+/assets/inscription-Bwq5Pyi8.js
+/assets/migrations-GbULoB0K.js
+/assets/rolldown-runtime-COiEfhsA.js
+/assets/seed-AK1YY8nN.js

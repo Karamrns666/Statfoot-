@@ -1,0 +1,1 @@
+function e({unit:e,discount:t,insurance:n},r,i){let a=Math.max(1,Math.floor(Number(r)||1)),o=Math.max(0,Math.floor(Number(i)||0)),s=Math.round(e*(a-1)*t)/100,c=e*a-s,l=n*o;return{unit:e,teams:a,players:o,discount_rate:t,discount:s,packs:c,insurance_rate:n,insurance:l,total:c+l}}export{e as t};

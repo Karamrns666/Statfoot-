@@ -111,7 +111,7 @@ test('inscription en 2 étapes, admin et confidentialité', async ({ page }, inf
     const wa = new URL(await page.getByRole('region', { name: 'Pack choisi' }).getByRole('link', { name: 'Écrire sur WhatsApp' }).getAttribute('href'))
     expect(wa.host + wa.pathname).toBe('wa.me/212660631127')
     expect(wa.searchParams.get('text')).toBe(`Bonjour, je viens d'inscrire l'équipe Entreprise Test ${n === 4 ? 1 : n} à la Challenge Cup 2027, pack ${pack}`)
-    if (n === 2) { await shot('6-pack-valide'); await noOverflow() }
+    if (n === 2) { await expect(page.getByLabel('Lien personnel').last()).toHaveCSS('height', '44px'); await shot('6-pack-valide'); await noOverflow() }
     await again()
   }
   // 5 : ne choisit jamais de pack, ne prend pas la brochure

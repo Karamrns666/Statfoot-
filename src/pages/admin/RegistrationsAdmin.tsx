@@ -97,11 +97,11 @@ export default function RegistrationsAdmin() {
                   const dup = duplicatesOf(r, all).length > 0
                   return (
                     <li key={r.id}>
-                      <button type="button" onClick={() => setOpen(r.id)} className="grid w-full gap-x-4 gap-y-1 px-4 py-3 text-left hover:bg-white/5 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_110px_130px] sm:items-center lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_110px_170px_130px]">
+                      <button type="button" onClick={() => setOpen(r.id)} className="grid w-full gap-x-4 gap-y-1 px-4 py-3 text-left hover:bg-white/5 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_110px_130px] sm:items-center lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_100px_190px_110px]">
                         <span className="min-w-0"><span className="flex items-center gap-2 font-semibold"><span className="truncate">{r.company}</span>{dup && <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-400/15 px-2 py-0.5 text-xs font-bold text-amber-200"><AlertTriangle className="size-3" />Doublon ?</span>}</span><span className="block truncate text-sm text-muted-foreground">{r.name} · {localPhone(r.phone)}</span></span>
                         <span className="text-sm"><b className={r.pack ? undefined : 'text-amber-200'}>{r.pack ? packName(offer, r.pack) : 'Pack : non choisi'}</b> · {r.teams} équipe{r.teams > 1 ? 's' : ''}<span className="block text-muted-foreground">{at(r.created_date)}</span></span>
                         <span className="whitespace-nowrap font-semibold tabular-nums sm:text-right">{r.estimate ? fmtDH(r.estimate.total) : <span className="font-normal text-muted-foreground"><span className="sm:hidden">Total : </span>à venir</span>}</span>
-                        <span className="text-sm text-muted-foreground max-lg:sm:hidden">Brochure téléchargée : <b className={r.brochure_at ? 'text-white' : 'font-normal'}>{r.brochure_at ? 'oui' : 'non'}</b>{r.brochure_at && <span className="lg:block"> ({at(r.brochure_at)})</span>}</span>
+                        <span className="whitespace-nowrap text-sm text-muted-foreground max-lg:sm:hidden">Brochure téléchargée : <b className={r.brochure_at ? 'text-white' : 'font-normal'}>{r.brochure_at ? 'oui' : 'non'}</b>{r.brochure_at && <span className="lg:block"> ({at(r.brochure_at)})</span>}</span>
                         <span className="sm:text-right"><Pill s={r.status} /></span>
                       </button>
                     </li>

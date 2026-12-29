@@ -163,7 +163,7 @@ export default function SignupNext({ token, sent, brochure, onAnother }: { token
         <h2 className="text-lg font-bold">Revenir plus tard</h2>
         <p className="mt-1 text-sm text-muted-foreground">{sent?.mailed ? 'Nous vous avons envoyé ce lien personnel par e-mail. Il' : 'Gardez ce lien personnel : il'} permet de choisir ou de changer votre pack jusqu’au {day(v.expires)}. Ne le partagez pas.</p>
         <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-          <input readOnly aria-label="Lien personnel" value={link} onFocus={(e) => e.target.select()} className="h-11 min-w-0 flex-1 truncate rounded-lg border border-input bg-night-950 px-3 text-sm text-muted-foreground" />
+          <input readOnly aria-label="Lien personnel" value={link} onFocus={(e) => e.target.select()} className="h-11 w-full min-w-0 shrink-0 truncate rounded-lg sm:w-auto sm:flex-1 border border-input bg-night-950 px-3 text-sm text-muted-foreground" />
           <Button variant="outline" className="h-11" onClick={() => { void navigator.clipboard?.writeText(link).then(() => { setCopied(true); setTimeout(() => setCopied(false), 3000) }, () => undefined) }}><Copy />{copied ? 'Lien copié' : 'Copier le lien'}</Button>
         </div>
       </section>
